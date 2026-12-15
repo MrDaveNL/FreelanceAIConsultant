@@ -1,0 +1,114 @@
+---
+// AI ROI calculator (EN, root). planning/Claude Code briefing 01 - AI-besparingsdashboard.md,
+// Fase 3. Eigen .astro-pagina buiten de 'pages'-contentcollectie (zie
+// planning/decisions-besparingsdashboard.md, punt "Paginatype"): een interactieve rekentool past
+// niet op de Markdown/planning-spec-opzet van die collectie.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SavingsCalculator from '../../components/SavingsCalculator.astro';
+import Accordion from '../../components/Accordion.astro';
+import CTA from '../../components/CTA.astro';
+import RagBlok from '../../components/RagBlok.astro';
+import { site } from '../../data/site.js';
+import { routeById } from '../../data/routes';
+import { buildFaqPageSchema, buildBreadcrumbList } from '../../lib/schema.js';
+import { content } from '../../data/tools/ai-roi-calculator.en.js';
+import { VOORBEELD_PROCES } from '../../lib/savings-calculator-config.js';
+
+const PAGE_PATH = '/tools/ai-roi-calculator';
+
+// FAQ "Where do the example values come from?": the numbers come from VOORBEELD_PROCES (the
+// single source of truth, see SavingsCalculator.astro), not hardcoded in the content text, so
+// they can never drift from the tool's actual example input.
+function vulVoorbeeldIn(tekst) {
+  return tekst
+    .replace('{medewerkers}', String(VOORBEELD_PROCES.medewerkers))
+    .replace('{uren}', String(VOORBEELD_PROCES.urenPerWeek))
+    .replace('{kosten}', String(VOORBEELD_PROCES.kostenPerUur))
+    .replace('{deel}', String(VOORBEELD_PROCES.deelAi));
+}
+const faqItems = content.faq.items.map(([q, a]) => [q, vulVoorbeeldIn(a)]);
+
+const contactEntry = routeById('contact');
+const contactHref = contactEntry?.live.en ? contactEntry.paths.en : `mailto:${site.email}`;
+const assessmentEntry = routeById('svc-ai-readiness-assessment');
+const assessmentHref = assessmentEntry?.live.en ? assessmentEntry.paths.en : contactHref;
+
+// Interne links naar relevante inzichten (zie planning/decisions-besparingsdashboard.md, Fase 3,
+// voor de onderbouwing per link). routeById voorkomt een getypte, dode link.
+const meerLezenHrefs = {
+  'business-case': routeById('art-de-business-case-voor-ai')?.paths.en,
+  'use-cases': routeById('art-welke-ai-use-cases-leveren-resultaat')?.paths.en,
+  pilots: routeById('art-waarom-ai-pilots-blijven-steken')?.paths.en,
+};
+
+// Structured data: breadcrumb, een WebApplication-node (de pagina is een interactieve rekentool,
+// geen artikel of dienst; geen offers/prijs/rating, zie beslislog) en de FAQ van de pagina.
+const graph = [
+  buildBreadcrumbList([{ href: '/', label: 'Home' }, { href: PAGE_PATH, label: 'AI ROI calculator' }], site.url),
+  {
+    '@type': 'WebApplication',
+    name: content.hero.title,
+    url: `${site.url}${PAGE_PATH}`,
+    description: content.meta.description,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (web browser)',
+  },
+];
+const faqSchema = buildFaqPageSchema(faqItems.map(([q, a]) => ({ q, a })));
+if (faqSchema) graph.push(faqSchema);
+const schema = { '@context': 'https://schema.org', '@graph': graph };
+---
+<BaseLayout title={content.meta.title} description={content.meta.description} schema={schema}>
+  <PageHero locale="en" compact eyebrow={content.hero.eyebrow} title={content.hero.title} body={content.hero.intro} />
+
+  <noscript>
+    <div class="container section-sm">
+      <p class="legal-note">{content.noscript}</p>
+    </div>
+  </noscript>
+
+  <SavingsCalculator locale="en" content={content} />
+
+  <CTA locale="en" eyebrow={content.cta.eyebrow} title={content.cta.title} body={content.cta.body} ctaLabel={content.cta.label} ctaHref={assessmentHref} note={content.cta.note} />
+  <section class="section-sm">
+    <div class="container center">
+      <p>{content.cta.contactPrompt} <a class="btn btn--ghost" href={contactHref}>{content.cta.contactLabel} →</a></p>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container legal-prose">
+      <h2 class="h2">{content.uitleg.titel}</h2>
+      {content.uitleg.paragrafen.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container">
+      <h2 class="h2">{content.faq.titel}</h2>
+      <Accordion items={faqItems} name="ai-roi-faq" />
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container legal-prose">
+      <h2 class="h2">{content.meerLezen.titel}</h2>
+      <p>{content.meerLezen.intro}</p>
+      <ul class="checks">
+        {content.meerLezen.items.map((item) => (
+          <li>
+            {meerLezenHrefs[item.id] && <a href={meerLezenHrefs[item.id]}>{item.anchor}</a>} {item.zin}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <RagBlok pagina={PAGE_PATH} />
+</BaseLayout>
+<style is:global>
+@media print {
+  .site-header, .footer, .skip-link { display: none !important; }
+}
+</style>

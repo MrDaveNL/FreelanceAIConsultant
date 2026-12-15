@@ -6,7 +6,8 @@ cookies bij geplaatst worden, niet dit script. Geen van de parameters bevat pers
 
 Bron: `src/components/AnalyticsEvents.astro` (cta_click, contact_click), `src/components/ContactForm.astro`
 en `src/components/ContactFormEn.astro` (generate_lead), `src/components/CookieConsent.astro`
-(consent_update).
+(consent_update), `src/components/SavingsCalculator.astro` (tool_started, tool_result_shown,
+tool_scenario_changed, tool_process_added, tool_print_view_opened - zie onderaan dit bestand).
 
 ## cta_click
 
@@ -75,6 +76,64 @@ zie de inline consent-default-script in `src/components/CookieConsent.astro`).
 **GTM-opzet:** vooral nuttig voor debugging van het consent-gedrag zelf in GTM Preview; niet
 per se een GA4-eventtag nodig. `ad_storage`/`ad_user_data`/`ad_personalization` blijven altijd
 `denied`, er is geen marketingcategorie.
+
+## AI ROI calculator (tool_started, tool_result_shown, tool_scenario_changed, tool_process_added, tool_print_view_opened)
+
+Vuurt alleen vanuit `src/components/SavingsCalculator.astro` (`/tools/ai-roi-calculator` en
+`/nl/tools/ai-roi-calculator`). Parameters bevatten nooit invoerwaarden, de uitkomst van de
+berekening of een URL/querystring - alleen taal, aantal processen en/of het gekozen scenario.
+`tool_started` en `tool_result_shown` vuren elk maar één keer per paginabezoek.
+
+| Event | Wanneer | Parameters |
+|---|---|---|
+| `tool_started` | De eerste keer dat de invoer geldig is (ook de vooringevulde voorbeeldinvoer telt mee), 1x per paginabezoek. | `language` (`nl`/`en`) |
+| `tool_result_shown` | Zelfde moment als `tool_started` in deze versie van de tool (de uitkomst wordt getoond zodra de invoer geldig is), 1x per paginabezoek. Los event omdat beide momenten in een latere versie uit elkaar kunnen lopen. | `language`, `process_count` |
+| `tool_scenario_changed` | Klik op een ander scenario-tabblad dan het actieve (een klik op het al actieve tabblad vuurt niets). | `language`, `scenario` (`voorzichtig`/`realistisch`/`ambitieus`) |
+| `tool_process_added` | Klik op "Proces toevoegen". Vuurt niet voor de rijen die al op de pagina staan bij het laden, ook niet als die uit een gedeelde link komen. | `language`, `process_count` (na toevoegen) |
+| `tool_print_view_opened` | Klik op de printknop, vóór `window.print()`. | `language`, `process_count`, `scenario` |
+
+Klikken op de CTA naar het AI Readiness Assessment en op de contactlink binnen de tool lopen via
+de bestaande `cta_click`/`contact_click`-events hierboven, niet via een nieuw event.
+
+**GTM-opzet:**
+- Trigger per event: Custom Event, event name = de naam uit de tabel.
+- Variabelen: Data Layer Variable voor `language`, `process_count` en `scenario` (per event alleen
+  de kolommen die van toepassing zijn).
+- GA4-eventtag per event: zelfde eventnaam, de bijbehorende parameters meegeven.
+- Geen key events nodig voor deze vijf (dat blijft `generate_lead`).
+
+**Herstelpunt (na Fase 4): de gedeelde berekening staat in het URL-fragment, niet meer in de
+querystring.** De tool zette scenario en invoer eerst in `location.search`
+(`?s=...&ww=...&p0_naam=...`), continu bijgewerkt tijdens het typen. Dat kwam in strijd met
+harde regel 5 (invoer verlaat de browser niet): een querystring wordt wél meegestuurd in elk
+HTTP-verzoek (dus in de nginx-toegangslogs) en wél in de `Referer`-header bij een klik naar een
+andere site. Sinds dit herstelpunt staat de gedeelde berekening alleen nog in het URL-fragment
+(na `#`), gebouwd pas op het moment dat iemand op "Kopieer deelbare link" klikt
+(`src/lib/savings-calculator-share.js`); de adresbalk zelf blijft schoon tijdens het invullen,
+en bij het laden van een gedeelde link wordt het fragment meteen weer verwijderd met
+`history.replaceState`. Een fragment wordt door de browser nooit meegestuurd in een HTTP-verzoek
+en nooit in de `Referer`-header (RFC 7231, 5.5.2) - dat lost de twee problemen hierboven
+definitief op.
+
+**Wat overblijft: `page_location` en `page_referrer` in GA4 zelf.** `location.href` (en dus wat
+GA4's automatische `page_view` als `page_location` kan lezen) bevat het fragment wél, zolang het
+nog niet door de tool-JS is verwijderd. Opent iemand een gedeelde link, dan is er een race tussen
+GTM's eigen `page_view`-trigger (die meestal al vuurt terwijl de pagina nog laadt) en het moment
+waarop deze component het fragment weghaalt. Dit raakt nooit een server-log of een andere site
+(zie hierboven), maar kan nog wel in GA4 zelf terechtkomen. Daarom blijft de volgende stap in GTM
+aan te raden als extra controle, ook na dit herstelpunt: op de GA4-configuratietag, onder "Fields
+to Set", zowel `page_location` als `page_referrer` overschrijven met een Custom
+JavaScript-variabele die voor de paden `/tools/ai-roi-calculator` en
+`/nl/tools/ai-roi-calculator` alles vanaf en met een eventueel `#` uit de waarde knipt vóór GA4
+hem verstuurt.
+
+**Teststap in GTM-preview:** open een eerder gedeelde link (met `#s=...&p0_...` erin) met
+GTM-preview aan. Controleer het automatische `page_view`-event: zolang de GTM-override hierboven
+nog niet is ingericht, kan `page_location` het fragment nog laten zien op het moment van dat ene
+event (de adresbalk zelf is op dat moment, ná het laden, alweer schoon - ververs de preview-tool
+niet pas na het laden, maar kijk naar de payload van het `page_view`-event zelf). Na het inrichten
+van de override hierboven hoort `page_location` nooit meer een `#` of een van de
+fragment-parameters te tonen.
 
 ## Niet geïmplementeerd: virtual_page_view
 
