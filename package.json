@@ -10,6 +10,7 @@
     "build": "astro build",
     "postbuild": "node scripts/check-frontmatter-yaml.mjs && node planning/check-dist.mjs && node planning/check-sitemap.mjs && node planning/check-nulmeting.mjs && node planning/check-rag.mjs",
     "nulmeting": "node planning/nulmeting.mjs",
+    "generate:finance-dashboard-data": "node scripts/generate-finance-dashboard-data.mjs",
     "check": "node scripts/check-frontmatter-yaml.mjs && node planning/check-dist.mjs && node planning/check-sitemap.mjs && node planning/check-nulmeting.mjs && node planning/check-nulmeting-en.mjs && node planning/check-rag.mjs && node planning/check-overflow.mjs",
     "test": "node --test scripts/*.test.mjs",
     "preview": "astro preview"

@@ -1,0 +1,2033 @@
+{
+  "metaData": {
+    "seed": 424242,
+    "peildatum": "2026-11-30",
+    "gegenereerdDoor": "scripts/generate-finance-dashboard-data.mjs"
+  },
+  "bedrijf": {
+    "naam": {
+      "nl": "het demobedrijf",
+      "en": "the demo company"
+    },
+    "sector": {
+      "nl": "groothandel",
+      "en": "wholesale distribution"
+    },
+    "omzetJaar": 4000000,
+    "fteAdministratie": 3
+  },
+  "maandafsluiting": {
+    "stappen": [
+      {
+        "id": "bank",
+        "labelNl": "Bankafschriften inlezen en koppelen aan posten",
+        "labelEn": "Importing bank statements and matching transactions",
+        "zonderAiUur": 6,
+        "metAiUur": 2,
+        "mensNl": "Beoordeelt de transacties die niet automatisch gekoppeld konden worden",
+        "mensEn": "Reviews the transactions that could not be matched automatically"
+      },
+      {
+        "id": "inkoopfacturen",
+        "labelNl": "Inkoopfacturen van de maand controleren en coderen",
+        "labelEn": "Checking and coding the month's purchase invoices",
+        "zonderAiUur": 10,
+        "metAiUur": 3,
+        "mensNl": "Keurt de gesignaleerde uitzonderingen goed of af",
+        "mensEn": "Approves or rejects the flagged exceptions"
+      },
+      {
+        "id": "debiteuren-crediteuren",
+        "labelNl": "Debiteuren- en crediteurenlijst afstemmen met het grootboek",
+        "labelEn": "Reconciling the receivables and payables lists with the general ledger",
+        "zonderAiUur": 8,
+        "metAiUur": 3,
+        "mensNl": "Beoordeelt de afwijkingen die na afstemming overblijven",
+        "mensEn": "Reviews the differences that remain after reconciliation"
+      },
+      {
+        "id": "kostenafgrenzing",
+        "labelNl": "Kostenafgrenzing en overlopende posten boeken",
+        "labelEn": "Accruals and deferrals: allocating costs to the right period",
+        "zonderAiUur": 6,
+        "metAiUur": 5,
+        "mensNl": "Beslist in welke periode een afgegrensde kostenpost hoort",
+        "mensEn": "Decides which period an accrued cost belongs to"
+      },
+      {
+        "id": "btw-aangifte",
+        "labelNl": "BTW-aangifte voorbereiden en controleren",
+        "labelEn": "Preparing and checking the VAT return",
+        "zonderAiUur": 5,
+        "metAiUur": 4,
+        "mensNl": "Controleert en tekent de aangifte af voor indiening",
+        "mensEn": "Checks and signs off the return before filing"
+      },
+      {
+        "id": "managementrapportage",
+        "labelNl": "Managementrapportage opstellen",
+        "labelEn": "Drafting the management report",
+        "zonderAiUur": 8,
+        "metAiUur": 5,
+        "mensNl": "Beoordeelt de interpretatie en de tekst voor verzending",
+        "mensEn": "Reviews the interpretation and wording before it is sent out"
+      },
+      {
+        "id": "interne-controle",
+        "labelNl": "Interne controle en akkoord (vier-ogen-check)",
+        "labelEn": "Internal control and sign-off (four-eyes check)",
+        "zonderAiUur": 4,
+        "metAiUur": 4,
+        "mensNl": "Voert de controle zelf uit en tekent af",
+        "mensEn": "Performs the check itself and signs off"
+      }
+    ],
+    "totaalUurZonderAi": 47,
+    "totaalUurMetAi": 26
+  },
+  "maanden": [
+    {
+      "id": "2026-09",
+      "labelNl": "september 2026",
+      "labelEn": "September 2026",
+      "kerncijfers": {
+        "omzet": 325907,
+        "debiteurenOpenstaand": 358498,
+        "gemiddeldeBetaaltermijnDagen": 33,
+        "aandeelAutomatischVerwerkt": 0.941,
+        "uurMaandafsluiting": 26,
+        "omzetVerschil": null,
+        "debiteurenOpenstaandVerschil": null,
+        "gemiddeldeBetaaltermijnDagenVerschil": null,
+        "aandeelAutomatischVerwerktVerschil": null,
+        "uurMaandafsluitingVerschil": null
+      },
+      "facturen": {
+        "aantalTotaal": 389,
+        "aantalAutomatisch": 366,
+        "aantalTerControle": 23,
+        "uitzonderingen": [
+          {
+            "leverancier": "Leverancier 16",
+            "bedrag": 501,
+            "btw": 105.21,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 14",
+            "bedrag": 4258,
+            "btw": 894.18,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 58",
+            "bedrag": 4318,
+            "btw": 906.78,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 02",
+            "bedrag": 5013,
+            "btw": 1052.73,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 21",
+            "bedrag": 5333,
+            "btw": 1119.93,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 23",
+            "bedrag": 5603,
+            "btw": 1176.63,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 07",
+            "bedrag": 5885,
+            "btw": 1235.85,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 12",
+            "bedrag": 6181,
+            "btw": 1298.01,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 07",
+            "bedrag": 7071,
+            "btw": 1484.91,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 37",
+            "bedrag": 7954,
+            "btw": 1670.34,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 19",
+            "bedrag": 857,
+            "btw": 278.78,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 52",
+            "bedrag": 1257,
+            "btw": 385.08,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 57",
+            "bedrag": 3236,
+            "btw": 481.43,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 28",
+            "bedrag": 488,
+            "btw": 102.48,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 27",
+            "bedrag": 2647,
+            "btw": 555.87,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 27",
+            "bedrag": 3751,
+            "btw": 787.71,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 18",
+            "bedrag": 6072,
+            "btw": 1275.12,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 43",
+            "bedrag": 7975,
+            "btw": 1674.75,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 02",
+            "bedrag": 1135,
+            "btw": 238.35,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 25",
+            "bedrag": 1949,
+            "btw": 409.29,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 18",
+            "bedrag": 2220,
+            "btw": 466.2,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 04",
+            "bedrag": 5871,
+            "btw": 1232.91,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 60",
+            "bedrag": 7351,
+            "btw": 1543.71,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          }
+        ]
+      },
+      "debiteuren": {
+        "aantalOpenPosten": 116,
+        "totaalOpenstaand": 358498,
+        "betaaltermijnDagen": 33,
+        "ouderdomsklassen": [
+          {
+            "id": "0-30",
+            "vanafDagen": 0,
+            "totDagen": 30,
+            "aantal": 62,
+            "bedrag": 191609
+          },
+          {
+            "id": "31-60",
+            "vanafDagen": 31,
+            "totDagen": 60,
+            "aantal": 28,
+            "bedrag": 86227
+          },
+          {
+            "id": "61-90",
+            "vanafDagen": 61,
+            "totDagen": 90,
+            "aantal": 16,
+            "bedrag": 48354
+          },
+          {
+            "id": "91-plus",
+            "vanafDagen": 91,
+            "totDagen": null,
+            "aantal": 10,
+            "bedrag": 32308
+          }
+        ],
+        "prioriteitenlijst": [
+          {
+            "klant": "Klant 208",
+            "bedrag": 4655,
+            "vervaldatum": "2026-05-27",
+            "dagenOpen": 126,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 069",
+            "bedrag": 4632,
+            "vervaldatum": "2026-05-31",
+            "dagenOpen": 122,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 021",
+            "bedrag": 3456,
+            "vervaldatum": "2026-06-02",
+            "dagenOpen": 120,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 056",
+            "bedrag": 5604,
+            "vervaldatum": "2026-06-04",
+            "dagenOpen": 118,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 033",
+            "bedrag": 4480,
+            "vervaldatum": "2026-06-14",
+            "dagenOpen": 108,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 228",
+            "bedrag": 6417,
+            "vervaldatum": "2026-06-16",
+            "dagenOpen": 106,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 235",
+            "bedrag": 3729,
+            "vervaldatum": "2026-06-24",
+            "dagenOpen": 98,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 003",
+            "bedrag": 3352,
+            "vervaldatum": "2026-07-21",
+            "dagenOpen": 71,
+            "klasse": "61-90",
+            "voorgesteldeOpvolgingNl": "Neem telefonisch contact op met de klant.",
+            "voorgesteldeOpvolgingEn": "Contact the customer by phone.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 027",
+            "bedrag": 6219,
+            "vervaldatum": "2026-07-25",
+            "dagenOpen": 67,
+            "klasse": "61-90",
+            "voorgesteldeOpvolgingNl": "Neem telefonisch contact op met de klant.",
+            "voorgesteldeOpvolgingEn": "Contact the customer by phone.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 248",
+            "bedrag": 4894,
+            "vervaldatum": "2026-07-28",
+            "dagenOpen": 64,
+            "klasse": "61-90",
+            "voorgesteldeOpvolgingNl": "Neem telefonisch contact op met de klant.",
+            "voorgesteldeOpvolgingEn": "Contact the customer by phone.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          }
+        ]
+      },
+      "kosten": [
+        {
+          "id": "personeel",
+          "labelNl": "Personeelskosten",
+          "labelEn": "Personnel costs",
+          "budget": 36100,
+          "werkelijk": 31245,
+          "vorigJaar": 30043,
+          "afwijkingPercentage": -0.134,
+          "gemarkeerd": true,
+          "type": "lagere-kosten-dan-begroot",
+          "mogelijkeVerklaringNl": "Lagere kosten dan begroot, mogelijk door een post die naar een andere maand is verschoven.",
+          "mogelijkeVerklaringEn": "Lower costs than budgeted, possibly because an item shifted to another month.",
+          "beslissingNl": "Beoordeelt of deze verklaring klopt.",
+          "beslissingEn": "Reviews whether this explanation is correct."
+        },
+        {
+          "id": "inkoop-logistiek",
+          "labelNl": "Inkoop en logistiek",
+          "labelEn": "Procurement and logistics",
+          "budget": 20900,
+          "werkelijk": 19281,
+          "vorigJaar": 18539,
+          "afwijkingPercentage": -0.077,
+          "gemarkeerd": false
+        },
+        {
+          "id": "huisvesting",
+          "labelNl": "Huisvesting",
+          "labelEn": "Facilities",
+          "budget": 8550,
+          "werkelijk": 9257,
+          "vorigJaar": 8901,
+          "afwijkingPercentage": 0.083,
+          "gemarkeerd": false
+        },
+        {
+          "id": "marketing",
+          "labelNl": "Marketing en verkoop",
+          "labelEn": "Marketing and sales",
+          "budget": 7600,
+          "werkelijk": 7865,
+          "vorigJaar": 7563,
+          "afwijkingPercentage": 0.035,
+          "gemarkeerd": false
+        },
+        {
+          "id": "ict",
+          "labelNl": "ICT en software",
+          "labelEn": "IT and software",
+          "budget": 6650,
+          "werkelijk": 6766,
+          "vorigJaar": 6506,
+          "afwijkingPercentage": 0.017,
+          "gemarkeerd": false
+        },
+        {
+          "id": "transport",
+          "labelNl": "Transport en verzending",
+          "labelEn": "Transport and shipping",
+          "budget": 5700,
+          "werkelijk": 5130,
+          "vorigJaar": 4933,
+          "afwijkingPercentage": -0.1,
+          "gemarkeerd": false
+        },
+        {
+          "id": "verzekeringen",
+          "labelNl": "Verzekeringen",
+          "labelEn": "Insurance",
+          "budget": 3800,
+          "werkelijk": 3834,
+          "vorigJaar": 3687,
+          "afwijkingPercentage": 0.009,
+          "gemarkeerd": false
+        },
+        {
+          "id": "advies",
+          "labelNl": "Advies en accountant",
+          "labelEn": "Advisory and accountancy",
+          "budget": 2850,
+          "werkelijk": 2568,
+          "vorigJaar": 2469,
+          "afwijkingPercentage": -0.099,
+          "gemarkeerd": false
+        },
+        {
+          "id": "kantoor",
+          "labelNl": "Kantoorkosten",
+          "labelEn": "Office costs",
+          "budget": 1900,
+          "werkelijk": 1711,
+          "vorigJaar": 1645,
+          "afwijkingPercentage": -0.099,
+          "gemarkeerd": false
+        },
+        {
+          "id": "overig",
+          "labelNl": "Overige kosten",
+          "labelEn": "Other costs",
+          "budget": 950,
+          "werkelijk": 1030,
+          "vorigJaar": 990,
+          "afwijkingPercentage": 0.084,
+          "gemarkeerd": false
+        }
+      ]
+    },
+    {
+      "id": "2026-10",
+      "labelNl": "oktober 2026",
+      "labelEn": "October 2026",
+      "kerncijfers": {
+        "omzet": 354030,
+        "debiteurenOpenstaand": 377632,
+        "gemiddeldeBetaaltermijnDagen": 32,
+        "aandeelAutomatischVerwerkt": 0.91,
+        "uurMaandafsluiting": 26,
+        "omzetVerschil": 28123,
+        "debiteurenOpenstaandVerschil": 19134,
+        "gemiddeldeBetaaltermijnDagenVerschil": -1,
+        "aandeelAutomatischVerwerktVerschil": -0.031,
+        "uurMaandafsluitingVerschil": 0
+      },
+      "facturen": {
+        "aantalTotaal": 411,
+        "aantalAutomatisch": 374,
+        "aantalTerControle": 37,
+        "uitzonderingen": [
+          {
+            "leverancier": "Leverancier 28",
+            "bedrag": 1874,
+            "btw": 393.54,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 02",
+            "bedrag": 1910,
+            "btw": 401.1,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 53",
+            "bedrag": 1950,
+            "btw": 409.5,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 26",
+            "bedrag": 2167,
+            "btw": 455.07,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 57",
+            "bedrag": 2177,
+            "btw": 457.17,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 57",
+            "bedrag": 2185,
+            "btw": 458.85,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 12",
+            "bedrag": 3476,
+            "btw": 729.96,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 19",
+            "bedrag": 3874,
+            "btw": 813.54,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 39",
+            "bedrag": 3933,
+            "btw": 825.93,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 21",
+            "bedrag": 4007,
+            "btw": 841.47,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 10",
+            "bedrag": 5079,
+            "btw": 1066.59,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 47",
+            "bedrag": 5254,
+            "btw": 1103.34,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 45",
+            "bedrag": 5314,
+            "btw": 1115.94,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 01",
+            "bedrag": 5337,
+            "btw": 1120.77,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 18",
+            "bedrag": 5894,
+            "btw": 1237.74,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 27",
+            "bedrag": 6973,
+            "btw": 1464.33,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 12",
+            "bedrag": 7417,
+            "btw": 1557.57,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 45",
+            "bedrag": 1208,
+            "btw": 401.2,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 13",
+            "bedrag": 1699,
+            "btw": 447.53,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 03",
+            "bedrag": 2044,
+            "btw": 189.72,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 45",
+            "bedrag": 2384,
+            "btw": 231.58,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 35",
+            "bedrag": 3623,
+            "btw": 1026.54,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 36",
+            "bedrag": 6997,
+            "btw": 907.55,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 40",
+            "bedrag": 391,
+            "btw": 82.11,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 56",
+            "bedrag": 610,
+            "btw": 128.1,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 25",
+            "bedrag": 1921,
+            "btw": 403.41,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 28",
+            "bedrag": 2463,
+            "btw": 517.23,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 21",
+            "bedrag": 3989,
+            "btw": 837.69,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 11",
+            "bedrag": 4015,
+            "btw": 843.15,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 13",
+            "bedrag": 6705,
+            "btw": 1408.05,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 34",
+            "bedrag": 700,
+            "btw": 147,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 03",
+            "bedrag": 1384,
+            "btw": 290.64,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 20",
+            "bedrag": 2042,
+            "btw": 428.82,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 05",
+            "bedrag": 2197,
+            "btw": 461.37,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 56",
+            "bedrag": 2775,
+            "btw": 582.75,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 37",
+            "bedrag": 3211,
+            "btw": 674.31,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 52",
+            "bedrag": 3871,
+            "btw": 812.91,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          }
+        ]
+      },
+      "debiteuren": {
+        "aantalOpenPosten": 117,
+        "totaalOpenstaand": 377632,
+        "betaaltermijnDagen": 32,
+        "ouderdomsklassen": [
+          {
+            "id": "0-30",
+            "vanafDagen": 0,
+            "totDagen": 30,
+            "aantal": 66,
+            "bedrag": 214318
+          },
+          {
+            "id": "31-60",
+            "vanafDagen": 31,
+            "totDagen": 60,
+            "aantal": 26,
+            "bedrag": 84445
+          },
+          {
+            "id": "61-90",
+            "vanafDagen": 61,
+            "totDagen": 90,
+            "aantal": 12,
+            "bedrag": 39009
+          },
+          {
+            "id": "91-plus",
+            "vanafDagen": 91,
+            "totDagen": null,
+            "aantal": 13,
+            "bedrag": 39860
+          }
+        ],
+        "prioriteitenlijst": [
+          {
+            "klant": "Klant 163",
+            "bedrag": 6624,
+            "vervaldatum": "2026-06-19",
+            "dagenOpen": 134,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 049",
+            "bedrag": 4859,
+            "vervaldatum": "2026-06-20",
+            "dagenOpen": 133,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 249",
+            "bedrag": 4009,
+            "vervaldatum": "2026-06-23",
+            "dagenOpen": 130,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 090",
+            "bedrag": 6528,
+            "vervaldatum": "2026-06-24",
+            "dagenOpen": 129,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 028",
+            "bedrag": 4450,
+            "vervaldatum": "2026-07-07",
+            "dagenOpen": 116,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 239",
+            "bedrag": 3770,
+            "vervaldatum": "2026-07-09",
+            "dagenOpen": 114,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 017",
+            "bedrag": 5486,
+            "vervaldatum": "2026-07-29",
+            "dagenOpen": 94,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 227",
+            "bedrag": 2260,
+            "vervaldatum": "2026-08-19",
+            "dagenOpen": 73,
+            "klasse": "61-90",
+            "voorgesteldeOpvolgingNl": "Neem telefonisch contact op met de klant.",
+            "voorgesteldeOpvolgingEn": "Contact the customer by phone.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 056",
+            "bedrag": 6971,
+            "vervaldatum": "2026-08-27",
+            "dagenOpen": 65,
+            "klasse": "61-90",
+            "voorgesteldeOpvolgingNl": "Neem telefonisch contact op met de klant.",
+            "voorgesteldeOpvolgingEn": "Contact the customer by phone.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 205",
+            "bedrag": 3674,
+            "vervaldatum": "2026-08-29",
+            "dagenOpen": 63,
+            "klasse": "61-90",
+            "voorgesteldeOpvolgingNl": "Neem telefonisch contact op met de klant.",
+            "voorgesteldeOpvolgingEn": "Contact the customer by phone.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          }
+        ]
+      },
+      "kosten": [
+        {
+          "id": "personeel",
+          "labelNl": "Personeelskosten",
+          "labelEn": "Personnel costs",
+          "budget": 36100,
+          "werkelijk": 34701,
+          "vorigJaar": 33366,
+          "afwijkingPercentage": -0.039,
+          "gemarkeerd": false
+        },
+        {
+          "id": "inkoop-logistiek",
+          "labelNl": "Inkoop en logistiek",
+          "labelEn": "Procurement and logistics",
+          "budget": 20900,
+          "werkelijk": 19830,
+          "vorigJaar": 19067,
+          "afwijkingPercentage": -0.051,
+          "gemarkeerd": false
+        },
+        {
+          "id": "huisvesting",
+          "labelNl": "Huisvesting",
+          "labelEn": "Facilities",
+          "budget": 8550,
+          "werkelijk": 7553,
+          "vorigJaar": 7263,
+          "afwijkingPercentage": -0.117,
+          "gemarkeerd": true,
+          "type": "lagere-kosten-dan-begroot",
+          "mogelijkeVerklaringNl": "Lagere kosten dan begroot, mogelijk door een post die naar een andere maand is verschoven.",
+          "mogelijkeVerklaringEn": "Lower costs than budgeted, possibly because an item shifted to another month.",
+          "beslissingNl": "Beoordeelt of deze verklaring klopt.",
+          "beslissingEn": "Reviews whether this explanation is correct."
+        },
+        {
+          "id": "marketing",
+          "labelNl": "Marketing en verkoop",
+          "labelEn": "Marketing and sales",
+          "budget": 7600,
+          "werkelijk": 6624,
+          "vorigJaar": 6369,
+          "afwijkingPercentage": -0.128,
+          "gemarkeerd": true,
+          "type": "lagere-kosten-dan-begroot",
+          "mogelijkeVerklaringNl": "Lagere kosten dan begroot, mogelijk door een post die naar een andere maand is verschoven.",
+          "mogelijkeVerklaringEn": "Lower costs than budgeted, possibly because an item shifted to another month.",
+          "beslissingNl": "Beoordeelt of deze verklaring klopt.",
+          "beslissingEn": "Reviews whether this explanation is correct."
+        },
+        {
+          "id": "ict",
+          "labelNl": "ICT en software",
+          "labelEn": "IT and software",
+          "budget": 6650,
+          "werkelijk": 6565,
+          "vorigJaar": 6313,
+          "afwijkingPercentage": -0.013,
+          "gemarkeerd": false
+        },
+        {
+          "id": "transport",
+          "labelNl": "Transport en verzending",
+          "labelEn": "Transport and shipping",
+          "budget": 5700,
+          "werkelijk": 6236,
+          "vorigJaar": 5996,
+          "afwijkingPercentage": 0.094,
+          "gemarkeerd": false
+        },
+        {
+          "id": "verzekeringen",
+          "labelNl": "Verzekeringen",
+          "labelEn": "Insurance",
+          "budget": 3800,
+          "werkelijk": 3651,
+          "vorigJaar": 3511,
+          "afwijkingPercentage": -0.039,
+          "gemarkeerd": false
+        },
+        {
+          "id": "advies",
+          "labelNl": "Advies en accountant",
+          "labelEn": "Advisory and accountancy",
+          "budget": 2850,
+          "werkelijk": 2855,
+          "vorigJaar": 2745,
+          "afwijkingPercentage": 0.002,
+          "gemarkeerd": false
+        },
+        {
+          "id": "kantoor",
+          "labelNl": "Kantoorkosten",
+          "labelEn": "Office costs",
+          "budget": 1900,
+          "werkelijk": 2039,
+          "vorigJaar": 1961,
+          "afwijkingPercentage": 0.073,
+          "gemarkeerd": false
+        },
+        {
+          "id": "overig",
+          "labelNl": "Overige kosten",
+          "labelEn": "Other costs",
+          "budget": 950,
+          "werkelijk": 962,
+          "vorigJaar": 925,
+          "afwijkingPercentage": 0.013,
+          "gemarkeerd": false
+        }
+      ]
+    },
+    {
+      "id": "2026-11",
+      "labelNl": "november 2026",
+      "labelEn": "November 2026",
+      "kerncijfers": {
+        "omzet": 373772,
+        "debiteurenOpenstaand": 361313,
+        "gemiddeldeBetaaltermijnDagen": 29,
+        "aandeelAutomatischVerwerkt": 0.942,
+        "uurMaandafsluiting": 26,
+        "omzetVerschil": 19742,
+        "debiteurenOpenstaandVerschil": -16319,
+        "gemiddeldeBetaaltermijnDagenVerschil": -3,
+        "aandeelAutomatischVerwerktVerschil": 0.032,
+        "uurMaandafsluitingVerschil": 0
+      },
+      "facturen": {
+        "aantalTotaal": 382,
+        "aantalAutomatisch": 360,
+        "aantalTerControle": 22,
+        "uitzonderingen": [
+          {
+            "leverancier": "Leverancier 45",
+            "bedrag": 2813,
+            "btw": 590.73,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 55",
+            "bedrag": 3438,
+            "btw": 721.98,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 46",
+            "bedrag": 3907,
+            "btw": 820.47,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 44",
+            "bedrag": 4127,
+            "btw": 866.67,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 40",
+            "bedrag": 5626,
+            "btw": 1181.46,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 29",
+            "bedrag": 5642,
+            "btw": 1184.82,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 35",
+            "bedrag": 7164,
+            "btw": 1504.44,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 12",
+            "bedrag": 7369,
+            "btw": 1547.49,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 07",
+            "bedrag": 7542,
+            "btw": 1583.82,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 46",
+            "bedrag": 7955,
+            "btw": 1670.55,
+            "type": "bedrag-wijkt-af",
+            "redenNl": "Het factuurbedrag wijkt af van het bedrag op de order.",
+            "redenEn": "The invoice amount differs from the amount on the order.",
+            "beslissingNl": "Keurt de factuur goed voor het afwijkende bedrag of stuurt hem terug.",
+            "beslissingEn": "Approves the invoice for the different amount or sends it back."
+          },
+          {
+            "leverancier": "Leverancier 51",
+            "bedrag": 2989,
+            "btw": 360.31,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 36",
+            "bedrag": 5245,
+            "btw": 1394.7,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 53",
+            "bedrag": 5299,
+            "btw": 1545.91,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 08",
+            "bedrag": 8112,
+            "btw": 2582.7,
+            "type": "btw-klopt-niet",
+            "redenNl": "Het btw-bedrag op de factuur klopt niet met het factuurbedrag.",
+            "redenEn": "The VAT amount on the invoice does not match the invoice total.",
+            "beslissingNl": "Controleert en corrigeert het btw-bedrag indien nodig.",
+            "beslissingEn": "Checks and corrects the VAT amount if needed."
+          },
+          {
+            "leverancier": "Leverancier 50",
+            "bedrag": 1083,
+            "btw": 227.43,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 60",
+            "bedrag": 1193,
+            "btw": 250.53,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 11",
+            "bedrag": 1445,
+            "btw": 303.45,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 15",
+            "bedrag": 3395,
+            "btw": 712.95,
+            "type": "mogelijk-dubbel",
+            "redenNl": "Deze factuur lijkt al eerder binnengekomen te zijn.",
+            "redenEn": "This invoice appears to have already been received once.",
+            "beslissingNl": "Bevestigt of dit inderdaad een dubbele factuur is.",
+            "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
+          },
+          {
+            "leverancier": "Leverancier 19",
+            "bedrag": 870,
+            "btw": 182.7,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 32",
+            "bedrag": 2590,
+            "btw": 543.9,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 42",
+            "bedrag": 2683,
+            "btw": 563.43,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          },
+          {
+            "leverancier": "Leverancier 20",
+            "bedrag": 5598,
+            "btw": 1175.58,
+            "type": "onbekende-leverancier",
+            "redenNl": "Deze leverancier staat nog niet in het systeem.",
+            "redenEn": "This supplier is not yet known in the system.",
+            "beslissingNl": "Beoordeelt of dit een nieuwe, legitieme leverancier is.",
+            "beslissingEn": "Assesses whether this is a new, legitimate supplier."
+          }
+        ]
+      },
+      "debiteuren": {
+        "aantalOpenPosten": 114,
+        "totaalOpenstaand": 361313,
+        "betaaltermijnDagen": 29,
+        "ouderdomsklassen": [
+          {
+            "id": "0-30",
+            "vanafDagen": 0,
+            "totDagen": 30,
+            "aantal": 66,
+            "bedrag": 209656
+          },
+          {
+            "id": "31-60",
+            "vanafDagen": 31,
+            "totDagen": 60,
+            "aantal": 28,
+            "bedrag": 87812
+          },
+          {
+            "id": "61-90",
+            "vanafDagen": 61,
+            "totDagen": 90,
+            "aantal": 11,
+            "bedrag": 34971
+          },
+          {
+            "id": "91-plus",
+            "vanafDagen": 91,
+            "totDagen": null,
+            "aantal": 9,
+            "bedrag": 28874
+          }
+        ],
+        "prioriteitenlijst": [
+          {
+            "klant": "Klant 101",
+            "bedrag": 6839,
+            "vervaldatum": "2026-07-25",
+            "dagenOpen": 128,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 048",
+            "bedrag": 6014,
+            "vervaldatum": "2026-07-25",
+            "dagenOpen": 128,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 095",
+            "bedrag": 6245,
+            "vervaldatum": "2026-07-28",
+            "dagenOpen": 125,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 030",
+            "bedrag": 3605,
+            "vervaldatum": "2026-08-01",
+            "dagenOpen": 121,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 132",
+            "bedrag": 6758,
+            "vervaldatum": "2026-08-16",
+            "dagenOpen": 106,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 089",
+            "bedrag": 5403,
+            "vervaldatum": "2026-08-24",
+            "dagenOpen": 98,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 048",
+            "bedrag": 5395,
+            "vervaldatum": "2026-08-28",
+            "dagenOpen": 94,
+            "klasse": "91-plus",
+            "voorgesteldeOpvolgingNl": "Bespreek escalatie naar een incassotraject.",
+            "voorgesteldeOpvolgingEn": "Discuss escalation to a collections process.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 244",
+            "bedrag": 4790,
+            "vervaldatum": "2026-09-03",
+            "dagenOpen": 88,
+            "klasse": "61-90",
+            "voorgesteldeOpvolgingNl": "Neem telefonisch contact op met de klant.",
+            "voorgesteldeOpvolgingEn": "Contact the customer by phone.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 153",
+            "bedrag": 3238,
+            "vervaldatum": "2026-09-06",
+            "dagenOpen": 85,
+            "klasse": "61-90",
+            "voorgesteldeOpvolgingNl": "Neem telefonisch contact op met de klant.",
+            "voorgesteldeOpvolgingEn": "Contact the customer by phone.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          },
+          {
+            "klant": "Klant 167",
+            "bedrag": 3922,
+            "vervaldatum": "2026-09-11",
+            "dagenOpen": 80,
+            "klasse": "61-90",
+            "voorgesteldeOpvolgingNl": "Neem telefonisch contact op met de klant.",
+            "voorgesteldeOpvolgingEn": "Contact the customer by phone.",
+            "beslissingNl": "Bepaalt toon en moment van contact.",
+            "beslissingEn": "Decides the tone and timing of contact."
+          }
+        ]
+      },
+      "kosten": [
+        {
+          "id": "personeel",
+          "labelNl": "Personeelskosten",
+          "labelEn": "Personnel costs",
+          "budget": 36100,
+          "werkelijk": 31646,
+          "vorigJaar": 30429,
+          "afwijkingPercentage": -0.123,
+          "gemarkeerd": true,
+          "type": "lagere-kosten-dan-begroot",
+          "mogelijkeVerklaringNl": "Lagere kosten dan begroot, mogelijk door een post die naar een andere maand is verschoven.",
+          "mogelijkeVerklaringEn": "Lower costs than budgeted, possibly because an item shifted to another month.",
+          "beslissingNl": "Beoordeelt of deze verklaring klopt.",
+          "beslissingEn": "Reviews whether this explanation is correct."
+        },
+        {
+          "id": "inkoop-logistiek",
+          "labelNl": "Inkoop en logistiek",
+          "labelEn": "Procurement and logistics",
+          "budget": 20900,
+          "werkelijk": 23906,
+          "vorigJaar": 22987,
+          "afwijkingPercentage": 0.144,
+          "gemarkeerd": true,
+          "type": "hogere-kosten-dan-begroot",
+          "mogelijkeVerklaringNl": "Hogere kosten dan begroot, mogelijk door een incidentele post.",
+          "mogelijkeVerklaringEn": "Higher costs than budgeted, possibly due to a one-off item.",
+          "beslissingNl": "Beoordeelt of deze verklaring klopt.",
+          "beslissingEn": "Reviews whether this explanation is correct."
+        },
+        {
+          "id": "huisvesting",
+          "labelNl": "Huisvesting",
+          "labelEn": "Facilities",
+          "budget": 8550,
+          "werkelijk": 8557,
+          "vorigJaar": 8228,
+          "afwijkingPercentage": 0.001,
+          "gemarkeerd": false
+        },
+        {
+          "id": "marketing",
+          "labelNl": "Marketing en verkoop",
+          "labelEn": "Marketing and sales",
+          "budget": 7600,
+          "werkelijk": 8076,
+          "vorigJaar": 7765,
+          "afwijkingPercentage": 0.063,
+          "gemarkeerd": false
+        },
+        {
+          "id": "ict",
+          "labelNl": "ICT en software",
+          "labelEn": "IT and software",
+          "budget": 6650,
+          "werkelijk": 7306,
+          "vorigJaar": 7025,
+          "afwijkingPercentage": 0.099,
+          "gemarkeerd": false
+        },
+        {
+          "id": "transport",
+          "labelNl": "Transport en verzending",
+          "labelEn": "Transport and shipping",
+          "budget": 5700,
+          "werkelijk": 5668,
+          "vorigJaar": 5450,
+          "afwijkingPercentage": -0.006,
+          "gemarkeerd": false
+        },
+        {
+          "id": "verzekeringen",
+          "labelNl": "Verzekeringen",
+          "labelEn": "Insurance",
+          "budget": 3800,
+          "werkelijk": 3738,
+          "vorigJaar": 3594,
+          "afwijkingPercentage": -0.016,
+          "gemarkeerd": false
+        },
+        {
+          "id": "advies",
+          "labelNl": "Advies en accountant",
+          "labelEn": "Advisory and accountancy",
+          "budget": 2850,
+          "werkelijk": 2735,
+          "vorigJaar": 2630,
+          "afwijkingPercentage": -0.04,
+          "gemarkeerd": false
+        },
+        {
+          "id": "kantoor",
+          "labelNl": "Kantoorkosten",
+          "labelEn": "Office costs",
+          "budget": 1900,
+          "werkelijk": 1621,
+          "vorigJaar": 1559,
+          "afwijkingPercentage": -0.147,
+          "gemarkeerd": true,
+          "type": "lagere-kosten-dan-begroot",
+          "mogelijkeVerklaringNl": "Lagere kosten dan begroot, mogelijk door een post die naar een andere maand is verschoven.",
+          "mogelijkeVerklaringEn": "Lower costs than budgeted, possibly because an item shifted to another month.",
+          "beslissingNl": "Beoordeelt of deze verklaring klopt.",
+          "beslissingEn": "Reviews whether this explanation is correct."
+        },
+        {
+          "id": "overig",
+          "labelNl": "Overige kosten",
+          "labelEn": "Other costs",
+          "budget": 950,
+          "werkelijk": 981,
+          "vorigJaar": 943,
+          "afwijkingPercentage": 0.033,
+          "gemarkeerd": false
+        }
+      ]
+    }
+  ],
+  "cashflow": {
+    "weken": [
+      {
+        "weekIndex": 0,
+        "startDatum": "2026-12-01"
+      },
+      {
+        "weekIndex": 1,
+        "startDatum": "2026-12-08"
+      },
+      {
+        "weekIndex": 2,
+        "startDatum": "2026-12-15"
+      },
+      {
+        "weekIndex": 3,
+        "startDatum": "2026-12-22"
+      },
+      {
+        "weekIndex": 4,
+        "startDatum": "2026-12-29"
+      },
+      {
+        "weekIndex": 5,
+        "startDatum": "2027-01-05"
+      },
+      {
+        "weekIndex": 6,
+        "startDatum": "2027-01-12"
+      },
+      {
+        "weekIndex": 7,
+        "startDatum": "2027-01-19"
+      },
+      {
+        "weekIndex": 8,
+        "startDatum": "2027-01-26"
+      },
+      {
+        "weekIndex": 9,
+        "startDatum": "2027-02-02"
+      },
+      {
+        "weekIndex": 10,
+        "startDatum": "2027-02-09"
+      },
+      {
+        "weekIndex": 11,
+        "startDatum": "2027-02-16"
+      },
+      {
+        "weekIndex": 12,
+        "startDatum": "2027-02-23"
+      }
+    ],
+    "scenarios": {
+      "verwacht": {
+        "weken": [
+          {
+            "weekIndex": 0,
+            "ontvangsten": 92411,
+            "uitgaven": 75116,
+            "saldo": 202295,
+            "ondergrens": 198944,
+            "bovengrens": 205646
+          },
+          {
+            "weekIndex": 1,
+            "ontvangsten": 90433,
+            "uitgaven": 79809,
+            "saldo": 212919,
+            "ondergrens": 208237,
+            "bovengrens": 217601
+          },
+          {
+            "weekIndex": 2,
+            "ontvangsten": 95559,
+            "uitgaven": 79062,
+            "saldo": 229416,
+            "ondergrens": 223304,
+            "bovengrens": 235528
+          },
+          {
+            "weekIndex": 3,
+            "ontvangsten": 89750,
+            "uitgaven": 74929,
+            "saldo": 244237,
+            "ondergrens": 237238,
+            "bovengrens": 251236
+          },
+          {
+            "weekIndex": 4,
+            "ontvangsten": 95216,
+            "uitgaven": 82155,
+            "saldo": 257298,
+            "ondergrens": 248429,
+            "bovengrens": 266167
+          },
+          {
+            "weekIndex": 5,
+            "ontvangsten": 79058,
+            "uitgaven": 61950,
+            "saldo": 274406,
+            "ondergrens": 266298,
+            "bovengrens": 282514
+          },
+          {
+            "weekIndex": 6,
+            "ontvangsten": 80973,
+            "uitgaven": 61464,
+            "saldo": 293915,
+            "ondergrens": 284657,
+            "bovengrens": 303173
+          },
+          {
+            "weekIndex": 7,
+            "ontvangsten": 79760,
+            "uitgaven": 60942,
+            "saldo": 312733,
+            "ondergrens": 302532,
+            "bovengrens": 322934
+          },
+          {
+            "weekIndex": 8,
+            "ontvangsten": 70806,
+            "uitgaven": 62772,
+            "saldo": 320767,
+            "ondergrens": 310081,
+            "bovengrens": 331453
+          },
+          {
+            "weekIndex": 9,
+            "ontvangsten": 70017,
+            "uitgaven": 56329,
+            "saldo": 334455,
+            "ondergrens": 323400,
+            "bovengrens": 345510
+          },
+          {
+            "weekIndex": 10,
+            "ontvangsten": 72469,
+            "uitgaven": 59740,
+            "saldo": 347184,
+            "ondergrens": 334624,
+            "bovengrens": 359744
+          },
+          {
+            "weekIndex": 11,
+            "ontvangsten": 69669,
+            "uitgaven": 60024,
+            "saldo": 356829,
+            "ondergrens": 343535,
+            "bovengrens": 370123
+          },
+          {
+            "weekIndex": 12,
+            "ontvangsten": 70184,
+            "uitgaven": 56258,
+            "saldo": 370755,
+            "ondergrens": 356846,
+            "bovengrens": 384664
+          }
+        ]
+      },
+      "vertraagd": {
+        "weken": [
+          {
+            "weekIndex": 0,
+            "ontvangsten": 95607,
+            "uitgaven": 75116,
+            "saldo": 205491,
+            "ondergrens": 202077,
+            "bovengrens": 208905
+          },
+          {
+            "weekIndex": 1,
+            "ontvangsten": 90986,
+            "uitgaven": 79809,
+            "saldo": 216668,
+            "ondergrens": 211971,
+            "bovengrens": 221365
+          },
+          {
+            "weekIndex": 2,
+            "ontvangsten": 92411,
+            "uitgaven": 79062,
+            "saldo": 230017,
+            "ondergrens": 224015,
+            "bovengrens": 236019
+          },
+          {
+            "weekIndex": 3,
+            "ontvangsten": 90433,
+            "uitgaven": 74929,
+            "saldo": 245521,
+            "ondergrens": 238493,
+            "bovengrens": 252549
+          },
+          {
+            "weekIndex": 4,
+            "ontvangsten": 95559,
+            "uitgaven": 82155,
+            "saldo": 258925,
+            "ondergrens": 250039,
+            "bovengrens": 267811
+          },
+          {
+            "weekIndex": 5,
+            "ontvangsten": 89750,
+            "uitgaven": 61950,
+            "saldo": 286725,
+            "ondergrens": 278002,
+            "bovengrens": 295448
+          },
+          {
+            "weekIndex": 6,
+            "ontvangsten": 95216,
+            "uitgaven": 61464,
+            "saldo": 320477,
+            "ondergrens": 310293,
+            "bovengrens": 330661
+          },
+          {
+            "weekIndex": 7,
+            "ontvangsten": 79058,
+            "uitgaven": 60942,
+            "saldo": 338593,
+            "ondergrens": 328443,
+            "bovengrens": 348743
+          },
+          {
+            "weekIndex": 8,
+            "ontvangsten": 80973,
+            "uitgaven": 62772,
+            "saldo": 356794,
+            "ondergrens": 345294,
+            "bovengrens": 368294
+          },
+          {
+            "weekIndex": 9,
+            "ontvangsten": 79760,
+            "uitgaven": 56329,
+            "saldo": 380225,
+            "ondergrens": 368317,
+            "bovengrens": 392133
+          },
+          {
+            "weekIndex": 10,
+            "ontvangsten": 70806,
+            "uitgaven": 59740,
+            "saldo": 391291,
+            "ondergrens": 378889,
+            "bovengrens": 403693
+          },
+          {
+            "weekIndex": 11,
+            "ontvangsten": 70017,
+            "uitgaven": 60024,
+            "saldo": 401284,
+            "ondergrens": 387955,
+            "bovengrens": 414613
+          },
+          {
+            "weekIndex": 12,
+            "ontvangsten": 72469,
+            "uitgaven": 56258,
+            "saldo": 417495,
+            "ondergrens": 403335,
+            "bovengrens": 431655
+          }
+        ]
+      }
+    }
+  }
+}
