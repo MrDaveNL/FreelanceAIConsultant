@@ -1,0 +1,85 @@
+---
+// Eén proces-rij van de AI ROI calculator (src/components/SavingsCalculator.astro). Gebruikt op
+// twee plekken in dat bestand: één keer live (met het voorbeeld ingevuld) en één keer in een
+// <template>, waaruit het script een lege rij kloont tot maximaal 8 processen (briefing,
+// "Rekenmodel": "de bezoeker kan 1 tot 8 processen toevoegen"). Zelf geen rekenlogica of
+// JavaScript: ids, nummering en foutmeldingen worden door het script in SavingsCalculator.astro
+// toegekend zodra een rij (ook deze eerste) in de pagina staat, zodat gekloonde rijen nooit een
+// gedupliceerde id van de servergerenderde rij erven.
+import { LIMIETEN } from '../lib/savings-calculator-config.js';
+
+const { content, values = {} } = Astro.props;
+const { labels, processen } = content;
+
+const v = {
+  naamId: values.naamId ?? processen[0]?.id ?? '',
+  eigenNaam: values.eigenNaam ?? '',
+  medewerkers: values.medewerkers ?? '',
+  urenPerWeek: values.urenPerWeek ?? '',
+  kostenPerUur: values.kostenPerUur ?? '',
+  deelAi: values.deelAi ?? '',
+};
+const isEigenProces = v.naamId === 'eigen-proces';
+---
+<fieldset class="proces-rij" data-proces-rij>
+  <legend>{labels.procesTitelPrefix} <span data-proces-nummer>1</span></legend>
+
+  <div class="field">
+    <label><span>{labels.procesLabel}</span>
+      <select data-field="naamId">
+        {processen.map((p) => <option value={p.id} selected={p.id === v.naamId}>{p.label}</option>)}
+      </select>
+    </label>
+  </div>
+
+  <div class="field" data-eigen-naam-wrap hidden={!isEigenProces}>
+    <label><span>{labels.eigenProcesPlaceholder}</span>
+      <input type="text" data-field="eigenNaam" placeholder={labels.eigenProcesPlaceholder} value={v.eigenNaam} />
+    </label>
+  </div>
+
+  <div class="proces-velden">
+    <div class="field">
+      <label><span>{labels.medewerkersLabel}</span>
+        <input type="number" data-field="medewerkers" value={v.medewerkers} min={LIMIETEN.medewerkers.min} max={LIMIETEN.medewerkers.max} step="1" inputmode="numeric" />
+      </label>
+      <p class="field-error" data-error-for="medewerkers" hidden></p>
+    </div>
+
+    <div class="field">
+      <label><span>{labels.urenPerWeekLabel}</span>
+        <input type="number" data-field="urenPerWeek" value={v.urenPerWeek} min={LIMIETEN.urenPerWeek.min} max={LIMIETEN.urenPerWeek.max} step="0.5" inputmode="decimal" />
+      </label>
+      <p class="field-error" data-error-for="urenPerWeek" hidden></p>
+    </div>
+
+    <div class="field">
+      <label><span>{labels.kostenPerUurLabel}</span>
+        <input type="number" data-field="kostenPerUur" value={v.kostenPerUur} min={LIMIETEN.kostenPerUur.min} max={LIMIETEN.kostenPerUur.max} step="1" inputmode="decimal" />
+      </label>
+      <p class="field-error" data-error-for="kostenPerUur" hidden></p>
+    </div>
+
+    <div class="field">
+      <label><span>{labels.deelAiLabel}</span>
+        <input type="number" data-field="deelAi" value={v.deelAi} min={LIMIETEN.deelAi.min} max={LIMIETEN.deelAi.max} step="1" inputmode="numeric" />
+      </label>
+      <p class="field-error" data-error-for="deelAi" hidden></p>
+    </div>
+  </div>
+
+  <button type="button" class="text-link" data-remove-proces>{labels.verwijderProcesLabel}</button>
+</fieldset>
+<style>
+.proces-rij{border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;margin-bottom:16px;position:relative}
+.proces-rij legend{padding:0 8px;font-weight:750;color:var(--burgundy);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+.proces-rij .field{margin-bottom:12px}
+.proces-rij label{display:block;font-size:.84rem;color:var(--muted)}
+.proces-rij label span{display:block;margin-bottom:5px;font-weight:650;color:var(--ink)}
+.proces-rij input,.proces-rij select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--white);font-size:.95rem}
+.proces-rij input:focus-visible,.proces-rij select:focus-visible{outline:3px solid var(--salmon);outline-offset:1px}
+.proces-rij .field-error{margin:5px 0 0;color:var(--salmon);font-size:.8rem;font-weight:650}
+.proces-rij [data-remove-proces]{font-size:.82rem}
+.proces-velden{display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}
+@media(max-width:480px){.proces-velden{grid-template-columns:1fr}}
+</style>
