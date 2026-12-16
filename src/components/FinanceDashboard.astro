@@ -1,9 +1,11 @@
 ---
-// De AI finance dashboard demo: kerncijfers, vijf panelen (facturen, debiteuren, cashflow,
-// afwijkingen, maandafsluiting), elk met een "Wat doet AI hier?"-toelichting, een grafiek en de
-// drie signaleringsregels (wat, waarom, beslissing). planning/briefing-02-ai-finance-dashboard-demo.md,
-// Fase 2. Alle rekenlogica en weergavelogica komt uit src/lib/finance-dashboard-view.js (pure
-// functies, ook los bruikbaar vanuit het script-blok hieronder); dit component bevat alleen
+// De AI finance dashboard demo: kerncijfers, vijf kaarten (facturen, debiteuren, cashflow,
+// afwijkingen, maandafsluiting), elk met een kleine titel, één samenvattende zin, een grafiek, een
+// compacte tabel en de "Wat doet AI hier?"-toelichting in maximaal twee regels.
+// planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2, herzien in de herstelronde op
+// lay-out en grafieken (zie de opdracht van Dave: het geheel moet als dashboard lezen, niet als
+// lange pagina). Alle rekenlogica en weergavelogica komt uit src/lib/finance-dashboard-view.js
+// (pure functies, ook los bruikbaar vanuit het script-blok hieronder); dit component bevat alleen
 // markup, DOM-koppeling en weergave - zelfde opzet als SavingsCalculator.astro. Vanilla JS, geen
 // framework, geen externe verzoeken, geen invoer en geen status in de URL (harde regel 7 van de
 // briefing: deze demo leest of bewaart niets van de bezoeker).
@@ -15,14 +17,15 @@ import {
   bouwCashflowPaneel,
   bouwAfwijkingenPaneel,
   bouwMaandafsluitingPaneel,
+  bouwLijstRijenHtml,
 } from '../lib/finance-dashboard-view.js';
 
 const { locale = 'nl', content } = Astro.props;
 const p = content.panelen;
 
 // Standaardweergave: de laatste maand in de dataset, scenario 'verwacht'. Dit is ook wat zonder
-// JavaScript te zien is (zie content.noscript) - alleen het wisselen van maand of scenario vraagt
-// JavaScript.
+// JavaScript te zien is (zie content.noscript) - alleen het wisselen van maand, scenario of een
+// detailrij vraagt JavaScript.
 const laatsteIndex = dataset.maanden.length - 1;
 const laatsteMaand = dataset.maanden[laatsteIndex];
 
@@ -39,9 +42,13 @@ const scenarioLabels = {
   vertraagd: locale === 'en' ? dataset.cashflow.scenarios.vertraagd.labelEn : dataset.cashflow.scenarios.vertraagd.labelNl,
 };
 
-// Alles wat het client-script nodig heeft om bij een andere maand of scenario dezelfde panelen
-// opnieuw te bouwen: de dataset zelf en de content-sjablonen. Geen eigen bezoekersinvoer, dus
-// niets om te bewaren of te versturen.
+function vulSjabloon(sjabloon, n) {
+  return sjabloon.replace('{n}', String(n));
+}
+
+// Alles wat het client-script nodig heeft om bij een andere maand, scenario of detailrij dezelfde
+// panelen opnieuw te bouwen: de dataset zelf en de content-sjablonen. Geen eigen bezoekersinvoer,
+// dus niets om te bewaren of te versturen.
 const payload = { dataset, content, locale };
 ---
 <section class="fd" data-fd-root data-payload={JSON.stringify(payload)}>
@@ -72,169 +79,172 @@ const payload = { dataset, content, locale };
       ))}
     </dl>
 
-    <!-- Factuurverwerking -->
-    <section class="fd-paneel" data-fd-paneel="facturen" aria-labelledby="fd-titel-facturen">
-      <h2 id="fd-titel-facturen" class="h2">{p.facturen.titel}</h2>
-      <div class="fd-wat-doet-ai">
-        <p class="fd-wat-doet-ai-titel">{p.facturen.watDoetAiTitel}</p>
-        <p>{p.facturen.watDoetAi}</p>
-      </div>
-      <p class="fd-samenvatting" data-fd-samenvatting>{facturenPaneel.samenvatting}</p>
-      <div class="fd-chart-wrap">
-        <h3 class="h3">{p.facturen.grafiekTitel}</h3>
-        <svg data-fd-chart viewBox="0 0 640 280" role="img" aria-describedby="fd-alt-facturen" set:html={facturenPaneel.svgInner} />
-        <p class="sr-text" id="fd-alt-facturen" data-fd-alt>{facturenPaneel.alt}</p>
-      </div>
-      <details class="fd-tabel-toggle">
-        <summary>{content.tabelAlsTabel}</summary>
-        <table data-fd-tabel>
-          <thead><tr>{facturenPaneel.tabel.koppen.map((k) => <th>{k}</th>)}</tr></thead>
-          <tbody>{facturenPaneel.tabel.rijen.map((rij) => <tr>{rij.map((cel) => <td>{cel}</td>)}</tr>)}</tbody>
-        </table>
-      </details>
-      <div class="fd-details" data-fd-details>
-        {facturenPaneel.details.length === 0 && <p class="muted" data-fd-geen-details>{facturenPaneel.geenDetails}</p>}
-        {facturenPaneel.details.map((item) => (
-          <div class="fd-detail-item">
-            <p><strong>{p.facturen.detailKopGesignaleerd}:</strong> {item.gesignaleerd}</p>
-            <p><strong>{p.facturen.detailKopWaarom}:</strong> {item.waarom}</p>
-            <p><strong>{p.facturen.detailKopBeslissing}:</strong> {item.beslissing}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- Debiteuren -->
-    <section class="fd-paneel" data-fd-paneel="debiteuren" aria-labelledby="fd-titel-debiteuren">
-      <h2 id="fd-titel-debiteuren" class="h2">{p.debiteuren.titel}</h2>
-      <div class="fd-wat-doet-ai">
-        <p class="fd-wat-doet-ai-titel">{p.debiteuren.watDoetAiTitel}</p>
-        <p>{p.debiteuren.watDoetAi}</p>
-      </div>
-      <p class="fd-samenvatting" data-fd-samenvatting>{debiteurenPaneel.samenvatting}</p>
-      <div class="fd-chart-wrap">
-        <h3 class="h3">{p.debiteuren.grafiekTitel}</h3>
-        <svg data-fd-chart viewBox="0 0 640 280" role="img" aria-describedby="fd-alt-debiteuren" set:html={debiteurenPaneel.svgInner} />
-        <p class="sr-text" id="fd-alt-debiteuren" data-fd-alt>{debiteurenPaneel.alt}</p>
-      </div>
-      <details class="fd-tabel-toggle">
-        <summary>{content.tabelAlsTabel}</summary>
-        <table data-fd-tabel>
-          <thead><tr>{debiteurenPaneel.tabel.koppen.map((k) => <th>{k}</th>)}</tr></thead>
-          <tbody>{debiteurenPaneel.tabel.rijen.map((rij) => <tr>{rij.map((cel) => <td>{cel}</td>)}</tr>)}</tbody>
-        </table>
-      </details>
-      <div class="fd-details" data-fd-details>
-        {debiteurenPaneel.details.length === 0 && <p class="muted" data-fd-geen-details>{debiteurenPaneel.geenDetails}</p>}
-        {debiteurenPaneel.details.map((item) => (
-          <div class="fd-detail-item">
-            <p><strong>{p.debiteuren.detailKopGesignaleerd}:</strong> {item.gesignaleerd}</p>
-            <p><strong>{p.debiteuren.detailKopWaarom}:</strong> {item.waarom}</p>
-            <p><strong>{p.debiteuren.detailKopBeslissing}:</strong> {item.beslissing}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- Cashflow -->
-    <section class="fd-paneel" data-fd-paneel="cashflow" aria-labelledby="fd-titel-cashflow">
-      <h2 id="fd-titel-cashflow" class="h2">{p.cashflow.titel}</h2>
-      <div class="fd-wat-doet-ai">
-        <p class="fd-wat-doet-ai-titel">{p.cashflow.watDoetAiTitel}</p>
-        <p>{p.cashflow.watDoetAi}</p>
-      </div>
-      <p class="muted">{p.cashflow.onafhankelijkVanPeriode}</p>
-      <div class="fd-scenario-tabs" role="group" aria-label={p.cashflow.scenarioGroepAria}>
-        <button type="button" data-fd-scenario-knop="verwacht" aria-pressed="true">{scenarioLabels.verwacht}</button>
-        <button type="button" data-fd-scenario-knop="vertraagd" aria-pressed="false">{scenarioLabels.vertraagd}</button>
-      </div>
-      <p class="fd-samenvatting" data-fd-samenvatting>{cashflowPaneel.samenvatting}</p>
-      <div class="fd-chart-wrap">
-        <h3 class="h3">{p.cashflow.grafiekTitel}</h3>
-        <svg data-fd-chart viewBox="0 0 640 280" role="img" aria-describedby="fd-alt-cashflow" set:html={cashflowPaneel.svgInner} />
-        <p class="sr-text" id="fd-alt-cashflow" data-fd-alt>{cashflowPaneel.alt}</p>
-      </div>
-      <details class="fd-tabel-toggle">
-        <summary>{content.tabelAlsTabel}</summary>
-        <div class="fd-tabel-scroll">
-          <table data-fd-tabel>
-            <thead><tr>{cashflowPaneel.tabel.koppen.map((k) => <th>{k}</th>)}</tr></thead>
-            <tbody>{cashflowPaneel.tabel.rijen.map((rij) => <tr>{rij.map((cel) => <td>{cel}</td>)}</tr>)}</tbody>
-          </table>
+    <div class="fd-raster">
+      <!-- Factuurverwerking -->
+      <section class="fd-kaart" data-fd-paneel="facturen" aria-labelledby="fd-titel-facturen">
+        <h2 id="fd-titel-facturen" class="fd-kaart-titel">{p.facturen.titel}</h2>
+        <p class="fd-samenvatting" data-fd-samenvatting>{facturenPaneel.samenvatting}</p>
+        <div class="fd-chart-scroll fd-chart-fluid">
+          <h3 class="fd-grafiek-titel">{p.facturen.grafiekTitel}</h3>
+          <svg data-fd-chart viewBox={`0 0 ${facturenPaneel.chart.breedte} ${facturenPaneel.chart.hoogte}`} role="img" aria-describedby="fd-alt-facturen" set:html={facturenPaneel.chart.svgInner} />
+          <p class="sr-text" id="fd-alt-facturen" data-fd-alt>{facturenPaneel.chart.alt}</p>
         </div>
-      </details>
-      <div class="fd-details" data-fd-details>
-        {cashflowPaneel.details.length === 0 && <p class="muted" data-fd-geen-details>{cashflowPaneel.geenDetails}</p>}
-        {cashflowPaneel.details.map((item) => (
-          <div class="fd-detail-item">
-            <p><strong>{p.cashflow.detailKopGesignaleerd}:</strong> {item.gesignaleerd}</p>
-            <p><strong>{p.cashflow.detailKopWaarom}:</strong> {item.waarom}</p>
-            <p><strong>{p.cashflow.detailKopBeslissing}:</strong> {item.beslissing}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- Afwijkingen in kosten -->
-    <section class="fd-paneel" data-fd-paneel="afwijkingen" aria-labelledby="fd-titel-afwijkingen">
-      <h2 id="fd-titel-afwijkingen" class="h2">{p.afwijkingen.titel}</h2>
-      <div class="fd-wat-doet-ai">
-        <p class="fd-wat-doet-ai-titel">{p.afwijkingen.watDoetAiTitel}</p>
-        <p>{p.afwijkingen.watDoetAi}</p>
-      </div>
-      <p class="fd-samenvatting" data-fd-samenvatting>{afwijkingenPaneel.samenvatting}</p>
-      <div class="fd-legenda" data-fd-legenda set:html={afwijkingenPaneel.legendaInner} />
-      <div class="fd-chart-wrap fd-chart-scroll">
-        <h3 class="h3">{p.afwijkingen.grafiekTitel}</h3>
-        <svg data-fd-chart viewBox="0 0 760 280" role="img" aria-describedby="fd-alt-afwijkingen" set:html={afwijkingenPaneel.svgInner} />
-        <p class="sr-text" id="fd-alt-afwijkingen" data-fd-alt>{afwijkingenPaneel.alt}</p>
-      </div>
-      <details class="fd-tabel-toggle">
-        <summary>{content.tabelAlsTabel}</summary>
-        <div class="fd-tabel-scroll">
-          <table data-fd-tabel>
-            <thead><tr>{afwijkingenPaneel.tabel.koppen.map((k) => <th>{k}</th>)}</tr></thead>
-            <tbody>{afwijkingenPaneel.tabel.rijen.map((rij) => <tr>{rij.map((cel) => <td>{cel}</td>)}</tr>)}</tbody>
-          </table>
+        <div class="fd-chart-scroll fd-chart-fluid">
+          <h3 class="fd-grafiek-titel fd-grafiek-titel--klein">{p.facturen.verdelingTitel}</h3>
+          <svg data-fd-breakdown viewBox={`0 0 ${facturenPaneel.breakdown.breedte} ${facturenPaneel.breakdown.hoogte}`} role="img" aria-hidden="true" set:html={facturenPaneel.breakdown.svgInner} />
         </div>
-      </details>
-      <div class="fd-details" data-fd-details>
-        {afwijkingenPaneel.details.length === 0 && <p class="muted" data-fd-geen-details>{afwijkingenPaneel.geenDetails}</p>}
-        {afwijkingenPaneel.details.map((item) => (
-          <div class="fd-detail-item">
-            <p><strong>{p.afwijkingen.detailKopGesignaleerd}:</strong> {item.gesignaleerd}</p>
-            <p><strong>{p.afwijkingen.detailKopWaarom}:</strong> {item.waarom}</p>
-            <p><strong>{p.afwijkingen.detailKopBeslissing}:</strong> {item.beslissing}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- Maandafsluiting -->
-    <section class="fd-paneel" data-fd-paneel="maandafsluiting" aria-labelledby="fd-titel-maandafsluiting">
-      <h2 id="fd-titel-maandafsluiting" class="h2">{p.maandafsluiting.titel}</h2>
-      <div class="fd-wat-doet-ai">
-        <p class="fd-wat-doet-ai-titel">{p.maandafsluiting.watDoetAiTitel}</p>
-        <p>{p.maandafsluiting.watDoetAi}</p>
-      </div>
-      <p class="muted">{p.maandafsluiting.onafhankelijkVanPeriode}</p>
-      <p class="fd-samenvatting" data-fd-samenvatting>{maandafsluitingPaneel.samenvatting}</p>
-      <div class="fd-legenda" data-fd-legenda set:html={maandafsluitingPaneel.legendaInner} />
-      <div class="fd-chart-wrap fd-chart-scroll">
-        <h3 class="h3">{p.maandafsluiting.grafiekTitel}</h3>
-        <svg data-fd-chart viewBox="0 0 760 280" role="img" aria-describedby="fd-alt-maandafsluiting" set:html={maandafsluitingPaneel.svgInner} />
-        <p class="sr-text" id="fd-alt-maandafsluiting" data-fd-alt>{maandafsluitingPaneel.alt}</p>
-      </div>
-      <details class="fd-tabel-toggle">
-        <summary>{content.tabelAlsTabel}</summary>
-        <div class="fd-tabel-scroll">
-          <table data-fd-tabel>
-            <thead><tr>{maandafsluitingPaneel.tabel.koppen.map((k) => <th>{k}</th>)}</tr></thead>
-            <tbody>{maandafsluitingPaneel.tabel.rijen.map((rij) => <tr>{rij.map((cel) => <td>{cel}</td>)}</tr>)}</tbody>
-          </table>
+        <div class="fd-lijst-wrap" data-fd-lijst>
+          {facturenPaneel.geenRijen
+            ? <p class="muted" data-fd-geen-rijen>{facturenPaneel.geenRijen}</p>
+            : <Fragment>
+                <div class="fd-tabel-scroll">
+                  <table data-fd-lijst-tabel>
+                    <thead><tr>{facturenPaneel.lijst.koppen.map((k) => <th>{k}</th>)}</tr></thead>
+                    <tbody data-fd-lijst-body set:html={facturenPaneel.lijst.rijenHtml} />
+                  </table>
+                </div>
+                {facturenPaneel.lijst.aantalTotaal > 5 && (
+                  <button type="button" class="btn btn--ghost fd-toon-alle" data-fd-toon-alle>{vulSjabloon(content.lijst.toonAlleSjabloon, facturenPaneel.lijst.aantalTotaal)}</button>
+                )}
+              </Fragment>
+          }
         </div>
-      </details>
-    </section>
+        <div class="fd-wat-doet-ai">
+          <p class="fd-wat-doet-ai-titel">{p.facturen.watDoetAiTitel}</p>
+          <p>{p.facturen.watDoetAi}</p>
+        </div>
+      </section>
+
+      <!-- Debiteuren -->
+      <section class="fd-kaart" data-fd-paneel="debiteuren" aria-labelledby="fd-titel-debiteuren">
+        <h2 id="fd-titel-debiteuren" class="fd-kaart-titel">{p.debiteuren.titel}</h2>
+        <p class="fd-samenvatting" data-fd-samenvatting>{debiteurenPaneel.samenvatting}</p>
+        <div class="fd-chart-scroll fd-chart-fluid">
+          <h3 class="fd-grafiek-titel">{p.debiteuren.grafiekTitel}</h3>
+          <svg data-fd-chart viewBox={`0 0 ${debiteurenPaneel.chart.breedte} ${debiteurenPaneel.chart.hoogte}`} role="img" aria-describedby="fd-alt-debiteuren" set:html={debiteurenPaneel.chart.svgInner} />
+          <p class="sr-text" id="fd-alt-debiteuren" data-fd-alt>{debiteurenPaneel.chart.alt}</p>
+        </div>
+        <div class="fd-lijst-wrap" data-fd-lijst>
+          {debiteurenPaneel.geenRijen
+            ? <p class="muted" data-fd-geen-rijen>{debiteurenPaneel.geenRijen}</p>
+            : <Fragment>
+                <div class="fd-tabel-scroll">
+                  <table data-fd-lijst-tabel>
+                    <thead><tr>{debiteurenPaneel.lijst.koppen.map((k) => <th>{k}</th>)}</tr></thead>
+                    <tbody data-fd-lijst-body set:html={debiteurenPaneel.lijst.rijenHtml} />
+                  </table>
+                </div>
+                {debiteurenPaneel.lijst.aantalTotaal > 5 && (
+                  <button type="button" class="btn btn--ghost fd-toon-alle" data-fd-toon-alle>{vulSjabloon(content.lijst.toonAlleSjabloon, debiteurenPaneel.lijst.aantalTotaal)}</button>
+                )}
+              </Fragment>
+          }
+        </div>
+        <div class="fd-wat-doet-ai">
+          <p class="fd-wat-doet-ai-titel">{p.debiteuren.watDoetAiTitel}</p>
+          <p>{p.debiteuren.watDoetAi}</p>
+        </div>
+      </section>
+
+      <!-- Cashflow (volle breedte) -->
+      <section class="fd-kaart fd-kaart--breed" data-fd-paneel="cashflow" aria-labelledby="fd-titel-cashflow">
+        <div class="fd-kaart-kop">
+          <h2 id="fd-titel-cashflow" class="fd-kaart-titel">{p.cashflow.titel}</h2>
+          <div class="fd-scenario-tabs" role="group" aria-label={p.cashflow.scenarioGroepAria}>
+            <button type="button" data-fd-scenario-knop="verwacht" aria-pressed="true">{scenarioLabels.verwacht}</button>
+            <button type="button" data-fd-scenario-knop="vertraagd" aria-pressed="false">{scenarioLabels.vertraagd}</button>
+          </div>
+        </div>
+        <p class="fd-samenvatting" data-fd-samenvatting>{cashflowPaneel.samenvatting}</p>
+        <div class="fd-legenda" data-fd-legenda set:html={cashflowPaneel.legendaInner ?? ''} />
+        <div class="fd-chart-scroll fd-chart-scroll--640">
+          <h3 class="fd-grafiek-titel">{p.cashflow.grafiekTitel}</h3>
+          <svg data-fd-chart viewBox={`0 0 ${cashflowPaneel.chart.breedte} ${cashflowPaneel.chart.hoogte}`} role="img" aria-describedby="fd-alt-cashflow" set:html={cashflowPaneel.chart.svgInner} />
+          <p class="sr-text" id="fd-alt-cashflow" data-fd-alt>{cashflowPaneel.chart.alt}</p>
+        </div>
+        <div class="fd-signaal" data-fd-signaal>
+          {cashflowPaneel.signaal && (
+            <div class="fd-detail-item">
+              <p><strong>{p.cashflow.detailKopGesignaleerd}:</strong> {cashflowPaneel.signaal.gesignaleerd}</p>
+              <p><strong>{p.cashflow.detailKopWaarom}:</strong> {cashflowPaneel.signaal.waarom}</p>
+              <p><strong>{p.cashflow.detailKopBeslissing}:</strong> {cashflowPaneel.signaal.beslissing}</p>
+            </div>
+          )}
+        </div>
+        <details class="fd-tabel-toggle">
+          <summary>{content.tabelAlsTabel}</summary>
+          <div class="fd-tabel-scroll">
+            <table data-fd-tabel>
+              <thead><tr>{cashflowPaneel.tabel.koppen.map((k) => <th>{k}</th>)}</tr></thead>
+              <tbody>{cashflowPaneel.tabel.rijen.map((rij) => <tr>{rij.map((cel) => <td>{cel}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        </details>
+        <p class="muted fd-onafhankelijk">{p.cashflow.onafhankelijkVanPeriode}</p>
+        <div class="fd-wat-doet-ai">
+          <p class="fd-wat-doet-ai-titel">{p.cashflow.watDoetAiTitel}</p>
+          <p>{p.cashflow.watDoetAi}</p>
+        </div>
+      </section>
+
+      <!-- Afwijkingen in kosten -->
+      <section class="fd-kaart" data-fd-paneel="afwijkingen" aria-labelledby="fd-titel-afwijkingen">
+        <h2 id="fd-titel-afwijkingen" class="fd-kaart-titel">{p.afwijkingen.titel}</h2>
+        <p class="fd-samenvatting" data-fd-samenvatting>{afwijkingenPaneel.samenvatting}</p>
+        <div class="fd-legenda" data-fd-legenda set:html={afwijkingenPaneel.legendaInner ?? ''} />
+        <div class="fd-chart-scroll fd-chart-fluid">
+          <h3 class="fd-grafiek-titel">{p.afwijkingen.grafiekTitel}</h3>
+          <svg data-fd-chart viewBox={`0 0 ${afwijkingenPaneel.chart.breedte} ${afwijkingenPaneel.chart.hoogte}`} role="img" aria-describedby="fd-alt-afwijkingen" set:html={afwijkingenPaneel.chart.svgInner} />
+          <p class="sr-text" id="fd-alt-afwijkingen" data-fd-alt>{afwijkingenPaneel.chart.alt}</p>
+        </div>
+        <div class="fd-lijst-wrap" data-fd-lijst>
+          <div class="fd-tabel-scroll">
+            <table data-fd-lijst-tabel>
+              <thead><tr>{afwijkingenPaneel.lijst.koppen.map((k) => <th>{k}</th>)}</tr></thead>
+              <tbody data-fd-lijst-body set:html={afwijkingenPaneel.lijst.rijenHtml} />
+            </table>
+          </div>
+          {afwijkingenPaneel.lijst.aantalTotaal > 5 && (
+            <button type="button" class="btn btn--ghost fd-toon-alle" data-fd-toon-alle>{vulSjabloon(content.lijst.toonAlleSjabloon, afwijkingenPaneel.lijst.aantalTotaal)}</button>
+          )}
+        </div>
+        <div class="fd-wat-doet-ai">
+          <p class="fd-wat-doet-ai-titel">{p.afwijkingen.watDoetAiTitel}</p>
+          <p>{p.afwijkingen.watDoetAi}</p>
+        </div>
+      </section>
+
+      <!-- Maandafsluiting -->
+      <section class="fd-kaart" data-fd-paneel="maandafsluiting" aria-labelledby="fd-titel-maandafsluiting">
+        <h2 id="fd-titel-maandafsluiting" class="fd-kaart-titel">{p.maandafsluiting.titel}</h2>
+        <div class="fd-totalen">
+          <div><span class="fd-totaal-label">{p.maandafsluiting.labelZonderAi}</span><span class="fd-totaal-waarde" data-fd-totaal-zonder>{maandafsluitingPaneel.totalen.zonderAi}</span></div>
+          <div><span class="fd-totaal-label">{p.maandafsluiting.labelMetAi}</span><span class="fd-totaal-waarde" data-fd-totaal-met>{maandafsluitingPaneel.totalen.metAi}</span></div>
+          <div><span class="fd-totaal-label">{p.maandafsluiting.verschilLabel}</span><span class="fd-totaal-waarde fd-totaal-waarde--accent" data-fd-totaal-verschil>{maandafsluitingPaneel.totalen.verschil}</span></div>
+        </div>
+        <p class="fd-samenvatting" data-fd-samenvatting>{maandafsluitingPaneel.samenvatting}</p>
+        <div class="fd-legenda" data-fd-legenda set:html={maandafsluitingPaneel.legendaInner} />
+        <div class="fd-chart-scroll fd-chart-fluid">
+          <h3 class="fd-grafiek-titel">{p.maandafsluiting.grafiekTitel}</h3>
+          <svg data-fd-chart viewBox={`0 0 ${maandafsluitingPaneel.chart.breedte} ${maandafsluitingPaneel.chart.hoogte}`} role="img" aria-describedby="fd-alt-maandafsluiting" set:html={maandafsluitingPaneel.chart.svgInner} />
+          <p class="sr-text" id="fd-alt-maandafsluiting" data-fd-alt>{maandafsluitingPaneel.chart.alt}</p>
+        </div>
+        <details class="fd-tabel-toggle">
+          <summary>{content.tabelAlsTabel}</summary>
+          <div class="fd-tabel-scroll">
+            <table data-fd-tabel>
+              <thead><tr>{maandafsluitingPaneel.tabel.koppen.map((k) => <th>{k}</th>)}</tr></thead>
+              <tbody>{maandafsluitingPaneel.tabel.rijen.map((rij) => <tr>{rij.map((cel) => <td>{cel}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        </details>
+        <p class="muted fd-onafhankelijk">{p.maandafsluiting.onafhankelijkVanPeriode}</p>
+        <div class="fd-wat-doet-ai">
+          <p class="fd-wat-doet-ai-titel">{p.maandafsluiting.watDoetAiTitel}</p>
+          <p>{p.maandafsluiting.watDoetAi}</p>
+        </div>
+      </section>
+    </div>
 
     <button type="button" class="btn btn--ghost fd-print-knop" data-fd-print>{content.print.knopLabel}</button>
   </div>
@@ -251,7 +261,6 @@ const payload = { dataset, content, locale };
 
   document.querySelectorAll('[data-fd-root]').forEach((root) => {
     const { dataset: fdDataset, content, locale } = JSON.parse(root.getAttribute('data-payload'));
-    const p = content.panelen;
 
     let huidigeMaandIndex = fdDataset.maanden.length - 1;
     let huidigScenario = 'verwacht';
@@ -261,48 +270,32 @@ const payload = { dataset, content, locale };
     const kerncijfersWrap = root.querySelector('[data-fd-kerncijfers]');
     const printBtn = root.querySelector('[data-fd-print]');
 
-    function vulPaneel(paneelEl, resultaat) {
+    function vulChart(paneelEl, resultaat) {
       const chart = paneelEl.querySelector('[data-fd-chart]');
       const alt = paneelEl.querySelector('[data-fd-alt]');
+      if (chart) {
+        chart.setAttribute('viewBox', `0 0 ${resultaat.chart.breedte} ${resultaat.chart.hoogte}`);
+        chart.innerHTML = resultaat.chart.svgInner;
+      }
+      if (alt) alt.textContent = resultaat.chart.alt;
       const samenvatting = paneelEl.querySelector('[data-fd-samenvatting]');
-      const tabel = paneelEl.querySelector('[data-fd-tabel]');
-      const legenda = paneelEl.querySelector('[data-fd-legenda]');
-      const detailsWrap = paneelEl.querySelector('[data-fd-details]');
-
-      if (chart) chart.innerHTML = resultaat.svgInner;
-      if (alt) alt.textContent = resultaat.alt;
       if (samenvatting) samenvatting.textContent = resultaat.samenvatting;
+      const legenda = paneelEl.querySelector('[data-fd-legenda]');
       if (legenda && resultaat.legendaInner !== undefined) legenda.innerHTML = resultaat.legendaInner ?? '';
+    }
 
-      if (tabel) {
-        const thead = tabel.querySelector('thead tr');
-        thead.innerHTML = resultaat.tabel.koppen.map((k) => `<th>${k}</th>`).join('');
-        const tbody = tabel.querySelector('tbody');
-        tbody.innerHTML = resultaat.tabel.rijen.map((rij) => `<tr>${rij.map((cel) => `<td>${cel}</td>`).join('')}</tr>`).join('');
+    function vulLijst(paneelEl, resultaat) {
+      const wrap = paneelEl.querySelector('[data-fd-lijst]');
+      if (!wrap) return;
+      const body = wrap.querySelector('[data-fd-lijst-body]');
+      if (body) body.innerHTML = resultaat.lijst.rijenHtml;
+      const toonAlleBtn = wrap.querySelector('[data-fd-toon-alle]');
+      if (toonAlleBtn) {
+        toonAlleBtn.hidden = resultaat.lijst.aantalTotaal <= 5;
+        toonAlleBtn.textContent = content.lijst.toonAlleSjabloon.replace('{n}', String(resultaat.lijst.aantalTotaal));
       }
-
-      if (detailsWrap) {
-        const labels = {
-          facturen: p.facturen,
-          debiteuren: p.debiteuren,
-          cashflow: p.cashflow,
-          afwijkingen: p.afwijkingen,
-        }[paneelEl.getAttribute('data-fd-paneel')];
-        if (resultaat.details.length === 0) {
-          detailsWrap.innerHTML = `<p class="muted" data-fd-geen-details>${resultaat.geenDetails}</p>`;
-        } else {
-          detailsWrap.innerHTML = resultaat.details
-            .map(
-              (item) => `
-                <div class="fd-detail-item">
-                  <p><strong>${labels.detailKopGesignaleerd}:</strong> ${item.gesignaleerd}</p>
-                  <p><strong>${labels.detailKopWaarom}:</strong> ${item.waarom}</p>
-                  <p><strong>${labels.detailKopBeslissing}:</strong> ${item.beslissing}</p>
-                </div>`
-            )
-            .join('');
-        }
-      }
+      const geenRijen = wrap.querySelector('[data-fd-geen-rijen]');
+      if (geenRijen) geenRijen.hidden = !resultaat.geenRijen;
     }
 
     function render() {
@@ -314,10 +307,28 @@ const payload = { dataset, content, locale };
         el.querySelector('[data-fd-verschil]').textContent = kerncijfers[i].verschilTekst;
       });
 
-      vulPaneel(root.querySelector('[data-fd-paneel="facturen"]'), bouwFactuurPaneel(maand, content, locale));
-      vulPaneel(root.querySelector('[data-fd-paneel="debiteuren"]'), bouwDebiteurenPaneel(maand, content, locale));
-      vulPaneel(root.querySelector('[data-fd-paneel="afwijkingen"]'), bouwAfwijkingenPaneel(maand, content, locale));
-      vulPaneel(root.querySelector('[data-fd-paneel="cashflow"]'), bouwCashflowPaneel(fdDataset, content, locale, huidigScenario));
+      const facturenPaneel = root.querySelector('[data-fd-paneel="facturen"]');
+      const facturenResultaat = bouwFactuurPaneel(maand, content, locale);
+      vulChart(facturenPaneel, facturenResultaat);
+      const breakdownEl = facturenPaneel.querySelector('[data-fd-breakdown]');
+      if (breakdownEl) {
+        breakdownEl.setAttribute('viewBox', `0 0 ${facturenResultaat.breakdown.breedte} ${facturenResultaat.breakdown.hoogte}`);
+        breakdownEl.innerHTML = facturenResultaat.breakdown.svgInner;
+      }
+      vulLijst(facturenPaneel, facturenResultaat);
+
+      const debiteurenPaneel = root.querySelector('[data-fd-paneel="debiteuren"]');
+      const debiteurenResultaat = bouwDebiteurenPaneel(maand, content, locale);
+      vulChart(debiteurenPaneel, debiteurenResultaat);
+      vulLijst(debiteurenPaneel, debiteurenResultaat);
+
+      const afwijkingenPaneel = root.querySelector('[data-fd-paneel="afwijkingen"]');
+      const afwijkingenResultaat = bouwAfwijkingenPaneel(maand, content, locale);
+      vulChart(afwijkingenPaneel, afwijkingenResultaat);
+      vulLijst(afwijkingenPaneel, afwijkingenResultaat);
+
+      const cashflowPaneel = root.querySelector('[data-fd-paneel="cashflow"]');
+      vulChart(cashflowPaneel, bouwCashflowPaneel(fdDataset, content, locale, huidigScenario));
 
       maandKnoppen.forEach((btn) => btn.setAttribute('aria-pressed', String(Number(btn.getAttribute('data-maand-index')) === huidigeMaandIndex)));
     }
@@ -337,8 +348,66 @@ const payload = { dataset, content, locale };
         if (scenario === huidigScenario) return;
         huidigScenario = scenario;
         scenarioKnoppen.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        vulPaneel(root.querySelector('[data-fd-paneel="cashflow"]'), bouwCashflowPaneel(fdDataset, content, locale, huidigScenario));
+        const cashflowPaneel = root.querySelector('[data-fd-paneel="cashflow"]');
+        const resultaat = bouwCashflowPaneel(fdDataset, content, locale, huidigScenario);
+        vulChart(cashflowPaneel, resultaat);
+
+        const signaalWrap = cashflowPaneel.querySelector('[data-fd-signaal]');
+        if (signaalWrap) {
+          const labels = content.panelen.cashflow;
+          signaalWrap.innerHTML = resultaat.signaal
+            ? `<div class="fd-detail-item">
+                <p><strong>${labels.detailKopGesignaleerd}:</strong> ${resultaat.signaal.gesignaleerd}</p>
+                <p><strong>${labels.detailKopWaarom}:</strong> ${resultaat.signaal.waarom}</p>
+                <p><strong>${labels.detailKopBeslissing}:</strong> ${resultaat.signaal.beslissing}</p>
+              </div>`
+            : '';
+        }
       });
+    });
+
+    // Rij-interactie van de lijst-als-tabel-panelen (facturen, debiteuren, afwijkingen): klik of
+    // Enter/Spatie op een rij opent het detail (drie regels), met maar één detail tegelijk open
+    // per tabel. Eén gedelegeerde listener op 'root' - overleeft het vervangen van de tbody-inhoud
+    // bij het wisselen van maand (vulLijst hierboven), zonder opnieuw te hoeven binden.
+    function sluitAndereDetails(tabel, behalveRij) {
+      tabel.querySelectorAll('[data-fd-rij][aria-expanded="true"]').forEach((andereRij) => {
+        if (andereRij === behalveRij) return;
+        andereRij.setAttribute('aria-expanded', 'false');
+        const id = andereRij.getAttribute('aria-controls');
+        const detail = id && tabel.querySelector(`#${CSS.escape(id)}`);
+        if (detail) detail.hidden = true;
+      });
+    }
+
+    function toggleRij(rij) {
+      const tabel = rij.closest('table');
+      if (!tabel) return;
+      const id = rij.getAttribute('aria-controls');
+      const detail = id && tabel.querySelector(`#${CSS.escape(id)}`);
+      const wasOpen = rij.getAttribute('aria-expanded') === 'true';
+      sluitAndereDetails(tabel, rij);
+      rij.setAttribute('aria-expanded', String(!wasOpen));
+      if (detail) detail.hidden = wasOpen;
+    }
+
+    root.addEventListener('click', (e) => {
+      const rij = e.target.closest('[data-fd-rij]');
+      if (rij) { toggleRij(rij); return; }
+      const toonAlleBtn = e.target.closest('[data-fd-toon-alle]');
+      if (toonAlleBtn) {
+        const wrap = toonAlleBtn.closest('[data-fd-lijst]');
+        wrap.querySelectorAll('[data-fd-extra]').forEach((el) => { el.hidden = false; });
+        toonAlleBtn.hidden = true;
+      }
+    });
+
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const rij = e.target.closest('[data-fd-rij]');
+      if (!rij) return;
+      e.preventDefault();
+      toggleRij(rij);
     });
 
     if (printBtn) {
@@ -348,58 +417,96 @@ const payload = { dataset, content, locale };
 </script>
 
 <style>
-.fd{padding:30px 0 60px}
-.fd-melding{background:var(--mustard);border-radius:var(--radius);padding:18px 22px;margin-bottom:26px;max-width:860px}
+.fd{padding:24px 0 50px}
+.fd-melding{background:var(--mustard);border-radius:var(--radius);padding:12px 18px;margin-bottom:16px;max-width:860px}
 .fd-melding-titel{font-weight:800;margin:0 0 4px;color:var(--burgundy)}
 .fd-melding p{margin:0}
 .fd-melding p + p{margin-top:6px}
 
-.fd-periode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.fd-periode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .fd-periode-label{font-weight:700;font-size:.82rem;color:var(--muted)}
-.fd-periode button,.fd-scenario-tabs button{border:1px solid var(--burgundy);border-radius:999px;padding:8px 16px;background:transparent;color:var(--burgundy);font-weight:700;font-size:.86rem;cursor:pointer}
+.fd-periode button,.fd-scenario-tabs button{border:1px solid var(--burgundy);border-radius:999px;padding:6px 13px;background:transparent;color:var(--burgundy);font-weight:700;font-size:.82rem;cursor:pointer}
 .fd-periode button[aria-pressed="true"],.fd-scenario-tabs button[aria-pressed="true"]{background:var(--burgundy);color:var(--white)}
 
-.fd-kerncijfers{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:0 0 50px;padding:22px;background:rgba(255,250,241,.75);border:1px solid var(--line);border-radius:var(--radius)}
-.fd-kerncijfer dt{font-size:.78rem;color:var(--muted);margin:0}
-.fd-kerncijfer dd{margin:4px 0 2px;font-size:1.3rem;font-weight:800;color:var(--burgundy);letter-spacing:-.02em}
-.fd-kerncijfer-verschil{margin:0;font-size:.74rem;color:var(--muted)}
+.fd-kerncijfers{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 16px;padding:14px;background:rgba(255,250,241,.75);border:1px solid var(--line);border-radius:var(--radius)}
+.fd-kerncijfer dt{font-size:.74rem;color:var(--muted);margin:0}
+.fd-kerncijfer dd{margin:3px 0 2px;font-size:1.18rem;font-weight:800;color:var(--burgundy);letter-spacing:-.02em}
+.fd-kerncijfer-verschil{margin:0;font-size:.7rem;color:var(--muted)}
 
-.fd-paneel{margin-bottom:56px;padding-top:30px;border-top:1px solid var(--line)}
-.fd-wat-doet-ai{background:var(--sand);border-radius:var(--radius);padding:16px 20px;margin:14px 0;max-width:720px}
-.fd-wat-doet-ai-titel{font-weight:800;margin:0 0 4px;color:var(--burgundy);font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
-.fd-wat-doet-ai p + p{margin-top:0}
-.fd-samenvatting{font-weight:650;max-width:760px}
+.fd-raster{display:grid;grid-template-columns:1fr;gap:16px}
 
-.fd-scenario-tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.fd-kaart{padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);min-width:0}
+.fd-kaart-kop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fd-kaart-titel{margin:0 0 4px;color:var(--burgundy);font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
+.fd-kaart-kop .fd-kaart-titel{margin-bottom:0}
+.fd-samenvatting{font-weight:650;margin:0 0 8px;font-size:.92rem}
 
-.fd-chart-wrap{margin:18px 0}
-.fd-chart-wrap svg{width:100%;height:auto;display:block}
-.fd-chart-scroll{overflow-x:auto}
-.fd-chart-scroll svg{min-width:640px}
-.fd-legenda{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 0;font-size:.82rem}
-.fd-legenda-item{display:inline-flex;align-items:center;gap:6px}
-.fd-legenda-item svg{border-radius:2px}
+.fd-scenario-tabs{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Niet zichtbaar: de kaarttitel en de samenvattende zin erboven zeggen al wat de grafiek toont.
+   Blijft als <h3> in de DOM voor de documentoutline en voor wie met een schermlezer navigeert. */
+.fd-grafiek-titel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.fd-chart-scroll{overflow-x:auto;margin:0 0 6px}
+.fd-chart-scroll svg{display:block;height:auto}
+.fd-chart-fluid svg{width:100%}
+.fd-chart-scroll--640 svg{width:100%;min-width:640px}
+
+.fd-legenda{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 8px;font-size:.8rem}
+:global(.fd-legenda-item){display:inline-flex;align-items:center;gap:6px}
+:global(.fd-legenda-item svg){border-radius:2px;flex:none}
 .sr-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 
-.fd-tabel-toggle{margin:14px 0}
-.fd-tabel-toggle summary{cursor:pointer;font-weight:700;color:var(--burgundy)}
+.fd-lijst-wrap{margin:2px 0 8px}
 .fd-tabel-scroll{overflow-x:auto}
-.fd-tabel-toggle table{margin-top:10px;border-collapse:collapse;width:100%;font-size:.86rem}
-.fd-tabel-toggle th,.fd-tabel-toggle td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+/* :global() hieronder: de rijen en cellen van deze tabellen komen uit vulLijst()/bouwLijstRijenHtml
+   als kant-en-klare HTML-string (set:html / innerHTML) - Astro scoopt geen HTML die het niet zelf
+   compileert, dus zonder :global() zouden deze regels de rijinhoud stilzwijgend missen. */
+:global([data-fd-lijst-tabel]){border-collapse:collapse;width:100%;font-size:.82rem}
+:global([data-fd-lijst-tabel] th),:global([data-fd-lijst-tabel] td){text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+:global([data-fd-lijst-tabel] tr[data-fd-rij]){cursor:pointer}
+:global([data-fd-lijst-tabel] tr[data-fd-rij]:hover),:global([data-fd-lijst-tabel] tr[data-fd-rij]:focus-visible){background:var(--sand)}
+:global([data-fd-lijst-tabel] tr[data-fd-rij][aria-expanded="true"]){background:var(--mustard)}
+:global([data-fd-lijst-tabel] tr[data-fd-rij]:focus-visible){outline:2px solid var(--burgundy);outline-offset:-2px}
+:global(.fd-detail-rij td){white-space:normal;background:rgba(255,250,241,.75)}
+:global(.fd-detail-rij p){margin:3px 0;font-size:.84rem}
+.fd-toon-alle{margin-top:6px;font-size:.8rem;padding:6px 14px}
 
-.fd-details{display:grid;gap:14px;margin-top:18px}
-.fd-detail-item{padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:var(--white)}
-.fd-detail-item p{margin:3px 0;font-size:.88rem}
+.fd-tabel-toggle{margin:8px 0}
+.fd-tabel-toggle summary{cursor:pointer;font-weight:700;color:var(--burgundy);font-size:.86rem}
+.fd-tabel-toggle table{margin-top:8px;border-collapse:collapse;width:100%;font-size:.8rem}
+.fd-tabel-toggle th,.fd-tabel-toggle td{text-align:left;padding:5px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fd-onafhankelijk{font-size:.76rem;margin:2px 0 0}
 
-.fd-print-knop{margin-top:10px}
+.fd-signaal:empty{display:none}
+/* :global(): bij scenariowissel vervangt het script dit blok via innerHTML (geen Astro-scope). */
+:global(.fd-detail-item){padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,250,241,.75);margin:6px 0}
+:global(.fd-detail-item p){margin:3px 0;font-size:.84rem}
+
+.fd-totalen{display:flex;gap:20px;flex-wrap:wrap;margin:6px 0 8px}
+.fd-totaal-label{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.fd-totaal-waarde{display:block;font-size:1.3rem;font-weight:800;color:var(--burgundy);letter-spacing:-.02em}
+.fd-totaal-waarde--accent{color:#2f6f6a}
+
+.fd-wat-doet-ai{background:var(--sand);border-radius:12px;padding:6px 10px;margin-top:8px}
+.fd-wat-doet-ai-titel{font-weight:800;margin:0 0 2px;color:var(--burgundy);font-size:.7rem;text-transform:uppercase;letter-spacing:.03em}
+.fd-wat-doet-ai p:last-child{margin:0;font-size:.82rem;line-height:1.32}
+
+.fd-print-knop{margin-top:22px}
+
+@media(min-width:1024px){
+  .fd-raster{grid-template-columns:1fr 1fr;align-items:start}
+  .fd-kaart--breed{grid-column:1 / -1}
+}
 
 @media(max-width:900px){.fd-kerncijfers{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.fd-kerncijfers{grid-template-columns:1fr}}
 
 @media print {
-  .fd-periode,.fd-scenario-tabs,.fd-print-knop,.fd-tabel-toggle summary{display:none !important}
+  .fd-periode,.fd-scenario-tabs,.fd-print-knop,.fd-tabel-toggle summary,.fd-toon-alle{display:none !important}
+  .fd-raster{grid-template-columns:1fr !important}
   .fd-tabel-toggle{display:block}
   .fd-tabel-toggle table{display:table !important}
+  [data-fd-extra]{display:table-row !important}
   .fd-melding{box-shadow:none}
 }
 </style>
