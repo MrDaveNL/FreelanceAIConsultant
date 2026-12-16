@@ -21,6 +21,9 @@ const TOOL_CONTENT_DIR = path.resolve('src/data/tools');
 const GEBOUWDE_TOOLPAGINAS = [
   path.resolve('dist/tools/ai-roi-calculator/index.html'),
   path.resolve('dist/nl/tools/ai-roi-calculator/index.html'),
+  // AI finance dashboard demo (planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2).
+  path.resolve('dist/tools/ai-finance-dashboard/index.html'),
+  path.resolve('dist/nl/tools/financieel-dashboard-met-ai/index.html'),
 ];
 
 // Harde regels 4 en 6 van de briefing: nooit een em dash of en dash als scheidingsteken, nooit

@@ -1,0 +1,21 @@
+---
+// AI finance dashboard demo (NL, onder /nl). planning/briefing-02-ai-finance-dashboard-demo.md,
+// Fase 2. Eigen .astro-pagina buiten de 'pages'-contentcollectie, zelfde opzet als
+// src/pages/nl/tools/ai-roi-calculator.astro (zie planning/decisions-finance-dashboard-demo.md,
+// Fase 0, punt "Paginaopzet"). Nog geen structured data of definitieve SEO-content: dat is Fase 3.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import FinanceDashboard from '@/components/FinanceDashboard.astro';
+import RagBlok from '@/components/RagBlok.astro';
+import { content } from '@/data/tools/finance-dashboard-demo.nl.js';
+---
+<BaseLayout title={content.meta.title} description={content.meta.description}>
+  <PageHero compact eyebrow={content.hero.eyebrow} title={content.hero.title} body={content.hero.intro} />
+  <FinanceDashboard locale="nl" content={content} />
+  <RagBlok pagina="/nl/tools/financieel-dashboard-met-ai" />
+</BaseLayout>
+<style is:global>
+@media print {
+  .site-header, .footer, .skip-link { display: none !important; }
+}
+</style>
