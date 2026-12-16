@@ -219,6 +219,7 @@ export const routes: RouteEntry[] = [
   // bestaande cluster C3-05 (/ai-automatisering/ai-tools, /ai-automation/ai-tools) al doet.
   r('tool-ai-roi-calculator', 'tool', '/tools/ai-roi-calculator', '/tools/ai-roi-calculator', { liveEn: true }),
   r('tool-finance-dashboard-demo', 'tool', '/tools/financieel-dashboard-met-ai', '/tools/ai-finance-dashboard', { liveEn: true }),
+  r('tools-overview', 'static', '/tools', '/tools', { liveEn: true }),
 
   // Diensten (leaf-slug blijft gelijk, alleen het segment 'diensten' -> 'services')
   r('svc-ai-readiness-assessment', 'service', '/diensten/ai-readiness-assessment', '/services/ai-readiness-assessment', { liveEn: true }),

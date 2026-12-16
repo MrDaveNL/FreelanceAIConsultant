@@ -1,0 +1,31 @@
+// Overview page /tools (planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2).
+// One card per tool: name, one sentence, and the label 'tool' or 'demo'. No new claims: the
+// sentence for the AI ROI calculator follows the existing text in
+// src/data/tools/ai-roi-calculator.en.js (that file is not changed here).
+export const content = {
+  meta: {
+    title: 'Tools: AI ROI calculator and finance dashboard',
+    description: 'Two free tools to calculate with and look at: an AI ROI calculator and a demo of an AI-supported finance dashboard, built with fictional numbers.',
+  },
+  hero: {
+    eyebrow: 'Tools',
+    title: 'Tools to calculate with and look at',
+    intro: 'A calculator based on your own numbers, and a demo with fictional numbers showing what a dashboard with AI support can look like.',
+  },
+  labelTool: 'Tool',
+  labelDemo: 'Demo',
+  kaarten: [
+    {
+      naam: 'AI ROI calculator',
+      zin: 'Enter your own process and get the saved hours, the savings in euros and the payback time right away.',
+      label: 'tool',
+      routeId: 'tool-ai-roi-calculator',
+    },
+    {
+      naam: 'AI finance dashboard',
+      zin: 'See a demo with fictional numbers of a finance dashboard: invoices, receivables, cash flow, deviations and the month-end close, with pre-computed signals.',
+      label: 'demo',
+      routeId: 'tool-finance-dashboard-demo',
+    },
+  ],
+};
