@@ -28,6 +28,15 @@ export function formatPercent(fractie, locale = 'nl') {
   return `${tekst}%`;
 }
 
+// Een relatief percentage (bijv. afwijkingPercentage van een kostenpost t.o.v. budget) met een
+// expliciet teken: "+14,2%" / "-8,3%" / "0%". Anders dan formatVerschilPercentpunt (hieronder) is
+// dit geen percentage-PUNT-verschil tussen twee percentages, maar het percentage zelf - vandaar
+// geen "pp"-achtervoegsel.
+export function formatPercentMetTeken(fractie, locale = 'nl') {
+  const teken = fractie > 0 ? '+' : fractie < 0 ? '-' : '';
+  return `${teken}${formatPercent(Math.abs(fractie), locale)}`;
+}
+
 export function formatDagen(dagen, locale = 'nl') {
   return `${formatGetal(dagen, locale)} ${locale === 'en' ? (dagen === 1 ? 'day' : 'days') : 'dagen'}`;
 }
@@ -88,4 +97,23 @@ export function vulSjabloon(sjabloon, vervangingen) {
 export function formatOuderdomsklasseLabel(klasse, eenheid) {
   const bereik = klasse.totDagen === null ? `${klasse.vanafDagen}+` : `${klasse.vanafDagen}-${klasse.totDagen}`;
   return `${bereik} ${eenheid}`;
+}
+
+const MAAND_NAMEN_NL = [
+  'januari', 'februari', 'maart', 'april', 'mei', 'juni',
+  'juli', 'augustus', 'september', 'oktober', 'november', 'december',
+];
+const MAAND_NAMEN_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+// Herstelronde (dashboardlay-out, punt 2): datums in de notatie van de taal ("8 augustus 2026" /
+// "August 8, 2026"), nooit als ruwe ISO-datum ("2026-08-08"). 'iso' = "JJJJ-MM-DD", zoals de
+// dataset ze opslaat (scripts/generate-finance-dashboard-data.mjs, addDays).
+export function formatDatum(iso, locale = 'nl') {
+  const [jaar, maand, dag] = iso.split('-').map(Number);
+  const dagGetal = String(dag).replace(/^0/, '');
+  if (locale === 'en') return `${MAAND_NAMEN_EN[maand - 1]} ${dagGetal}, ${jaar}`;
+  return `${dagGetal} ${MAAND_NAMEN_NL[maand - 1]} ${jaar}`;
 }
