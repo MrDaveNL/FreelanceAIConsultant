@@ -44,6 +44,18 @@ export function escapeXml(tekst) {
   return String(tekst).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// Rondt 'ruweStap' naar boven af naar de dichtstbijzijnde "nette" stap op een 1-2-5-schaal
+// (1, 2, 5, 10, 20, 50, ... op elke orde van grootte) - hetzelfde principe als de hulplijnen van
+// gangbare grafiekbibliotheken. Voorkomt hulplijnen op afgeleide, lelijke bedragen (bijv.
+// 165.524) in plaats van ronde bedragen (bijv. 150.000) (Herstelronde, punt c).
+export function netteHulplijnStap(ruweStap) {
+  const exponent = Math.floor(Math.log10(ruweStap));
+  const basis = 10 ** exponent;
+  const fractie = ruweStap / basis;
+  const genormaliseerd = fractie <= 1 ? 1 : fractie <= 2 ? 2 : fractie <= 5 ? 5 : 10;
+  return genormaliseerd * basis;
+}
+
 export function scaleLinear([d0, d1], [r0, r1]) {
   if (d1 === d0) return () => (r0 + r1) / 2;
   return (v) => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);
@@ -283,10 +295,16 @@ export function buildBandLine({ punten, buffer, bufferLabel, waardeLabel = (v) =
   const schaalX = scaleLinear([0, Math.max(1, punten.length - 1)], [padding, breedte - padding]);
   const schaalY = scaleLinear([minY, maxY], [hoogte - padding, padding]);
 
+  // Richtgetal van 4 hulplijnen over het bereik bepaalt de stapgrootte, niet het exacte aantal:
+  // de nette stap (bijv. 50.000) deelt [minY, maxY] zelden in precies 5 punten, en dat is de
+  // bedoeling - de hulplijnen staan zo altijd op ronde bedragen, nooit op een afgeleide waarde.
   const AANTAL_HULPLIJNEN = 4;
+  const stap = netteHulplijnStap((maxY - minY) / AANTAL_HULPLIJNEN);
+  const eersteIndex = Math.ceil(minY / stap);
+  const laatsteIndex = Math.floor(maxY / stap);
   let hulplijnen = '';
-  for (let i = 0; i <= AANTAL_HULPLIJNEN; i++) {
-    const waarde = minY + ((maxY - minY) / AANTAL_HULPLIJNEN) * i;
+  for (let idx = eersteIndex; idx <= laatsteIndex; idx++) {
+    const waarde = idx * stap;
     const y = schaalY(waarde);
     hulplijnen += `<line x1="${padding}" y1="${y.toFixed(1)}" x2="${breedte - padding}" y2="${y.toFixed(1)}" style="stroke:var(--line,#ddd);stroke-width:1" />`;
     hulplijnen += `<text x="${(padding - 8).toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="end" style="font-size:9px;fill:#51423f">${escapeXml(waardeLabel(waarde))}</text>`;

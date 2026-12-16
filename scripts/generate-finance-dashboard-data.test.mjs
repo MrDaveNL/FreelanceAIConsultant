@@ -181,18 +181,21 @@ test('geen naam in de dataset komt voor op de lijst met verboden patronen (check
   assert.deepEqual(scanToolContent(), []);
 });
 
-test('elk leverancierslabel volgt het vaste, neutrale formaat "Leverancier NN"', () => {
+// Alleen het nummer zit in de dataset (taalneutraal); het label zelf ("Leverancier NN" /
+// "Supplier NN") wordt pas in finance-dashboard-view.js opgebouwd, per taal (Herstelronde,
+// punt a).
+test('elk leveranciersnummer volgt het vaste formaat "NN" (twee cijfers)', () => {
   for (const maand of dataset.maanden) {
     for (const u of maand.facturen.uitzonderingen) {
-      assert.match(u.leverancier, /^Leverancier \d{2}$/);
+      assert.match(u.leverancierNummer, /^\d{2}$/);
     }
   }
 });
 
-test('elk klantlabel volgt het vaste, neutrale formaat "Klant NNN"', () => {
+test('elk klantnummer volgt het vaste formaat "NNN" (drie cijfers)', () => {
   for (const maand of dataset.maanden) {
     for (const item of maand.debiteuren.prioriteitenlijst) {
-      assert.match(item.klant, /^Klant \d{3}$/);
+      assert.match(item.klantNummer, /^\d{3}$/);
     }
   }
 });

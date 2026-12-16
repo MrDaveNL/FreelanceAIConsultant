@@ -135,14 +135,20 @@ export function bouwFactuurPaneel(maand, content, locale) {
     controle: formatGetal(f.aantalTerControle, locale),
   });
 
-  const lijstItems = f.uitzonderingen.map((u) => ({
-    cellen: [u.leverancier, formatEuro(u.bedrag, locale), t.typeLabels[u.type] ?? u.type],
-    detail: {
-      gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { leverancier: u.leverancier, bedrag: formatEuro(u.bedrag, locale), type: t.typeLabels[u.type] ?? u.type }),
-      waarom: veld(u, 'reden', locale),
-      beslissing: veld(u, 'beslissing', locale),
-    },
-  }));
+  // Taalafhankelijk label ("Leverancier 26" / "Supplier 26"): de dataset bevat alleen het
+  // nummer, de al vertaalde kolomkop (t.tabelKopLeverancier) levert het woord (Herstelronde,
+  // punt a).
+  const lijstItems = f.uitzonderingen.map((u) => {
+    const leverancierLabel = `${t.tabelKopLeverancier} ${u.leverancierNummer}`;
+    return {
+      cellen: [leverancierLabel, formatEuro(u.bedrag, locale), t.typeLabels[u.type] ?? u.type],
+      detail: {
+        gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { leverancier: leverancierLabel, bedrag: formatEuro(u.bedrag, locale), type: t.typeLabels[u.type] ?? u.type }),
+        waarom: veld(u, 'reden', locale),
+        beslissing: veld(u, 'beslissing', locale),
+      },
+    };
+  });
   const rijenHtml = bouwLijstRijenHtml(lijstItems, 'facturen', t);
 
   return {
@@ -178,18 +184,23 @@ export function bouwDebiteurenPaneel(maand, content, locale) {
     jongsteKlasse: klasseLabels[0],
   });
 
-  const lijstItems = d.prioriteitenlijst.map((item) => ({
-    cellen: [item.klant, formatEuro(item.bedrag, locale), formatDagen(item.dagenOpen, locale), veld(item, 'voorgesteldeOpvolging', locale)],
-    detail: {
-      gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { klant: item.klant, bedrag: formatEuro(item.bedrag, locale) }),
-      waarom: vulSjabloon(t.itemWaaromSjabloon, {
-        dagenOpen: formatDagen(item.dagenOpen, locale),
-        klasse: formatOuderdomsklasseLabel(d.ouderdomsklassen.find((k) => k.id === item.klasse), content.dagenEenheid),
-        vervaldatum: formatDatum(item.vervaldatum, locale),
-      }),
-      beslissing: vulSjabloon(t.itemBeslissingSjabloon, { beslissing: veld(item, 'beslissing', locale), voorgesteldeOpvolging: veld(item, 'voorgesteldeOpvolging', locale) }),
-    },
-  }));
+  // Taalafhankelijk label ("Klant 051" / "Customer 051"), zelfde opzet als leverancierLabel
+  // hierboven (Herstelronde, punt a).
+  const lijstItems = d.prioriteitenlijst.map((item) => {
+    const klantLabel = `${t.tabelKopKlant} ${item.klantNummer}`;
+    return {
+      cellen: [klantLabel, formatEuro(item.bedrag, locale), formatDagen(item.dagenOpen, locale), veld(item, 'voorgesteldeOpvolging', locale)],
+      detail: {
+        gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { klant: klantLabel, bedrag: formatEuro(item.bedrag, locale) }),
+        waarom: vulSjabloon(t.itemWaaromSjabloon, {
+          dagenOpen: formatDagen(item.dagenOpen, locale),
+          klasse: formatOuderdomsklasseLabel(d.ouderdomsklassen.find((k) => k.id === item.klasse), content.dagenEenheid),
+          vervaldatum: formatDatum(item.vervaldatum, locale),
+        }),
+        beslissing: vulSjabloon(t.itemBeslissingSjabloon, { beslissing: veld(item, 'beslissing', locale), voorgesteldeOpvolging: veld(item, 'voorgesteldeOpvolging', locale) }),
+      },
+    };
+  });
   const rijenHtml = bouwLijstRijenHtml(lijstItems, 'debiteuren', t);
 
   return {

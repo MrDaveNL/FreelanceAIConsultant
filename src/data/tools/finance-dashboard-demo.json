@@ -108,7 +108,7 @@
         "aantalTerControle": 26,
         "uitzonderingen": [
           {
-            "leverancier": "Leverancier 28",
+            "leverancierNummer": "28",
             "bedrag": 488,
             "btw": 102.48,
             "type": "bedrag-wijkt-af",
@@ -118,7 +118,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 16",
+            "leverancierNummer": "16",
             "bedrag": 501,
             "btw": 105.21,
             "type": "bedrag-wijkt-af",
@@ -128,7 +128,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 27",
+            "leverancierNummer": "27",
             "bedrag": 2647,
             "btw": 555.87,
             "type": "bedrag-wijkt-af",
@@ -138,7 +138,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 27",
+            "leverancierNummer": "27",
             "bedrag": 3751,
             "btw": 787.71,
             "type": "bedrag-wijkt-af",
@@ -148,7 +148,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 14",
+            "leverancierNummer": "14",
             "bedrag": 4258,
             "btw": 894.18,
             "type": "bedrag-wijkt-af",
@@ -158,7 +158,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 58",
+            "leverancierNummer": "58",
             "bedrag": 4318,
             "btw": 906.78,
             "type": "bedrag-wijkt-af",
@@ -168,7 +168,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 02",
+            "leverancierNummer": "02",
             "bedrag": 5013,
             "btw": 1052.73,
             "type": "bedrag-wijkt-af",
@@ -178,7 +178,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 23",
+            "leverancierNummer": "23",
             "bedrag": 5603,
             "btw": 1176.63,
             "type": "bedrag-wijkt-af",
@@ -188,7 +188,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 07",
+            "leverancierNummer": "07",
             "bedrag": 5885,
             "btw": 1235.85,
             "type": "bedrag-wijkt-af",
@@ -198,7 +198,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 12",
+            "leverancierNummer": "12",
             "bedrag": 6181,
             "btw": 1298.01,
             "type": "bedrag-wijkt-af",
@@ -208,7 +208,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 07",
+            "leverancierNummer": "07",
             "bedrag": 7071,
             "btw": 1484.91,
             "type": "bedrag-wijkt-af",
@@ -218,7 +218,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 37",
+            "leverancierNummer": "37",
             "bedrag": 7954,
             "btw": 1670.34,
             "type": "bedrag-wijkt-af",
@@ -228,7 +228,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 47",
+            "leverancierNummer": "47",
             "bedrag": 4934,
             "btw": 1375.52,
             "type": "btw-klopt-niet",
@@ -238,7 +238,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 21",
+            "leverancierNummer": "21",
             "bedrag": 4952,
             "btw": 1439.41,
             "type": "btw-klopt-niet",
@@ -248,7 +248,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 46",
+            "leverancierNummer": "46",
             "bedrag": 6671,
             "btw": 2188.27,
             "type": "btw-klopt-niet",
@@ -258,7 +258,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 18",
+            "leverancierNummer": "18",
             "bedrag": 7457,
             "btw": 2443.41,
             "type": "btw-klopt-niet",
@@ -268,7 +268,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 02",
+            "leverancierNummer": "02",
             "bedrag": 1135,
             "btw": 238.35,
             "type": "mogelijk-dubbel",
@@ -278,7 +278,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 25",
+            "leverancierNummer": "25",
             "bedrag": 1949,
             "btw": 409.29,
             "type": "mogelijk-dubbel",
@@ -288,7 +288,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 18",
+            "leverancierNummer": "18",
             "bedrag": 2220,
             "btw": 466.2,
             "type": "mogelijk-dubbel",
@@ -298,7 +298,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 18",
+            "leverancierNummer": "18",
             "bedrag": 6072,
             "btw": 1275.12,
             "type": "mogelijk-dubbel",
@@ -308,7 +308,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 43",
+            "leverancierNummer": "43",
             "bedrag": 7975,
             "btw": 1674.75,
             "type": "mogelijk-dubbel",
@@ -318,7 +318,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 33",
+            "leverancierNummer": "33",
             "bedrag": 857,
             "btw": 179.97,
             "type": "onbekende-leverancier",
@@ -328,7 +328,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 49",
+            "leverancierNummer": "49",
             "bedrag": 1257,
             "btw": 263.97,
             "type": "onbekende-leverancier",
@@ -338,7 +338,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 04",
+            "leverancierNummer": "04",
             "bedrag": 5871,
             "btw": 1232.91,
             "type": "onbekende-leverancier",
@@ -348,7 +348,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 19",
+            "leverancierNummer": "19",
             "bedrag": 7028,
             "btw": 1475.88,
             "type": "onbekende-leverancier",
@@ -358,7 +358,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 60",
+            "leverancierNummer": "60",
             "bedrag": 7351,
             "btw": 1543.71,
             "type": "onbekende-leverancier",
@@ -405,7 +405,7 @@
         ],
         "prioriteitenlijst": [
           {
-            "klant": "Klant 051",
+            "klantNummer": "051",
             "bedrag": 8071,
             "vervaldatum": "2026-05-23",
             "dagenOpen": 130,
@@ -416,7 +416,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 087",
+            "klantNummer": "087",
             "bedrag": 4074,
             "vervaldatum": "2026-06-08",
             "dagenOpen": 114,
@@ -427,7 +427,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 042",
+            "klantNummer": "042",
             "bedrag": 3177,
             "vervaldatum": "2026-06-09",
             "dagenOpen": 113,
@@ -438,7 +438,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 027",
+            "klantNummer": "027",
             "bedrag": 8239,
             "vervaldatum": "2026-06-16",
             "dagenOpen": 106,
@@ -449,7 +449,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 013",
+            "klantNummer": "013",
             "bedrag": 2868,
             "vervaldatum": "2026-06-18",
             "dagenOpen": 104,
@@ -460,7 +460,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 155",
+            "klantNummer": "155",
             "bedrag": 7220,
             "vervaldatum": "2026-06-20",
             "dagenOpen": 102,
@@ -471,7 +471,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 196",
+            "klantNummer": "196",
             "bedrag": 3409,
             "vervaldatum": "2026-06-24",
             "dagenOpen": 98,
@@ -482,7 +482,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 096",
+            "klantNummer": "096",
             "bedrag": 2942,
             "vervaldatum": "2026-07-04",
             "dagenOpen": 88,
@@ -493,7 +493,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 163",
+            "klantNummer": "163",
             "bedrag": 8328,
             "vervaldatum": "2026-07-12",
             "dagenOpen": 80,
@@ -504,7 +504,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 133",
+            "klantNummer": "133",
             "bedrag": 3303,
             "vervaldatum": "2026-07-15",
             "dagenOpen": 77,
@@ -651,7 +651,7 @@
         "aantalTerControle": 28,
         "uitzonderingen": [
           {
-            "leverancier": "Leverancier 16",
+            "leverancierNummer": "16",
             "bedrag": 243,
             "btw": 51.03,
             "type": "bedrag-wijkt-af",
@@ -661,7 +661,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 29",
+            "leverancierNummer": "29",
             "bedrag": 1543,
             "btw": 324.03,
             "type": "bedrag-wijkt-af",
@@ -671,7 +671,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 04",
+            "leverancierNummer": "04",
             "bedrag": 1789,
             "btw": 375.69,
             "type": "bedrag-wijkt-af",
@@ -681,7 +681,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 51",
+            "leverancierNummer": "51",
             "bedrag": 2471,
             "btw": 518.91,
             "type": "bedrag-wijkt-af",
@@ -691,7 +691,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 14",
+            "leverancierNummer": "14",
             "bedrag": 2874,
             "btw": 603.54,
             "type": "bedrag-wijkt-af",
@@ -701,7 +701,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 43",
+            "leverancierNummer": "43",
             "bedrag": 2913,
             "btw": 611.73,
             "type": "bedrag-wijkt-af",
@@ -711,7 +711,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 14",
+            "leverancierNummer": "14",
             "bedrag": 3576,
             "btw": 750.96,
             "type": "bedrag-wijkt-af",
@@ -721,7 +721,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 39",
+            "leverancierNummer": "39",
             "bedrag": 3707,
             "btw": 778.47,
             "type": "bedrag-wijkt-af",
@@ -731,7 +731,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 49",
+            "leverancierNummer": "49",
             "bedrag": 3852,
             "btw": 808.92,
             "type": "bedrag-wijkt-af",
@@ -741,7 +741,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 18",
+            "leverancierNummer": "18",
             "bedrag": 5397,
             "btw": 1133.37,
             "type": "bedrag-wijkt-af",
@@ -751,7 +751,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 02",
+            "leverancierNummer": "02",
             "bedrag": 7173,
             "btw": 1506.33,
             "type": "bedrag-wijkt-af",
@@ -761,7 +761,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 29",
+            "leverancierNummer": "29",
             "bedrag": 7634,
             "btw": 1603.14,
             "type": "bedrag-wijkt-af",
@@ -771,7 +771,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 16",
+            "leverancierNummer": "16",
             "bedrag": 7713,
             "btw": 1619.73,
             "type": "bedrag-wijkt-af",
@@ -781,7 +781,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 08",
+            "leverancierNummer": "08",
             "bedrag": 3746,
             "btw": 250.01,
             "type": "btw-klopt-niet",
@@ -791,7 +791,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 17",
+            "leverancierNummer": "17",
             "bedrag": 4565,
             "btw": 374.28,
             "type": "btw-klopt-niet",
@@ -801,7 +801,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 12",
+            "leverancierNummer": "12",
             "bedrag": 5624,
             "btw": 1785.89,
             "type": "btw-klopt-niet",
@@ -811,7 +811,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 15",
+            "leverancierNummer": "15",
             "bedrag": 510,
             "btw": 107.1,
             "type": "mogelijk-dubbel",
@@ -821,7 +821,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 10",
+            "leverancierNummer": "10",
             "bedrag": 767,
             "btw": 161.07,
             "type": "mogelijk-dubbel",
@@ -831,7 +831,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 20",
+            "leverancierNummer": "20",
             "bedrag": 2742,
             "btw": 575.82,
             "type": "mogelijk-dubbel",
@@ -841,7 +841,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 16",
+            "leverancierNummer": "16",
             "bedrag": 3468,
             "btw": 728.28,
             "type": "mogelijk-dubbel",
@@ -851,7 +851,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 05",
+            "leverancierNummer": "05",
             "bedrag": 5016,
             "btw": 1053.36,
             "type": "mogelijk-dubbel",
@@ -861,7 +861,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 23",
+            "leverancierNummer": "23",
             "bedrag": 7620,
             "btw": 1600.2,
             "type": "mogelijk-dubbel",
@@ -871,7 +871,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 43",
+            "leverancierNummer": "43",
             "bedrag": 2693,
             "btw": 565.53,
             "type": "onbekende-leverancier",
@@ -881,7 +881,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 28",
+            "leverancierNummer": "28",
             "bedrag": 4648,
             "btw": 976.08,
             "type": "onbekende-leverancier",
@@ -891,7 +891,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 52",
+            "leverancierNummer": "52",
             "bedrag": 4786,
             "btw": 1005.06,
             "type": "onbekende-leverancier",
@@ -901,7 +901,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 15",
+            "leverancierNummer": "15",
             "bedrag": 4860,
             "btw": 1020.6,
             "type": "onbekende-leverancier",
@@ -911,7 +911,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 18",
+            "leverancierNummer": "18",
             "bedrag": 6320,
             "btw": 1327.2,
             "type": "onbekende-leverancier",
@@ -921,7 +921,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 26",
+            "leverancierNummer": "26",
             "bedrag": 7025,
             "btw": 1475.25,
             "type": "onbekende-leverancier",
@@ -968,7 +968,7 @@
         ],
         "prioriteitenlijst": [
           {
-            "klant": "Klant 163",
+            "klantNummer": "163",
             "bedrag": 8774,
             "vervaldatum": "2026-06-19",
             "dagenOpen": 134,
@@ -979,7 +979,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 049",
+            "klantNummer": "049",
             "bedrag": 6436,
             "vervaldatum": "2026-06-20",
             "dagenOpen": 133,
@@ -990,7 +990,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 249",
+            "klantNummer": "249",
             "bedrag": 5310,
             "vervaldatum": "2026-06-23",
             "dagenOpen": 130,
@@ -1001,7 +1001,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 227",
+            "klantNummer": "227",
             "bedrag": 2824,
             "vervaldatum": "2026-07-14",
             "dagenOpen": 109,
@@ -1012,7 +1012,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 056",
+            "klantNummer": "056",
             "bedrag": 8709,
             "vervaldatum": "2026-07-26",
             "dagenOpen": 97,
@@ -1023,7 +1023,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 205",
+            "klantNummer": "205",
             "bedrag": 4590,
             "vervaldatum": "2026-07-29",
             "dagenOpen": 94,
@@ -1034,7 +1034,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 232",
+            "klantNummer": "232",
             "bedrag": 3875,
             "vervaldatum": "2026-07-30",
             "dagenOpen": 93,
@@ -1045,7 +1045,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 090",
+            "klantNummer": "090",
             "bedrag": 8883,
             "vervaldatum": "2026-08-07",
             "dagenOpen": 85,
@@ -1056,7 +1056,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 028",
+            "klantNummer": "028",
             "bedrag": 6056,
             "vervaldatum": "2026-08-15",
             "dagenOpen": 77,
@@ -1067,7 +1067,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 017",
+            "klantNummer": "017",
             "bedrag": 7465,
             "vervaldatum": "2026-08-29",
             "dagenOpen": 63,
@@ -1219,7 +1219,7 @@
         "aantalTerControle": 27,
         "uitzonderingen": [
           {
-            "leverancier": "Leverancier 08",
+            "leverancierNummer": "08",
             "bedrag": 1573,
             "btw": 330.33,
             "type": "bedrag-wijkt-af",
@@ -1229,7 +1229,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 06",
+            "leverancierNummer": "06",
             "bedrag": 2107,
             "btw": 442.47,
             "type": "bedrag-wijkt-af",
@@ -1239,7 +1239,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 41",
+            "leverancierNummer": "41",
             "bedrag": 2651,
             "btw": 556.71,
             "type": "bedrag-wijkt-af",
@@ -1249,7 +1249,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 19",
+            "leverancierNummer": "19",
             "bedrag": 2779,
             "btw": 583.59,
             "type": "bedrag-wijkt-af",
@@ -1259,7 +1259,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 29",
+            "leverancierNummer": "29",
             "bedrag": 5510,
             "btw": 1157.1,
             "type": "bedrag-wijkt-af",
@@ -1269,7 +1269,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 25",
+            "leverancierNummer": "25",
             "bedrag": 5982,
             "btw": 1256.22,
             "type": "bedrag-wijkt-af",
@@ -1279,7 +1279,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 41",
+            "leverancierNummer": "41",
             "bedrag": 6183,
             "btw": 1298.43,
             "type": "bedrag-wijkt-af",
@@ -1289,7 +1289,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 07",
+            "leverancierNummer": "07",
             "bedrag": 6226,
             "btw": 1307.46,
             "type": "bedrag-wijkt-af",
@@ -1299,7 +1299,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 59",
+            "leverancierNummer": "59",
             "bedrag": 6237,
             "btw": 1309.77,
             "type": "bedrag-wijkt-af",
@@ -1309,7 +1309,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 10",
+            "leverancierNummer": "10",
             "bedrag": 6818,
             "btw": 1431.78,
             "type": "bedrag-wijkt-af",
@@ -1319,7 +1319,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 20",
+            "leverancierNummer": "20",
             "bedrag": 7423,
             "btw": 1558.83,
             "type": "bedrag-wijkt-af",
@@ -1329,7 +1329,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 25",
+            "leverancierNummer": "25",
             "bedrag": 8135,
             "btw": 1708.35,
             "type": "bedrag-wijkt-af",
@@ -1339,7 +1339,7 @@
             "beslissingEn": "Approves the invoice for the different amount or sends it back."
           },
           {
-            "leverancier": "Leverancier 25",
+            "leverancierNummer": "25",
             "bedrag": 1088,
             "btw": 362.15,
             "type": "btw-klopt-niet",
@@ -1349,7 +1349,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 06",
+            "leverancierNummer": "06",
             "bedrag": 1762,
             "btw": 503.25,
             "type": "btw-klopt-niet",
@@ -1359,7 +1359,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 20",
+            "leverancierNummer": "20",
             "bedrag": 3339,
             "btw": 1039.3,
             "type": "btw-klopt-niet",
@@ -1369,7 +1369,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 22",
+            "leverancierNummer": "22",
             "bedrag": 3980,
             "btw": 505.56,
             "type": "btw-klopt-niet",
@@ -1379,7 +1379,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 39",
+            "leverancierNummer": "39",
             "bedrag": 6160,
             "btw": 1787.99,
             "type": "btw-klopt-niet",
@@ -1389,7 +1389,7 @@
             "beslissingEn": "Checks and corrects the VAT amount if needed."
           },
           {
-            "leverancier": "Leverancier 38",
+            "leverancierNummer": "38",
             "bedrag": 4311,
             "btw": 905.31,
             "type": "mogelijk-dubbel",
@@ -1399,7 +1399,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 60",
+            "leverancierNummer": "60",
             "bedrag": 4855,
             "btw": 1019.55,
             "type": "mogelijk-dubbel",
@@ -1409,7 +1409,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 03",
+            "leverancierNummer": "03",
             "bedrag": 5705,
             "btw": 1198.05,
             "type": "mogelijk-dubbel",
@@ -1419,7 +1419,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 19",
+            "leverancierNummer": "19",
             "bedrag": 5724,
             "btw": 1202.04,
             "type": "mogelijk-dubbel",
@@ -1429,7 +1429,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 46",
+            "leverancierNummer": "46",
             "bedrag": 6033,
             "btw": 1266.93,
             "type": "mogelijk-dubbel",
@@ -1439,7 +1439,7 @@
             "beslissingEn": "Confirms whether this is indeed a duplicate invoice."
           },
           {
-            "leverancier": "Leverancier 22",
+            "leverancierNummer": "22",
             "bedrag": 1165,
             "btw": 244.65,
             "type": "onbekende-leverancier",
@@ -1449,7 +1449,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 37",
+            "leverancierNummer": "37",
             "bedrag": 4134,
             "btw": 868.14,
             "type": "onbekende-leverancier",
@@ -1459,7 +1459,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 24",
+            "leverancierNummer": "24",
             "bedrag": 5062,
             "btw": 1063.02,
             "type": "onbekende-leverancier",
@@ -1469,7 +1469,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 39",
+            "leverancierNummer": "39",
             "bedrag": 6981,
             "btw": 1466.01,
             "type": "onbekende-leverancier",
@@ -1479,7 +1479,7 @@
             "beslissingEn": "Assesses whether this is a new, legitimate supplier."
           },
           {
-            "leverancier": "Leverancier 21",
+            "leverancierNummer": "21",
             "bedrag": 7148,
             "btw": 1501.08,
             "type": "onbekende-leverancier",
@@ -1526,7 +1526,7 @@
         ],
         "prioriteitenlijst": [
           {
-            "klant": "Klant 244",
+            "klantNummer": "244",
             "bedrag": 8278,
             "vervaldatum": "2026-07-20",
             "dagenOpen": 133,
@@ -1537,7 +1537,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 026",
+            "klantNummer": "026",
             "bedrag": 9312,
             "vervaldatum": "2026-07-27",
             "dagenOpen": 126,
@@ -1548,7 +1548,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 121",
+            "klantNummer": "121",
             "bedrag": 10580,
             "vervaldatum": "2026-07-30",
             "dagenOpen": 123,
@@ -1559,7 +1559,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 161",
+            "klantNummer": "161",
             "bedrag": 11241,
             "vervaldatum": "2026-08-03",
             "dagenOpen": 119,
@@ -1570,7 +1570,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 170",
+            "klantNummer": "170",
             "bedrag": 6799,
             "vervaldatum": "2026-08-08",
             "dagenOpen": 114,
@@ -1581,7 +1581,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 132",
+            "klantNummer": "132",
             "bedrag": 11571,
             "vervaldatum": "2026-08-16",
             "dagenOpen": 106,
@@ -1592,7 +1592,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 126",
+            "klantNummer": "126",
             "bedrag": 11906,
             "vervaldatum": "2026-08-27",
             "dagenOpen": 95,
@@ -1603,7 +1603,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 003",
+            "klantNummer": "003",
             "bedrag": 5451,
             "vervaldatum": "2026-09-17",
             "dagenOpen": 74,
@@ -1614,7 +1614,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 160",
+            "klantNummer": "160",
             "bedrag": 7605,
             "vervaldatum": "2026-09-20",
             "dagenOpen": 71,
@@ -1625,7 +1625,7 @@
             "beslissingEn": "Decides the tone and timing of contact."
           },
           {
-            "klant": "Klant 048",
+            "klantNummer": "048",
             "bedrag": 7742,
             "vervaldatum": "2026-09-29",
             "dagenOpen": 62,

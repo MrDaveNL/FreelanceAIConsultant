@@ -187,7 +187,11 @@ function genereerFacturen(rng, omzet, uitzonderingPercentage) {
       // tonen die bij de eigen cijfers niet klopt. De overige types krijgen een correct btw-bedrag.
       const btwFactor = typeKey === 'btwKloptNiet' ? (rng() < 0.5 ? randFloat(rng, 0.3, 0.75) : randFloat(rng, 1.25, 1.6)) : 1;
       uitzonderingen.push({
-        leverancier: `Leverancier ${String(randInt(rng, 1, 60)).padStart(2, '0')}`,
+        // Alleen het nummer, geen taalgebonden woord: de label-tekst ("Leverancier NN" /
+        // "Supplier NN") wordt pas per taal opgebouwd in finance-dashboard-view.js, met de al
+        // vertaalde kolomkop uit het contentbestand (Herstelronde, punt a - anders stond het
+        // Nederlandse woord ook op de Engelse pagina).
+        leverancierNummer: String(randInt(rng, 1, 60)).padStart(2, '0'),
         bedrag,
         btw: Math.round(bedrag * 0.21 * btwFactor * 100) / 100,
         type: info.typeId,
@@ -248,7 +252,9 @@ function genereerDebiteuren(rng, omzet, maandEinde) {
     const bedrag = Math.round(gemiddeldBedragInKlasse * randFloat(rng, 0.6, 2.2));
     const opvolging = OPVOLGING_PER_KLASSE[klasseId];
     prioriteitenlijst.push({
-      klant: `Klant ${String(randInt(rng, 1, 250)).padStart(3, '0')}`,
+      // Zelfde reden als leverancierNummer hierboven: alleen het nummer, taalafhankelijk label
+      // pas opgebouwd in finance-dashboard-view.js.
+      klantNummer: String(randInt(rng, 1, 250)).padStart(3, '0'),
       bedrag,
       vervaldatum: addDays(maandEinde, -dagenOpen),
       dagenOpen,
