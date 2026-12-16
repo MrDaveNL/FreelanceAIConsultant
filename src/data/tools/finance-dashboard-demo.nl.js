@@ -1,27 +1,38 @@
 // Content voor de NL-versie van de AI finance dashboard demo (/nl/tools/financieel-dashboard-met-ai).
-// planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2 (voorlopige teksten, definitief pas
-// in Fase 3 - zie planning/decisions-finance-dashboard-demo.md). Herzien in de herstelronde op
-// lay-out en grafieken: korter "Wat doet AI hier?" (max twee regels per kaart), nieuwe
-// tabelkoppen voor de interactieve lijsten (punt 2) en nieuwe labels bij de herziene grafieken
-// (punten 3-5).
+// planning/briefing-02-ai-finance-dashboard-demo.md, Fase 3 (definitieve teksten, zie
+// planning/decisions-finance-dashboard-demo.md voor de besluiten en de onderbouwing per keuze).
+// Herzien in de herstelronde op lay-out en grafieken: korter "Wat doet AI hier?" (max twee regels
+// per kaart), nieuwe tabelkoppen voor de interactieve lijsten (punt 2) en nieuwe labels bij de
+// herziene grafieken (punten 3-5). De kaarten zelf (titels, "Wat doet AI hier?") blijven in Fase 3
+// bewust ongewijzigd en compact: alleen de secties onder het dashboard (uitleg, faq, meerLezen,
+// cta) en de meta/keywords zijn hier toegevoegd.
 //
-// Harde eis (Fase 2-opdracht van Dave): geen los cijfer in deze teksten. Elk getal dat de
+// Keywords (definitief, aangeleverd door Dave, 16 dec 2026):
+// - hoofdterm: financieel dashboard
+// - ondersteunend: AI in finance, AI boekhouden, finance dashboard, factuurverwerking
+//   automatiseren, boekhouding automatiseren, cashflow prognose
+//
+// Meta title (43 tekens): zie meta.title hieronder.
+// Meta description (147 tekens): zie meta.description hieronder.
+//
+// Harde eis (briefing, Fase 2 en Fase 3): geen los cijfer in deze teksten. Elk getal dat de
 // bezoeker ziet komt uit src/data/tools/finance-dashboard-demo.json, ingevuld via '{token}'-
 // sjablonen (src/lib/finance-dashboard-format.js, vulSjabloon) in FinanceDashboard.astro. Deze
-// regel wordt getest door scripts/finance-dashboard-content.test.mjs.
+// regel wordt getest door scripts/finance-dashboard-content.test.mjs, ook voor de nieuwe secties
+// hieronder (uitleg, faq, meerLezen, cta).
 //
 // Alle tekst staat hier, niet in het component, zodat scripts/check-tool-content.mjs hem scant.
 export const content = {
   meta: {
     title: 'Financieel dashboard met AI: bekijk de demo',
     description:
-      'Bekijk een demo van een financieel dashboard met AI: facturen, debiteuren, cashflow en de maandafsluiting van een fictief bedrijf, met vooraf berekende signalen',
+      'Demo van een financieel dashboard met AI: facturen, debiteuren, cashflow en maandafsluiting van een fictief bedrijf, met vooraf berekende signalen.',
   },
   hero: {
     eyebrow: 'Demo',
     title: 'Financieel dashboard met AI: bekijk de demo',
     intro:
-      'Deze demo laat zien hoe een financieel dashboard met AI-ondersteuning eruitziet bij een fictief demobedrijf. Je ziet facturen, debiteuren, cashflow, afwijkingen en de maandafsluiting, steeds met een signalering, de reden erachter en de beslissing die bij een mens blijft liggen.',
+      'Deze demo laat zien hoe een financieel dashboard met AI-ondersteuning eruitziet bij een fictief demobedrijf. Je ziet facturen, debiteuren, cashflow, afwijkingen en de maandafsluiting, steeds met een signalering, de reden erachter en de beslissing die bij een mens blijft liggen. Zo zie je wat AI in finance vandaag al kan, en wat met opzet mensenwerk blijft.',
   },
   melding: {
     titel: 'Dit is een demo',
@@ -163,6 +174,82 @@ export const content = {
       tabelKopMens: 'Wat de mens blijft doen',
       onafhankelijkVanPeriode: 'Deze uren gelden voor de maandafsluiting in het algemeen, los van de maand die je hierboven kiest.',
     },
+  },
+  uitleg: {
+    titel: 'Wat deze demo laat zien, en wat erbij komt kijken',
+    paragrafen: [
+      'Deze demo toont vijf onderdelen van een financieel dashboard met AI: factuurverwerking, debiteuren, een cashflowprognose, afwijkingen in kosten en de maandafsluiting. De signaleringen zijn vooraf berekend voor een fictief demobedrijf, niet live gegenereerd, en de uren bij de maandafsluiting zijn een aanname voor deze demo, geen gemiddelde uit de praktijk.',
+      'In een echte situatie komt er meer bij kijken dan deze demo toont. Factuurverwerking automatiseren en boekhouding automatiseren met AI staan of vallen met de kwaliteit van de onderliggende data, de koppeling met je bestaande administratie en heldere afspraken over wie welke beslissing mag nemen. Deze demo geeft geen financieel, fiscaal of boekhoudkundig advies, geen garanties en geen marktcijfers.',
+      'Een AI Strategy Sprint helpt bepalen welke signaleringen voor jouw organisatie waarde toevoegen, wat daarvoor aan data en koppelingen nodig is, en wie welke rol krijgt in de uiteindelijke werkwijze.',
+    ],
+  },
+  faq: {
+    titel: 'Veelgestelde vragen over deze demo',
+    items: [
+      [
+        'Zijn de cijfers in dit dashboard echt?',
+        'Nee. Alle cijfers komen van een fictief demobedrijf en liggen vooraf vast in de dataset achter deze pagina, niet uit een echte boekhouding.',
+      ],
+      [
+        'Draait hier live AI?',
+        'Nee. De signaleringen die je ziet zijn vooraf berekend bij het maken van deze demo. Er wordt niets van je ingevoerd of opgeslagen, en er draait geen AI-model mee terwijl je de pagina bekijkt.',
+      ],
+      [
+        'Met welke systemen kan dit werken?',
+        'Dit soort AI boekhouden werkt naast je bestaande boekhoudsoftware en facturatiesysteem, niet in plaats daarvan: AI leest en vergelijkt gegevens die al in die systemen staan.',
+      ],
+      [
+        'Wat blijft mensenwerk?',
+        'Elke beslissing die bij een kaart hierboven staat: of een factuur klopt, of en hoe een debiteur wordt benaderd, of bijsturen nodig is bij de cashflow, en of een afwijking in kosten terecht is. AI signaleert en onderbouwt, een mens beslist.',
+      ],
+      [
+        'Waar komen de uren van de maandafsluiting vandaan?',
+        'De uren zonder en met AI-ondersteuning zijn een aanname voor deze demo, bedoeld om het effect van AI-ondersteuning per stap te laten zien. Het zijn geen gemiddelden uit de praktijk en geen benchmark voor jouw organisatie.',
+      ],
+      [
+        'Hoe wordt de betaaltermijn berekend?',
+        'De gemiddelde betaaltermijn hierboven is afgeleid uit het openstaande saldo bij debiteuren en de omzet, niet uit een betalingstermijn die met klanten is afgesproken.',
+      ],
+      [
+        'Wat betekent het vertraagde cashflowscenario?',
+        'In dat scenario betalen klanten gemiddeld later. Het geld komt wel binnen, maar later, en zit intussen vast in openstaande facturen. Dat kan het saldo tijdelijk onder de minimale buffer brengen.',
+      ],
+    ],
+  },
+  meerLezen: {
+    titel: 'Meer lezen en verder kijken',
+    intro: 'Wil je verder kijken dan deze demo?',
+    items: [
+      {
+        id: 'roi-calculator',
+        anchor: 'De AI ROI calculator',
+        zin: 'laat zien wat automatisering betekent voor jouw eigen cijfers, in plaats van dit fictieve voorbeeld.',
+      },
+      {
+        id: 'datafundament',
+        anchor: 'Het datafundament onder AI',
+        zin: 'gaat in op de datakwaliteit die dit soort dashboards in de praktijk nodig heeft.',
+      },
+      {
+        id: 'governance',
+        anchor: 'AI-governance zonder bureaucratie',
+        zin: 'beschrijft hoe je rollen en controle regelt zonder dat het logge bureaucratie wordt.',
+      },
+      {
+        id: 'business-case',
+        anchor: 'De business case voor AI',
+        zin: 'laat zien hoe je de tijdwinst uit dit soort dashboards eerlijk doorrekent.',
+      },
+    ],
+  },
+  cta: {
+    eyebrow: 'Volgende stap',
+    title: 'Wil je weten of dit ook voor jouw organisatie werkt?',
+    body: 'Een AI Strategy Sprint zet dit soort signaleringen om in een strategie en roadmap voor je eigen administratie, met de beslissers aan tafel.',
+    label: 'Bekijk de AI Strategy Sprint',
+    note: 'Vrijblijvend',
+    contactPrompt: 'Liever eerst even sparren?',
+    contactLabel: 'Neem contact op',
   },
   print: {
     knopLabel: 'Printweergave',

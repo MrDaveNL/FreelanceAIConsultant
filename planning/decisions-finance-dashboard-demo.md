@@ -230,3 +230,107 @@ als de betreffende fase dat nodig maakt):**
 Geen van deze open punten blokkeert het starten van Fase 1 (generator en configuratie zijn taal-,
 pagina- en navigatie-onafhankelijk), zodra de aannames uit punt 4 en de namencontrole-aanpak uit
 punt 5 akkoord zijn.
+
+## Fase 3 - Content en SEO (afgerond, wacht op akkoord Dave)
+
+Drie herstelpunten eerst, elk in een eigen commit, daarna de inhoud van Fase 3 zelf. Build, check
+en test zijn na elke stap groen gedraaid; zie de rapportage in de sessie voor de letterlijke
+uitvoer.
+
+### Herstelpunten (voor Fase 3 zelf)
+
+1. Diff van `package.json` en `planning/check-overflow.mjs` uit commit `efcaaad` getoond aan Dave
+   (padcorrectie: het bestand staat in `planning/`, niet `scripts/`, zoals de opdracht zei).
+2. `scripts/finance-dashboard-view.test.mjs` uitgebreid met kerncijfers plus verschil met de
+   vorige maand (alle drie de maanden, eerste maand zonder vergelijking), tellingen per kaart
+   gelijk aan de dataset, periodewissel en scenariowissel. Nieuw bestand
+   `scripts/finance-dashboard-format.test.mjs`: bewijst dat `finance-dashboard-format.js` voor NL
+   en EN dezelfde notatie geeft als `savings-calculator.js` (AI ROI calculator, alleen gelezen,
+   niet gewijzigd) en als `formatEur` uit `src/data/prijzen.ts`.
+3. `src/components/ContactFormEn.astro`: alleen de commentaarregel herschreven, de letterlijke
+   `<script>`-tekst eruit. De controle die Dave noemde (vergelijking ContactForm/ContactFormEn)
+   bestaat niet als apart script; `planning/check-nulmeting.mjs`/`-en.mjs` vergelijken alleen het
+   aantal scripts per pagina, geen byte-inhoud. Dat is zo gerapporteerd; de tekst van de
+   commentaarregel zelf is verder ongewijzigd gelaten.
+
+### Zoektermen
+
+NL hoofdterm "financieel dashboard", ondersteunend: AI in finance, AI boekhouden, finance
+dashboard, factuurverwerking automatiseren, boekhouding automatiseren, cashflow prognose. EN
+hoofdterm "AI finance dashboard", ondersteunend: finance dashboard, AI in finance, finance
+automation, invoice processing automation. Gebruikt in H1, intro, tussenkoppen (uitleg-, FAQ- en
+meerLezen-titels) en FAQ-vragen; geen verzonnen samenstellingen, geen herhaling in elke zin. Beide
+Keywords-blokken staan als commentaar bovenaan `finance-dashboard-demo.nl.js`/`.en.js` en
+`tools-overview.nl.js`/`.en.js`, met de meta title/description-lengte erbij.
+
+### Content
+
+Kaarten (titels, "Wat doet AI hier?", labels, tabelkoppen) blijven ongewijzigd en compact: dat was
+al definitief uit de herstelronde. Toegevoegd: `uitleg` (H2 + drie alinea's: wat de demo laat
+zien, wat er in een echte situatie bij komt kijken, wat een AI Strategy Sprint daaraan toevoegt),
+`faq` (zeven vragen, inclusief de vijf verplichte: echte cijfers, live AI, systemen, mensenwerk,
+herkomst maandafsluitingsuren, plus betaaltermijn en het vertraagde scenario), `meerLezen` (AI ROI
+calculator plus drie inzichten) en `cta` (AI Strategy Sprint plus contact-zin), per taal een
+volwaardige vertaling. RAG-blok toegevoegd volgens de bestaande opzet
+(`src/data/rag/blokken/tools-finance-dashboard-demo.ts`/`-en.ts`), gewired in `src/data/rag/index.ts`.
+
+Alle verplichte eerlijkheidszinnen staan letterlijk in de tekst: cijfers fictief en signaleringen
+vooraf berekend (melding-banner en FAQ), geen live AI (FAQ), maandafsluitingsuren zijn een aanname
+van deze demo, geen gemiddelde of benchmark (uitleg-alinea 1 en FAQ), het vertraagde
+cashflowscenario: het geld komt wel binnen, maar later, en zit intussen vast in openstaande
+facturen (FAQ), de betaaltermijn is afgeleid uit openstaand saldo en omzet, geen afgesproken
+termijn (FAQ), geen financieel/fiscaal/boekhoudkundig advies, geen garanties, geen marktcijfers
+(uitleg-alinea 2). Geen van de verboden patronen (em dash, en dash, "20 jaar"/"20 years", "gids",
+btw-nummer, klantnamen, echte bedrijfs- of softwarenamen, Dave's prijzen, cijfers buiten de
+dataset) komt voor; automatisch getoetst door `scripts/finance-dashboard-content.test.mjs` (geen
+los cijfer) en `scripts/check-tool-content.mjs` (de overige verboden patronen).
+
+### SEO en structuur
+
+Title/description/canonical/hreflang lopen al automatisch via `src/data/routes.ts` en
+`BaseLayout.astro` (geen aparte code nodig, alleen de meta-tekst zelf). Structured data
+toegevoegd aan beide toolpagina's: breadcrumb, dezelfde `WebApplication`-node als de AI ROI
+calculator (geen offers/prijs/rating) en een `FAQPage`-node uit `content.faq.items`, via
+`buildBreadcrumbList`/`buildFaqPageSchema` (`src/lib/schema.js`, al bestaand, hergebruikt).
+
+Interne links vanaf de demo, via `routeById`: AI Strategy Sprint (CTA-knop, lidwoord "de AI
+Strategy Sprint"/"the AI Strategy Sprint" volgens de bestaande dienstenpagina's), contact
+(secundaire zin onder de CTA), de AI ROI calculator en drie inzichten ("Het datafundament onder
+AI", "AI-governance zonder bureaucratie", "De business case voor AI") in de `meerLezen`-sectie,
+elk met een reden in de zin zelf. Let op: de twee EN-inzichten gebruiken dezelfde route-id als de
+NL-versie (bijvoorbeeld `art-het-datafundament-onder-ai`) met `.paths.en`, niet een apart
+`art-en-*`-id; dat aparte EN-id bestaat alleen voor artikelen zonder NL-tegenhanger. Die fout zat
+in een eerste versie van de EN-pagina en is gecorrigeerd na controle van de gebouwde HTML.
+
+Linkvoorstellen (niet uitgevoerd): `planning/voorstel-interne-links-finance-dashboard-demo.md`,
+acht voorstellen (vier links, NL en EN) met pagina, exacte zin en ankertekst: AI ROI calculator
+naar de demo, marktpagina Fintech naar de demo, "Bedrijfsprocessen automatiseren met AI" naar de
+tools-overzichtspagina, en "Het datafundament onder AI" naar de demo.
+
+### Review en controles
+
+- `planning/review-teksten-finance-dashboard-demo.md`: alle zichtbare teksten per taal als platte
+  tekst, inclusief de overzichtspagina, met de linkvoorstel-zinnen eronder. Geen em dash.
+- Schermafbeeldingen opnieuw gemaakt op 360/768/1024/1440px, beide talen, beide
+  cashflowscenario's (`scripts/screenshot-finance-dashboard.mjs`,
+  `planning/screenshots/finance-dashboard/`). Visueel gecontroleerd: kaarten blijven intact, geen
+  uit elkaar getrokken raster, ook met de langere FAQ/meerLezen-secties.
+- `scripts/check-tool-content.mjs` was nog niet in `npm run check` opgenomen (dezelfde soort gat
+  als bij herstelpunt b in de vorige commit): nu toegevoegd aan `package.json`, zodat de
+  contentscan voortaan automatisch meeloopt in zowel lokaal gebruik als CI.
+- `npm run build`, `npm run check` (182 pagina's x 3 breedtes, 0 overflow; grafiek-overloopcontrole
+  OK; 134 RAG-blokken, 0 fouten; contentscan: geen verboden patronen) en `npm test` (285/285) zijn
+  alle drie groen na de laatste wijziging.
+- `git diff main --stat` (hele branch) en de diff van elk bestaand bestand dat deze sessie heeft
+  aangeraakt (`package.json`, `src/data/rag/index.ts`,
+  `src/data/tools/finance-dashboard-demo.{nl,en}.js`, `src/data/tools/tools-overview.{nl,en}.js`,
+  `src/pages/tools/ai-finance-dashboard.astro`,
+  `src/pages/nl/tools/financieel-dashboard-met-ai.astro`) zijn in de sessie getoond.
+
+### Nog niet gedaan (met opzet)
+
+- Geen tracking/analytics-events: dat is Fase 4, hier bewust niet aangeraakt.
+- Geen push naar `main` of `cms`, geen merge: Dave bekijkt en merget dit zelf.
+- De acht linkvoorstellen zijn voorstellen, geen doorgevoerde wijziging aan de genoemde bestaande
+  pagina's (AI ROI calculator, marktpagina Fintech, "Bedrijfsprocessen automatiseren met AI", "Het
+  datafundament onder AI").

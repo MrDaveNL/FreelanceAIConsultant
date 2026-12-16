@@ -1,26 +1,38 @@
 // Content for the EN version of the AI finance dashboard demo (/tools/ai-finance-dashboard).
-// planning/briefing-02-ai-finance-dashboard-demo.md, Phase 2 (provisional copy, finalized only in
-// Phase 3 - see planning/decisions-finance-dashboard-demo.md). Revised in the layout/charts repair
-// round: shorter "What does AI do here?" copy (max two lines per card), new table headers for the
-// interactive lists (point 2) and new labels on the revised charts (points 3-5).
+// planning/briefing-02-ai-finance-dashboard-demo.md, Phase 3 (finalized copy, see
+// planning/decisions-finance-dashboard-demo.md for the decisions and the reasoning per choice).
+// Revised in the layout/charts repair round: shorter "What does AI do here?" copy (max two lines
+// per card), new table headers for the interactive lists (point 2) and new labels on the revised
+// charts (points 3-5). The cards themselves (titles, "What does AI do here?") are deliberately
+// left unchanged and compact in Phase 3: only the sections below the dashboard (uitleg, faq,
+// meerLezen, cta) and the meta/keywords were added here.
 //
-// Hard requirement (Dave's Phase 2 instruction): no bare digit in this copy. Every number the
+// Keywords (finalized, supplied by Dave, 2026-12-16):
+// - main term: AI finance dashboard
+// - supporting: finance dashboard, AI in finance, finance automation, invoice processing
+//   automation
+//
+// Meta title (38 characters): see meta.title below.
+// Meta description (137 characters): see meta.description below.
+//
+// Hard requirement (briefing, Phase 2 and Phase 3): no bare digit in this copy. Every number the
 // visitor sees comes from src/data/tools/finance-dashboard-demo.json, filled in through
 // '{token}' templates (src/lib/finance-dashboard-format.js, vulSjabloon) in
-// FinanceDashboard.astro. This rule is tested by scripts/finance-dashboard-content.test.mjs.
+// FinanceDashboard.astro. This rule is tested by scripts/finance-dashboard-content.test.mjs, also
+// for the new sections below (uitleg, faq, meerLezen, cta).
 //
 // All copy lives here, not in the component, so scripts/check-tool-content.mjs scans it.
 export const content = {
   meta: {
     title: 'AI finance dashboard: interactive demo',
     description:
-      'See a demo of an AI-supported finance dashboard: invoices, receivables, cash flow and the month-end close of a fictional company, with pre-computed signals.',
+      'Demo of an AI finance dashboard: invoices, receivables, cash flow and month-end close for a fictional company, with pre-computed signals.',
   },
   hero: {
     eyebrow: 'Demo',
     title: 'AI finance dashboard: interactive demo',
     intro:
-      'This demo shows what an AI-supported finance dashboard looks like for a fictional demo company. You see invoices, receivables, cash flow, cost variances and the month-end close, each with a signal, the reason behind it, and the decision that stays with a human.',
+      'This demo shows what an AI-supported finance dashboard looks like for a fictional demo company. You see invoices, receivables, cash flow, cost variances and the month-end close, each with a signal, the reason behind it, and the decision that stays with a human. It shows what AI in finance can do today, and what stays human work by design.',
   },
   melding: {
     titel: 'This is a demo',
@@ -162,6 +174,82 @@ export const content = {
       tabelKopMens: 'What the human keeps doing',
       onafhankelijkVanPeriode: 'These hours apply to the month-end close in general, independent of the month you choose above.',
     },
+  },
+  uitleg: {
+    titel: 'What this demo shows, and what it leaves out',
+    paragrafen: [
+      'This demo shows five parts of a finance dashboard with AI support: invoice processing, receivables, a cash flow forecast, cost variances and the month-end close. The signals are pre-computed for a fictional demo company, not generated live, and the hours in the month-end close are an assumption for this demo, not an average from practice.',
+      'A real situation involves more than this demo shows. Invoice processing automation and finance automation stand or fall with the quality of the underlying data, the connection to your existing administration, and clear agreements on who makes which decision. This demo is not financial, tax or accounting advice, carries no guarantees, and uses no market figures.',
+      'An AI Strategy Sprint helps determine which signals add value for your organization, what data and connections that needs, and who takes which role in the resulting way of working.',
+    ],
+  },
+  faq: {
+    titel: 'Frequently asked questions about this demo',
+    items: [
+      [
+        'Are the figures in this dashboard real?',
+        'No. Every figure comes from a fictional demo company and is fixed in advance in the dataset behind this page, not from a real set of books.',
+      ],
+      [
+        'Does live AI run here?',
+        'No. The signals you see were pre-computed when this demo was built. Nothing you do is read or stored, and no AI model runs while you look at the page.',
+      ],
+      [
+        'Which systems can this work with?',
+        'This kind of AI finance automation works alongside your existing accounting software and invoicing system, not instead of it: AI reads and compares data that already lives in those systems.',
+      ],
+      [
+        'What stays human work?',
+        'Every decision named above a card: whether an invoice is correct, whether and how a receivable is followed up, whether to act on the cash flow forecast, and whether a cost variance is justified. AI flags and explains; a human decides.',
+      ],
+      [
+        'Where do the month-end close hours come from?',
+        'The hours without and with AI support are an assumption for this demo, meant to show the effect of AI support per step. They are not averages from practice and not a benchmark for your organization.',
+      ],
+      [
+        'How is the payment term calculated?',
+        'The average payment term above is derived from the outstanding receivables balance and revenue, not from a payment term agreed with customers.',
+      ],
+      [
+        'What does the delayed cash flow scenario mean?',
+        'In that scenario, customers pay later on average. The money does arrive, just later, and sits in outstanding invoices in the meantime. That can temporarily push the balance below the minimum buffer.',
+      ],
+    ],
+  },
+  meerLezen: {
+    titel: 'Read more and take it further',
+    intro: 'Want to look beyond this demo?',
+    items: [
+      {
+        id: 'roi-calculator',
+        anchor: 'The AI ROI calculator',
+        zin: 'shows what automation means for your own numbers, instead of this fictional example.',
+      },
+      {
+        id: 'datafundament',
+        anchor: 'The data foundation under AI',
+        zin: 'covers the data quality this kind of dashboard needs in practice.',
+      },
+      {
+        id: 'governance',
+        anchor: 'AI governance without bureaucracy',
+        zin: 'describes how to arrange roles and control without turning it into heavy bureaucracy.',
+      },
+      {
+        id: 'business-case',
+        anchor: 'The business case for AI',
+        zin: 'shows how to honestly calculate the time saved by this kind of dashboard.',
+      },
+    ],
+  },
+  cta: {
+    eyebrow: 'Next step',
+    title: 'Want to know if this works for your organization too?',
+    body: 'An AI Strategy Sprint turns this kind of signal into a strategy and roadmap for your own administration, with the decision-makers at the table.',
+    label: 'See the AI Strategy Sprint',
+    note: 'No obligation',
+    contactPrompt: 'Rather talk it through first?',
+    contactLabel: 'Get in touch',
   },
   print: {
     knopLabel: 'Print view',

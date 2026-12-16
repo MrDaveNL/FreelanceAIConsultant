@@ -1,7 +1,12 @@
-// Overview page /tools (planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2).
+// Overview page /tools (planning/briefing-02-ai-finance-dashboard-demo.md, Phase 2-3).
 // One card per tool: name, one sentence, and the label 'tool' or 'demo'. No new claims: the
 // sentence for the AI ROI calculator follows the existing text in
 // src/data/tools/ai-roi-calculator.en.js (that file is not changed here).
+//
+// Keywords (finalized, supplied by Dave, 2026-12-16): AI finance dashboard, AI ROI calculator,
+// AI in finance.
+// Meta title (46 characters) and meta description (145 characters): see meta below, both
+// already within the limit, unchanged from Phase 2.
 export const content = {
   meta: {
     title: 'Tools: AI ROI calculator and finance dashboard',

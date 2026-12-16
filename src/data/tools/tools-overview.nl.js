@@ -1,7 +1,12 @@
-// Overzichtspagina /nl/tools (planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2).
+// Overzichtspagina /nl/tools (planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2-3).
 // Per kaart: naam, een zin, en het label 'tool' of 'demo'. Geen nieuwe claims: de zin bij de AI
 // ROI calculator volgt de bestaande tekst in src/data/tools/ai-roi-calculator.nl.js (dat bestand
 // wijzigt dit niet).
+//
+// Keywords (definitief, aangeleverd door Dave, 16 dec 2026): financieel dashboard, AI ROI
+// calculator, AI in finance.
+// Meta title (48 tekens) en meta description (127 tekens): zie meta hieronder, beide al binnen
+// de grens, ongewijzigd t.o.v. Fase 2.
 export const content = {
   meta: {
     title: 'Tools: AI ROI calculator en financieel dashboard',

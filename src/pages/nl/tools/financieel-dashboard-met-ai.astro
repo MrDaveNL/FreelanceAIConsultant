@@ -1,18 +1,93 @@
 ---
 // AI finance dashboard demo (NL, onder /nl). planning/briefing-02-ai-finance-dashboard-demo.md,
-// Fase 2. Eigen .astro-pagina buiten de 'pages'-contentcollectie, zelfde opzet als
+// Fase 3. Eigen .astro-pagina buiten de 'pages'-contentcollectie, zelfde opzet als
 // src/pages/nl/tools/ai-roi-calculator.astro (zie planning/decisions-finance-dashboard-demo.md,
-// Fase 0, punt "Paginaopzet"). Nog geen structured data of definitieve SEO-content: dat is Fase 3.
+// Fase 0, punt "Paginaopzet").
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import FinanceDashboard from '@/components/FinanceDashboard.astro';
+import Accordion from '@/components/Accordion.astro';
+import CTA from '@/components/CTA.astro';
 import RagBlok from '@/components/RagBlok.astro';
+import { site } from '@/data/site.js';
+import { routeById } from '@/data/routes';
+import { buildFaqPageSchema, buildBreadcrumbList } from '@/lib/schema.js';
 import { content } from '@/data/tools/finance-dashboard-demo.nl.js';
+
+const PAGE_PATH = '/nl/tools/financieel-dashboard-met-ai';
+
+const contactEntry = routeById('contact');
+const contactHref = contactEntry?.paths.nl ?? '/nl/contact';
+const strategySprintEntry = routeById('svc-ai-strategy-sprint');
+const strategySprintHref = strategySprintEntry?.paths.nl ?? contactHref;
+
+// Interne links naar de AI ROI calculator en relevante inzichten (zie
+// planning/decisions-finance-dashboard-demo.md, Fase 3, voor de onderbouwing per link).
+// routeById voorkomt een getypte, dode link.
+const meerLezenHrefs = {
+  'roi-calculator': routeById('tool-ai-roi-calculator')?.paths.nl,
+  datafundament: routeById('art-het-datafundament-onder-ai')?.paths.nl,
+  governance: routeById('art-ai-governance-zonder-bureaucratie')?.paths.nl,
+  'business-case': routeById('art-de-business-case-voor-ai')?.paths.nl,
+};
+
+// Structured data: breadcrumb, dezelfde WebApplication-node als de AI ROI calculator (geen
+// offers/prijs/rating, zie beslislog) en de FAQ van de pagina.
+const graph = [
+  buildBreadcrumbList([{ href: '/nl', label: 'Home' }, { href: PAGE_PATH, label: 'Financieel dashboard met AI' }], site.url),
+  {
+    '@type': 'WebApplication',
+    name: content.hero.title,
+    url: `${site.url}${PAGE_PATH}`,
+    description: content.meta.description,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (web browser)',
+  },
+];
+const faqSchema = buildFaqPageSchema(content.faq.items.map(([q, a]) => ({ q, a })));
+if (faqSchema) graph.push(faqSchema);
+const schema = { '@context': 'https://schema.org', '@graph': graph };
 ---
-<BaseLayout title={content.meta.title} description={content.meta.description}>
+<BaseLayout title={content.meta.title} description={content.meta.description} schema={schema}>
   <PageHero compact eyebrow={content.hero.eyebrow} title={content.hero.title} body={content.hero.intro} />
   <FinanceDashboard locale="nl" content={content} />
-  <RagBlok pagina="/nl/tools/financieel-dashboard-met-ai" />
+
+  <CTA eyebrow={content.cta.eyebrow} title={content.cta.title} body={content.cta.body} ctaLabel={content.cta.label} ctaHref={strategySprintHref} note={content.cta.note} />
+  <section class="section-sm">
+    <div class="container center">
+      <p>{content.cta.contactPrompt} <a class="btn btn--ghost" href={contactHref}>{content.cta.contactLabel} →</a></p>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container legal-prose">
+      <h2 class="h2">{content.uitleg.titel}</h2>
+      {content.uitleg.paragrafen.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container">
+      <h2 class="h2">{content.faq.titel}</h2>
+      <Accordion items={content.faq.items} name="finance-dashboard-faq" />
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container legal-prose">
+      <h2 class="h2">{content.meerLezen.titel}</h2>
+      <p>{content.meerLezen.intro}</p>
+      <ul class="checks">
+        {content.meerLezen.items.map((item) => (
+          <li>
+            {meerLezenHrefs[item.id] && <a href={meerLezenHrefs[item.id]}>{item.anchor}</a>} {item.zin}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <RagBlok pagina={PAGE_PATH} />
 </BaseLayout>
 <style is:global>
 @media print {
