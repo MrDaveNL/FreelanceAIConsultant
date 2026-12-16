@@ -12,9 +12,9 @@
           "postcode": "0000 AB",
           "plaats": "Voorbeeldstad"
         },
-        "iban": "NL00DEMO0123456789",
-        "kvk": "00000000",
-        "btw": "NL0000000000B00",
+        "iban": "NL00DEMO0000000001",
+        "kvk": "00000001",
+        "btw": "NL0000000000B01",
         "telefoon": "085-0000000",
         "rechthoek": {
           "x": 120,
@@ -241,17 +241,17 @@
         }
       },
       "rekencontrole": {
+        "status": "klopt",
         "subtotaalKlopt": true,
-        "eindtotaalKlopt": true,
-        "klopt": true
+        "eindtotaalKlopt": true
       },
       "afbeelding": {
         "bestand": "public/images/documentherkenning/factuur-01-digitaal.png",
         "formaat": "png",
         "breedte": 900,
         "hoogte": 1272,
-        "bytes": 30416,
-        "sha256": "3a5bc1e40fbe7edc7bd6b5ee6064ba6278482338d10cd5958c5165deac1c0bb9"
+        "bytes": 29946,
+        "sha256": "c32821f4bc79cb63e4258dce6e495b6482dc2b41e7f12210db3100855317fbb4"
       }
     },
     {
@@ -264,9 +264,9 @@
           "postcode": "0000 AC",
           "plaats": "Voorbeeldstad"
         },
-        "iban": "NL00DEMO0123456789",
-        "kvk": "00000000",
-        "btw": "NL0000000000B00",
+        "iban": "NL00DEMO0000000002",
+        "kvk": "00000002",
+        "btw": "NL0000000000B02",
         "telefoon": "085-0000000",
         "rechthoek": {
           "x": 105,
@@ -458,17 +458,17 @@
         }
       },
       "rekencontrole": {
+        "status": "klopt",
         "subtotaalKlopt": true,
-        "eindtotaalKlopt": true,
-        "klopt": true
+        "eindtotaalKlopt": true
       },
       "afbeelding": {
         "bestand": "public/images/documentherkenning/factuur-02-gescand.jpg",
         "formaat": "jpeg",
         "breedte": 900,
         "hoogte": 1272,
-        "bytes": 36337,
-        "sha256": "d2e42cd5f3e4b53645e82ba6cc1b1ca8207b2fb2ffaa7aac3de5077ffc793daa",
+        "bytes": 36336,
+        "sha256": "65332231912358821c266f70d8555b1b8f38e8030fb5e8049a71a6e5b2287d5e",
         "voorlopig": true,
         "kandidaatNaam": "matig"
       }
@@ -483,9 +483,9 @@
           "postcode": "0000 AD",
           "plaats": "Voorbeeldstad"
         },
-        "iban": "NL00DEMO0123456789",
-        "kvk": "00000000",
-        "btw": "NL0000000000B00",
+        "iban": "NL00DEMO0000000003",
+        "kvk": "00000003",
+        "btw": "NL0000000000B03",
         "telefoon": "085-0000000",
         "rechthoek": {
           "x": 302,
@@ -700,17 +700,17 @@
         }
       },
       "rekencontrole": {
+        "status": "klopt",
         "subtotaalKlopt": true,
-        "eindtotaalKlopt": true,
-        "klopt": true
+        "eindtotaalKlopt": true
       },
       "afbeelding": {
         "bestand": "public/images/documentherkenning/bon-03-kassabon.jpg",
         "formaat": "jpeg",
         "breedte": 900,
         "hoogte": 1272,
-        "bytes": 26694,
-        "sha256": "db239a1164392d43418f0b9624ee341867ddac2d1bea7117987d8705fd4b79b4",
+        "bytes": 26684,
+        "sha256": "64f19ea448d6e2d07189577cdcc665b2de234ab2024f570b8819ed9f4c4c7ed3",
         "voorlopig": true,
         "kandidaatNaam": "licht"
       }
@@ -725,13 +725,13 @@
           "postcode": "0000 AE",
           "plaats": "Voorbeeldstad"
         },
-        "iban": "NL00DEMO0123456789",
-        "kvk": "00000000",
-        "btw": "NL0000000000B00",
+        "iban": "NL00DEMO0000000004",
+        "kvk": "00000004",
+        "btw": "NL0000000000B04",
         "telefoon": "085-0000000",
         "rechthoek": {
-          "x": 117,
-          "y": 312,
+          "x": 118,
+          "y": 412,
           "breedte": 291,
           "hoogte": 26
         }
@@ -744,14 +744,14 @@
           "plaats": "Voorbeeldstad"
         }
       },
-      "btwPercentage": 21,
+      "btwPercentage": null,
       "nummer": {
         "waarde": "PB-2026-0076",
         "weergave": "PB-2026-0076",
         "nietAanwezig": false,
         "rechthoek": {
-          "x": 696,
-          "y": 347,
+          "x": 697,
+          "y": 447,
           "breedte": 81,
           "hoogte": 15
         }
@@ -761,8 +761,8 @@
         "weergave": "13-11-2026",
         "nietAanwezig": false,
         "rechthoek": {
-          "x": 714,
-          "y": 363,
+          "x": 715,
+          "y": 463,
           "breedte": 63,
           "hoogte": 15
         }
@@ -779,42 +779,42 @@
             "weergave": "Houten pallet, standaard",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 119,
-              "y": 519,
-              "breedte": 396,
-              "hoogte": 42
+              "x": 120,
+              "y": 620,
+              "breedte": 372,
+              "hoogte": 41
             }
           },
-          "aantal": {
+          "besteldAantal": {
             "waarde": 6,
             "weergave": "6",
             "nietAanwezig": false,
+            "rechthoek": {
+              "x": 615,
+              "y": 623,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "geleverdAantal": {
+            "waarde": 3,
+            "weergave": "3",
+            "nietAanwezig": false,
             "correctie": {
-              "gedrukt": 9,
-              "weergaveGedrukt": "9",
+              "gedrukt": 6,
+              "weergaveGedrukt": "6",
               "rechthoekGedrukt": {
-                "x": 615,
-                "y": 533,
+                "x": 752,
+                "y": 632,
                 "breedte": 7,
                 "hoogte": 14
               }
             },
             "rechthoek": {
-              "x": 631,
-              "y": 523,
-              "breedte": 11,
+              "x": 768,
+              "y": 622,
+              "breedte": 10,
               "hoogte": 28
-            }
-          },
-          "bedrag": {
-            "waarde": 72,
-            "weergave": "€ 72,00",
-            "nietAanwezig": false,
-            "rechthoek": {
-              "x": 643,
-              "y": 517,
-              "breedte": 136,
-              "hoogte": 39
             }
           }
         },
@@ -824,32 +824,32 @@
             "weergave": "Betonblokken 29x19x14cm",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 119,
-              "y": 557,
-              "breedte": 396,
+              "x": 120,
+              "y": 657,
+              "breedte": 371,
               "hoogte": 27
             }
           },
-          "aantal": {
+          "besteldAantal": {
             "waarde": 4,
             "weergave": "4",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 635,
-              "y": 560,
+              "x": 616,
+              "y": 660,
               "breedte": 7,
               "hoogte": 14
             }
           },
-          "bedrag": {
-            "waarde": 11.4,
-            "weergave": "€ 11,40",
+          "geleverdAantal": {
+            "waarde": 4,
+            "weergave": "4",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 644,
-              "y": 554,
-              "breedte": 136,
-              "hoogte": 24
+              "x": 771,
+              "y": 659,
+              "breedte": 7,
+              "hoogte": 14
             }
           }
         },
@@ -859,81 +859,63 @@
             "weergave": "Bouwfolie 4x25m",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 119,
-              "y": 580,
-              "breedte": 396,
+              "x": 120,
+              "y": 680,
+              "breedte": 371,
               "hoogte": 27
             }
           },
-          "aantal": {
+          "besteldAantal": {
             "waarde": 7,
             "weergave": "7",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 635,
-              "y": 583,
+              "x": 616,
+              "y": 683,
               "breedte": 7,
               "hoogte": 14
             }
           },
-          "bedrag": {
-            "waarde": 139.3,
-            "weergave": "€ 139,30",
+          "geleverdAantal": {
+            "waarde": 7,
+            "weergave": "7",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 644,
-              "y": 577,
-              "breedte": 136,
-              "hoogte": 24
+              "x": 772,
+              "y": 682,
+              "breedte": 7,
+              "hoogte": 14
             }
           }
         }
       ],
       "bedragExclBtw": {
-        "waarde": 222.7,
-        "weergave": "€ 222,70",
-        "nietAanwezig": false,
-        "rechthoek": {
-          "x": 729,
-          "y": 622,
-          "breedte": 51,
-          "hoogte": 16
-        }
+        "waarde": null,
+        "weergave": null,
+        "nietAanwezig": true
       },
       "btwBedrag": {
-        "waarde": 46.77,
-        "weergave": "€ 46,77",
-        "nietAanwezig": false,
-        "rechthoek": {
-          "x": 737,
-          "y": 643,
-          "breedte": 44,
-          "hoogte": 15
-        }
+        "waarde": null,
+        "weergave": null,
+        "nietAanwezig": true
       },
       "totaal": {
-        "waarde": 269.47,
-        "weergave": "€ 269,47",
-        "nietAanwezig": false,
-        "rechthoek": {
-          "x": 722,
-          "y": 673,
-          "breedte": 59,
-          "hoogte": 18
-        }
+        "waarde": null,
+        "weergave": null,
+        "nietAanwezig": true
       },
       "rekencontrole": {
-        "subtotaalKlopt": true,
-        "eindtotaalKlopt": true,
-        "klopt": true
+        "status": "niet_van_toepassing",
+        "subtotaalKlopt": null,
+        "eindtotaalKlopt": null
       },
       "afbeelding": {
         "bestand": "public/images/documentherkenning/pakbon-04-handschrift.png",
         "formaat": "png",
         "breedte": 900,
         "hoogte": 1272,
-        "bytes": 62796,
-        "sha256": "5042dd2ac825e165ba88ad88edac58b242dcfdc14df83a19cd729ef5c81c9d8f"
+        "bytes": 53596,
+        "sha256": "5480c8d80f9b461e0394eeced0473e501295cf87c307c4515f376cbbbab9c484"
       }
     },
     {
@@ -946,9 +928,9 @@
           "postcode": "0000 AF",
           "plaats": "Voorbeeldstad"
         },
-        "iban": "NL00DEMO0123456789",
-        "kvk": "00000000",
-        "btw": "NL0000000000B00",
+        "iban": "NL00DEMO0000000005",
+        "kvk": "00000005",
+        "btw": "NL0000000000B05",
         "telefoon": "085-0000000",
         "rechthoek": {
           "x": 120,
@@ -1175,17 +1157,17 @@
         }
       },
       "rekencontrole": {
+        "status": "fout",
         "subtotaalKlopt": true,
-        "eindtotaalKlopt": false,
-        "klopt": false
+        "eindtotaalKlopt": false
       },
       "afbeelding": {
         "bestand": "public/images/documentherkenning/factuur-05-fout.png",
         "formaat": "png",
         "breedte": 900,
         "hoogte": 1272,
-        "bytes": 30411,
-        "sha256": "63ffc8c0bdac94cb6848626b55079392117d8cde4125155d2134d95fe1db1d1e"
+        "bytes": 30024,
+        "sha256": "2ae4421a4fd13d7e939675f3b9fec3c93ebd35b5122169ecf2a2f6fc8ed84a93"
       }
     }
   ]

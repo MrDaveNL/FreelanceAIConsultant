@@ -31,11 +31,13 @@ function zonderBeeldinfo(document) {
   for (const key of ['nummer', 'datum', 'vervaldatum', 'bedragExclBtw', 'btwBedrag', 'totaal']) {
     delete kopie[key].rechthoek;
   }
+  // Generiek op veldnaam: niet elk document heeft dezelfde regelvelden (pakbon: besteldAantal/
+  // geleverdAantal in plaats van aantal/bedrag), dus elk veld in de regel wordt hetzelfde behandeld.
   for (const regel of kopie.regels) {
-    delete regel.omschrijving.rechthoek;
-    delete regel.aantal.rechthoek;
-    delete regel.bedrag.rechthoek;
-    if (regel.aantal.correctie) delete regel.aantal.correctie.rechthoekGedrukt;
+    for (const veld of Object.values(regel)) {
+      delete veld.rechthoek;
+      if (veld.correctie) delete veld.correctie.rechthoekGedrukt;
+    }
   }
   return kopie;
 }
@@ -69,11 +71,24 @@ test('elk veld heeft een juiste waarde of de status "niet aanwezig" - nooit alle
       assert.ok(isGeldigVeld(doc[naam]), `${doc.id}.${naam} is geen geldig veld`);
     }
     for (const regel of doc.regels) {
-      assert.ok(isGeldigVeld(regel.omschrijving), `${doc.id}: regel zonder geldige omschrijving`);
-      assert.ok(isGeldigVeld(regel.aantal), `${doc.id}: regel zonder geldig aantal`);
-      assert.ok(isGeldigVeld(regel.bedrag), `${doc.id}: regel zonder geldig bedrag`);
+      for (const [veldnaam, veld] of Object.entries(regel)) {
+        assert.ok(isGeldigVeld(veld), `${doc.id}: regelveld "${veldnaam}" is geen geldig veld`);
+      }
     }
   }
+});
+
+test('document 4 (pakbon): heeft geen prijzen - geen bedrag-veld per regel, en bedragExclBtw/btwBedrag/totaal/vervaldatum zijn "niet aanwezig" (correctie op Fase 1)', () => {
+  const doc = documenten.find((d) => d.id === 'pakbon-04-handschrift');
+  for (const regel of doc.regels) {
+    assert.equal('bedrag' in regel, false, 'een pakbonregel mag geen bedrag-veld hebben');
+    assert.ok('besteldAantal' in regel && 'geleverdAantal' in regel, 'een pakbonregel heeft een besteld- en een geleverd aantal');
+  }
+  assert.equal(doc.vervaldatum.nietAanwezig, true);
+  assert.equal(doc.bedragExclBtw.nietAanwezig, true);
+  assert.equal(doc.btwBedrag.nietAanwezig, true);
+  assert.equal(doc.totaal.nietAanwezig, true);
+  assert.equal(doc.nummer.nietAanwezig, false, 'het pakbonnummer zelf is wel aanwezig');
 });
 
 test('document 3 (kassabon): nummer en vervaldatum zijn "niet aanwezig" (briefing-instructie Fase 1)', () => {
@@ -82,27 +97,41 @@ test('document 3 (kassabon): nummer en vervaldatum zijn "niet aanwezig" (briefin
   assert.equal(doc.vervaldatum.nietAanwezig, true);
 });
 
-test('document 4 (pakbon): precies een regel heeft een handgeschreven correctie, gedrukt hoger dan het gecorrigeerde aantal', () => {
+test('document 4 (pakbon): precies een regel heeft een handgeschreven correctie op het geleverd aantal, gedrukt (= besteld) hoger dan het gecorrigeerde, werkelijk geleverde aantal', () => {
   const doc = documenten.find((d) => d.id === 'pakbon-04-handschrift');
-  const metCorrectie = doc.regels.filter((r) => r.aantal.correctie);
+  const metCorrectie = doc.regels.filter((r) => r.geleverdAantal.correctie);
   assert.equal(metCorrectie.length, 1);
   const [regel] = metCorrectie;
-  assert.ok(regel.aantal.correctie.gedrukt > regel.aantal.waarde, 'het gedrukte aantal hoort hoger te zijn dan het gecorrigeerde (werkelijke) aantal');
+  assert.ok(regel.geleverdAantal.correctie.gedrukt > regel.geleverdAantal.waarde, 'het gedrukte (aangenomen) aantal hoort hoger te zijn dan het werkelijk geleverde aantal');
+  assert.equal(regel.geleverdAantal.correctie.gedrukt, regel.besteldAantal.waarde, 'het gedrukte geleverd-aantal was een aanname gelijk aan het bestelde aantal');
 });
 
-test('de rekencontrole (subtotaal + btw = totaal) slaagt op document 1 t/m 4', () => {
-  for (const id of ['factuur-01-digitaal', 'factuur-02-gescand', 'bon-03-kassabon', 'pakbon-04-handschrift']) {
+// Briefing-instructie + Dave's correctie op Fase 1: rekencontrole slaagt op document 1 en 2; is
+// "niet van toepassing" op document 3 als de bon geen regels met subtotaal heeft, en anders slaagt
+// hij; is "niet van toepassing" op document 4 (geen prijzen); faalt op document 5.
+// Bevinding, gemeld zoals gevraagd: document 3 (kassabon) behoudt in deze demo wel bedrag per regel
+// en een subtotaal/btw/totaal (een kassabon toont in de praktijk altijd prijzen), dus de
+// rekencontrole slaagt hier - "niet van toepassing" is dus niet van toepassing op dit document.
+test('de rekencontrole slaagt op document 1, 2 en 3 (kassabon heeft wel bedragen per regel)', () => {
+  for (const id of ['factuur-01-digitaal', 'factuur-02-gescand', 'bon-03-kassabon']) {
     const doc = documenten.find((d) => d.id === id);
-    assert.equal(doc.rekencontrole.klopt, true, `${id} hoort te kloppen`);
+    assert.equal(doc.rekencontrole.status, 'klopt', `${id} hoort te kloppen`);
     const som = doc.regels.reduce((s, r) => s + r.bedrag.waarde, 0);
     assert.ok(Math.abs(som - doc.bedragExclBtw.waarde) < 0.005, `${id}: som van de regels moet gelijk zijn aan bedragExclBtw`);
     assert.ok(Math.abs(doc.bedragExclBtw.waarde + doc.btwBedrag.waarde - doc.totaal.waarde) < 0.005, `${id}: subtotaal + btw moet gelijk zijn aan totaal`);
   }
 });
 
+test('de rekencontrole is "niet van toepassing" op document 4 (pakbon, geen prijzen)', () => {
+  const doc = documenten.find((d) => d.id === 'pakbon-04-handschrift');
+  assert.equal(doc.rekencontrole.status, 'niet_van_toepassing');
+  assert.equal(doc.rekencontrole.subtotaalKlopt, null);
+  assert.equal(doc.rekencontrole.eindtotaalKlopt, null);
+});
+
 test('de rekencontrole faalt op document 5 (het gedrukte totaal klopt bewust niet)', () => {
   const doc = documenten.find((d) => d.id === 'factuur-05-fout');
-  assert.equal(doc.rekencontrole.klopt, false);
+  assert.equal(doc.rekencontrole.status, 'fout');
   assert.equal(doc.rekencontrole.subtotaalKlopt, true, 'de regels zelf tellen nog wel correct op tot het subtotaal');
   assert.equal(doc.rekencontrole.eindtotaalKlopt, false);
   const berekendTotaal = doc.bedragExclBtw.waarde + doc.btwBedrag.waarde;

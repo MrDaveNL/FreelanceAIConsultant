@@ -34,12 +34,15 @@ for (const doc of data.documenten) {
         assert.ok(valtBinnenBeeld(veld.rechthoek, breedte, hoogte), `${doc.id}.${naam}`);
       }
     }
+    // Generiek op veldnaam: niet elk document heeft dezelfde regelvelden (pakbon: besteldAantal/
+    // geleverdAantal in plaats van aantal/bedrag), dus elk veld dat in de regel voorkomt wordt
+    // hetzelfde gecontroleerd, ongeacht zijn naam.
     doc.regels.forEach((regel, i) => {
-      assert.ok(valtBinnenBeeld(regel.omschrijving.rechthoek, breedte, hoogte), `${doc.id}.regel-${i}.omschrijving`);
-      assert.ok(valtBinnenBeeld(regel.aantal.rechthoek, breedte, hoogte), `${doc.id}.regel-${i}.aantal`);
-      assert.ok(valtBinnenBeeld(regel.bedrag.rechthoek, breedte, hoogte), `${doc.id}.regel-${i}.bedrag`);
-      if (regel.aantal.correctie) {
-        assert.ok(valtBinnenBeeld(regel.aantal.correctie.rechthoekGedrukt, breedte, hoogte), `${doc.id}.regel-${i}.aantal-gedrukt`);
+      for (const [veldnaam, veld] of Object.entries(regel)) {
+        assert.ok(valtBinnenBeeld(veld.rechthoek, breedte, hoogte), `${doc.id}.regel-${i}.${veldnaam}`);
+        if (veld.correctie) {
+          assert.ok(valtBinnenBeeld(veld.correctie.rechthoekGedrukt, breedte, hoogte), `${doc.id}.regel-${i}.${veldnaam}-gedrukt`);
+        }
       }
     });
   });

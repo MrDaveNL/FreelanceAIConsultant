@@ -27,21 +27,33 @@ export const BTW_PERCENTAGE = 21;
 //   postcode begint met een 0 - Nederlandse postcodes beginnen nooit met een 0, dus dit kan nooit
 //   een geldige postcode zijn.
 // - Telefoon: netnummer 085 (bedrijfsnummer), abonneenummer volledig 0 - geen werkend nummer.
-// - IBAN: bankcode "DEMO" (geen bestaande Nederlandse bankcode zoals INGB/RABO/ABNA) plus
-//   controlegetal "00" (kan nooit een geldig IBAN-controlegetal zijn).
+export const FICTIEF_PATROON = {
+  adres: { straat: 'Voorbeeldlaan 1', postcode: '0000 AA', plaats: 'Voorbeeldstad' },
+  telefoon: '085-0000000',
+};
+
+// IBAN, btw- en KvK-nummer: per leverancier een eigen nummer (Dave's correctie op Fase 1 - geen
+// twee leveranciers met dezelfde nummers), met het volgnummer (1 t/m 5, de documentvolgorde) in het
+// patroon verwerkt, maar nog steeds hetzelfde herkenbaar-ongeldige patroon:
+// - IBAN: bankcode "DEMO" (geen bestaande Nederlandse bankcode zoals INGB/RABO/ABNA), controlegetal
+//   "00" (kan nooit een geldig IBAN-controlegetal zijn), rekeningnummer alleen nullen op het
+//   volgnummer na.
 // - Btw-nummer: alle nullen EN een extra cijfer (10 in plaats van 9 cijfers voor het burgerservice-/
 //   rsin-deel) - zowel inhoudelijk ongeldig (rsin bestaat niet) als een andere vorm dan een echt
 //   Nederlands btw-nummer, met opzet zodat dit niet samenvalt met het btw-nummerpatroon dat
 //   scripts/check-tool-content.mjs al scant (dat patroon bewaakt Dave's eigen, echte btw-nummer en
-//   moet dus niet per ongeluk ook op deze bewust ongeldige voorbeeldwaarde reageren).
-// - KvK-nummer: alle nullen - geen bestaand Nederlands KvK-nummer is dat.
-export const FICTIEF_PATROON = {
-  adres: { straat: 'Voorbeeldlaan 1', postcode: '0000 AA', plaats: 'Voorbeeldstad' },
-  telefoon: '085-0000000',
-  iban: 'NL00DEMO0123456789',
-  btwNummer: 'NL0000000000B00',
-  kvkNummer: '00000000',
-};
+//   moet dus niet per ongeluk ook op deze bewust ongeldige voorbeeldwaarde reageren). Het volgnummer
+//   staat op de plek van het tweecijferige vestigingsvolgnummer dat een echt btw-nummer ook kent
+//   (...B01, ...B02), wat toevallig ook de bedoeling hier dient.
+// - KvK-nummer: alle nullen op het volgnummer na - geen bestaand Nederlands KvK-nummer is dat.
+export function nummersVoorLeverancier(volgnummer) {
+  const tweeCijfers = String(volgnummer).padStart(2, '0');
+  return {
+    iban: `NL00DEMO${'0'.repeat(8)}${tweeCijfers}`,
+    btwNummer: `NL${'0'.repeat(10)}B${tweeCijfers}`,
+    kvkNummer: `${'0'.repeat(7)}${volgnummer}`,
+  };
+}
 
 // De kopende partij (het fictieve demobedrijf dat alle vijf documenten ontvangt). Verzonnen
 // plaatsnaam + bedrijfstype, geen bestaand bedrijf, geen persoonsnaam.
@@ -58,22 +70,27 @@ export const LEVERANCIERS = {
   'factuur-01-digitaal': {
     naam: 'Hoekstede Kantoorsystemen B.V.',
     adres: { straat: 'Voorbeeldweg 12', postcode: '0000 AB', plaats: 'Voorbeeldstad' },
+    volgnummer: 1,
   },
   'factuur-02-gescand': {
     naam: 'Rivierzicht Technische Groothandel B.V.',
     adres: { straat: 'Voorbeeldkade 45', postcode: '0000 AC', plaats: 'Voorbeeldstad' },
+    volgnummer: 2,
   },
   'bon-03-kassabon': {
     naam: 'Dorpswinkel De Maalderij',
     adres: { straat: 'Voorbeeldplein 3', postcode: '0000 AD', plaats: 'Voorbeeldstad' },
+    volgnummer: 3,
   },
   'pakbon-04-handschrift': {
     naam: 'Veldhoek Bouwmaterialen B.V.',
     adres: { straat: 'Voorbeeldstraat 78', postcode: '0000 AE', plaats: 'Voorbeeldstad' },
+    volgnummer: 4,
   },
   'factuur-05-fout': {
     naam: 'Hooglanden Logistiek B.V.',
     adres: { straat: 'Voorbeeldsingel 9', postcode: '0000 AF', plaats: 'Voorbeeldstad' },
+    volgnummer: 5,
   },
 };
 

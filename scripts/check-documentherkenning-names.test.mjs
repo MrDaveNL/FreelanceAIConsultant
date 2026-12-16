@@ -14,7 +14,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { scanTekst } from './check-tool-content.mjs';
 import { OUTPUT_PAD, genereerDocumenten } from './generate-documentherkenning-data.mjs';
-import { FICTIEF_PATROON, KLANT, LEVERANCIERS } from '../src/lib/document-herkenning-config.js';
+import { FICTIEF_PATROON, KLANT, LEVERANCIERS, nummersVoorLeverancier } from '../src/lib/document-herkenning-config.js';
 import { site } from '../src/data/site.js';
 
 const documenten = genereerDocumenten();
@@ -71,23 +71,42 @@ test('telefoon: netnummer 085 met een volledig nul-abonneenummer (geen werkend n
   assert.equal(FICTIEF_PATROON.telefoon, '085-0000000');
 });
 
-test('IBAN: bankcode "DEMO" (bestaat niet als Nederlandse bankcode) en controlegetal "00"', () => {
-  assert.match(FICTIEF_PATROON.iban, /^NL00DEMO\d{10}$/);
+test('IBAN: bankcode "DEMO" (bestaat niet als Nederlandse bankcode) en controlegetal "00", voor elk volgnummer 1 t/m 5', () => {
+  for (let volgnummer = 1; volgnummer <= 5; volgnummer += 1) {
+    assert.match(nummersVoorLeverancier(volgnummer).iban, /^NL00DEMO\d{10}$/);
+  }
 });
 
-test('btw-nummer: herkenbaar als voorbeeld (alleen nullen), en wijkt bewust af van het btw-nummerpatroon dat scripts/check-tool-content.mjs bewaakt', () => {
-  assert.match(FICTIEF_PATROON.btwNummer, /^NL0+B00$/);
-  assert.equal(/\bNL\d{9}B\d{2}\b/.test(FICTIEF_PATROON.btwNummer), false, 'dit btw-nummer mag het bestaande forbidden-pattern niet raken');
+test('btw-nummer: herkenbaar als voorbeeld (alleen nullen op het volgnummer na), en wijkt bewust af van het btw-nummerpatroon dat scripts/check-tool-content.mjs bewaakt', () => {
+  for (let volgnummer = 1; volgnummer <= 5; volgnummer += 1) {
+    const btwNummer = nummersVoorLeverancier(volgnummer).btwNummer;
+    assert.match(btwNummer, /^NL0{10}B\d{2}$/);
+    assert.equal(/\bNL\d{9}B\d{2}\b/.test(btwNummer), false, 'dit btw-nummer mag het bestaande forbidden-pattern niet raken');
+  }
 });
 
-test('KvK-nummer: acht nullen (geen bestaand Nederlands KvK-nummer)', () => {
-  assert.equal(FICTIEF_PATROON.kvkNummer, '00000000');
+test('KvK-nummer: alleen nullen op het volgnummer na (geen bestaand Nederlands KvK-nummer), voor elk volgnummer 1 t/m 5', () => {
+  for (let volgnummer = 1; volgnummer <= 5; volgnummer += 1) {
+    assert.match(nummersVoorLeverancier(volgnummer).kvkNummer, /^0{7}\d$/);
+  }
 });
 
-test('elk document gebruikt exact hetzelfde fictieve IBAN/btw/KvK-patroon (uniform herkenbaar als voorbeeld)', () => {
+// Dave's correctie op Fase 1: geen twee leveranciers met dezelfde nummers.
+test('elke leverancier heeft een eigen IBAN/btw/KvK-nummer - geen twee leveranciers delen hetzelfde nummer', () => {
+  const ibans = documenten.map((d) => d.leverancier.iban);
+  const btwNummers = documenten.map((d) => d.leverancier.btw);
+  const kvkNummers = documenten.map((d) => d.leverancier.kvk);
+  assert.equal(new Set(ibans).size, documenten.length, 'twee leveranciers delen hetzelfde IBAN');
+  assert.equal(new Set(btwNummers).size, documenten.length, 'twee leveranciers delen hetzelfde btw-nummer');
+  assert.equal(new Set(kvkNummers).size, documenten.length, 'twee leveranciers delen hetzelfde KvK-nummer');
+});
+
+test('elk document gebruikt het nummer dat bij haar leverancier (haar volgnummer) hoort', () => {
   for (const doc of documenten) {
-    assert.equal(doc.leverancier.iban, FICTIEF_PATROON.iban);
-    assert.equal(doc.leverancier.btw, FICTIEF_PATROON.btwNummer);
-    assert.equal(doc.leverancier.kvk, FICTIEF_PATROON.kvkNummer);
+    const basis = LEVERANCIERS[doc.id];
+    const verwacht = nummersVoorLeverancier(basis.volgnummer);
+    assert.equal(doc.leverancier.iban, verwacht.iban);
+    assert.equal(doc.leverancier.btw, verwacht.btwNummer);
+    assert.equal(doc.leverancier.kvk, verwacht.kvkNummer);
   }
 });

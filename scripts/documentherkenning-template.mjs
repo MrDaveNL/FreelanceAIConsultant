@@ -33,24 +33,15 @@ function stempelHtml(datumWeergave) {
     </div>`;
 }
 
-function regelRijenHtml(regels, { metAantalCorrectie = false } = {}) {
+function regelRijenHtml(regels) {
   return regels
-    .map((regel, i) => {
-      const aantalCel = metAantalCorrectie && regel.aantal.correctie
-        ? `<span class="correctie-wrap">
-             <span class="aantal-gedrukt" data-veld="regel-${i}-aantal-gedrukt">${esc(regel.aantal.correctie.weergaveGedrukt)}</span>
-             <span class="aantal-handschrift" data-veld="regel-${i}-aantal">${esc(regel.aantal.weergave)}</span>
-           </span>`
-        : `<span data-veld="regel-${i}-aantal">${esc(regel.aantal.weergave)}</span>`;
-      const bedragCel = regel.bedrag.nietAanwezig
-        ? ''
-        : `<td class="num" data-veld="regel-${i}-bedrag">${esc(regel.bedrag.weergave)}</td>`;
-      return `<tr>
+    .map(
+      (regel, i) => `<tr>
         <td data-veld="regel-${i}-omschrijving">${esc(regel.omschrijving.weergave)}</td>
-        <td class="num">${aantalCel}</td>
-        ${bedragCel}
-      </tr>`;
-    })
+        <td class="num"><span data-veld="regel-${i}-aantal">${esc(regel.aantal.weergave)}</span></td>
+        <td class="num" data-veld="regel-${i}-bedrag">${esc(regel.bedrag.weergave)}</td>
+      </tr>`
+    )
     .join('\n');
 }
 
@@ -83,6 +74,27 @@ function ruisOverlayHtml(opacity) {
   </svg>`;
   const url = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   return `<div class="ruis" style="position:absolute;inset:0;background-image:url('${url}');opacity:${opacity};mix-blend-mode:multiply;pointer-events:none;"></div>`;
+}
+
+// Rijen voor de pakbon (document 4): geen bedrag-kolom, wel een besteld- en een geleverd-aantal per
+// regel (correctie op Fase 1 - een pakbon heeft geen prijzen). De handgeschreven correctie zit op
+// het geleverd-veld (het gedrukte aantal was een aanname gelijk aan het bestelde aantal).
+function pakbonRegelRijenHtml(regels) {
+  return regels
+    .map((regel, i) => {
+      const geleverdCel = regel.geleverdAantal.correctie
+        ? `<span class="correctie-wrap">
+             <span class="aantal-gedrukt" data-veld="regel-${i}-geleverdAantal-gedrukt">${esc(regel.geleverdAantal.correctie.weergaveGedrukt)}</span>
+             <span class="aantal-handschrift" data-veld="regel-${i}-geleverdAantal">${esc(regel.geleverdAantal.weergave)}</span>
+           </span>`
+        : `<span data-veld="regel-${i}-geleverdAantal">${esc(regel.geleverdAantal.weergave)}</span>`;
+      return `<tr>
+        <td data-veld="regel-${i}-omschrijving">${esc(regel.omschrijving.weergave)}</td>
+        <td class="num"><span data-veld="regel-${i}-besteldAantal">${esc(regel.besteldAantal.weergave)}</span></td>
+        <td class="num">${geleverdCel}</td>
+      </tr>`;
+    })
+    .join('\n');
 }
 
 function schaduwOverlayHtml({ soort } = {}) {
@@ -201,14 +213,16 @@ export function buildBonHtml(doc, opts = {}) {
   </div></body></html>`;
 }
 
+// Een pakbon heeft geen prijzen (correctie op Fase 1): geen bedrag-kolom, geen totalenblok, geen
+// btw. Alleen leverancier, pakbonnummer, datum, en per regel artikel/besteld aantal/geleverd aantal.
 export function buildPakbonHtml(doc) {
-  const { leverancier, klant, nummer, datum, vervaldatum, bedragExclBtw, btwBedrag, totaal, regels } = doc;
+  const { leverancier, klant, nummer, datum, regels } = doc;
   return `<!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
   <style>
   @font-face { font-family: 'Caveat'; src: url('${CAVEAT_FONT_DATA_URL}') format('woff2'); font-weight: 700; }
   ${BASIS_CSS}
-  .pagina { position: absolute; top: 50%; left: 50%; width: 780px; min-height: 760px; padding: 56px 60px; transform: translate(-50%, -50%) rotate(-0.6deg); }
+  .pagina { position: absolute; top: 50%; left: 50%; width: 780px; min-height: 560px; padding: 56px 60px; transform: translate(-50%, -50%) rotate(-0.6deg); }
   .kop { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
   .van h1 { font-size: 20px; margin: 0 0 6px; } .van p { margin: 1px 0; font-size: 12.5px; color: #333; }
   .meta { text-align: right; font-size: 12.5px; }
@@ -222,9 +236,6 @@ export function buildPakbonHtml(doc) {
   .correctie-wrap { position: relative; display: inline-block; min-width: 46px; }
   .aantal-gedrukt { text-decoration: line-through; text-decoration-thickness: 2px; color: #333; margin-right: 6px; }
   .aantal-handschrift { font-family: 'Caveat', cursive; font-weight: 700; font-size: 22px; color: #1c3f91; }
-  .totalen { margin-top: 18px; width: 260px; margin-left: auto; font-size: 13px; }
-  .totalen div { display: flex; justify-content: space-between; padding: 3px 0; }
-  .totalen .eindtotaal { border-top: 2px solid #1a1a1a; font-weight: 700; font-size: 15px; margin-top: 4px; padding-top: 6px; }
   .stempel { position: absolute; border: 3px solid rgba(160,20,20,.55); border-radius: 50%; width: 148px; height: 148px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgba(160,20,20,.6); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; transform: rotate(-14deg); font-family: Arial, Helvetica, sans-serif; }
   .stempel span { font-size: 13px; }
   .stempel .stempel-datum { font-size: 10.5px; letter-spacing: .03em; margin-top: 3px; }
@@ -240,9 +251,8 @@ export function buildPakbonHtml(doc) {
         </div>
         <div class="meta">
           <div class="titel">PAKBON</div>
-          ${nummer.nietAanwezig ? '' : `<div>Pakbonnummer: <span data-veld="nummer">${esc(nummer.weergave)}</span></div>`}
+          <div>Pakbonnummer: <span data-veld="nummer">${esc(nummer.weergave)}</span></div>
           <div>Afleverdatum: <span data-veld="datum">${esc(datum.weergave)}</span></div>
-          ${vervaldatum.nietAanwezig ? '' : `<div>Vervaldatum: <span data-veld="vervaldatum">${esc(vervaldatum.weergave)}</span></div>`}
         </div>
       </div>
       <div class="aan">
@@ -252,14 +262,9 @@ export function buildPakbonHtml(doc) {
         <div>${esc(klant.adres.postcode)} ${esc(klant.adres.plaats)}</div>
       </div>
       <table style="position:relative;">
-        <thead><tr><td>Omschrijving</td><td class="num">Aantal</td><td class="num">Bedrag</td></tr></thead>
-        <tbody>${regelRijenHtml(regels, { metAantalCorrectie: true })}</tbody>
+        <thead><tr><td>Artikel</td><td class="num">Besteld</td><td class="num">Geleverd</td></tr></thead>
+        <tbody>${pakbonRegelRijenHtml(regels)}</tbody>
       </table>
-      <div class="totalen">
-        <div><span>Subtotaal excl. btw</span><span data-veld="bedragExclBtw">${esc(bedragExclBtw.weergave)}</span></div>
-        <div><span>Btw (${doc.btwPercentage}%)</span><span data-veld="btwBedrag">${esc(btwBedrag.weergave)}</span></div>
-        <div class="eindtotaal"><span>Totaal</span><span data-veld="totaal">${esc(totaal.weergave)}</span></div>
-      </div>
       ${stempelHtml(datum.weergave)}
     </div>
   </div></body></html>`;

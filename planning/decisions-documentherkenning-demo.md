@@ -647,3 +647,181 @@ vastgelegd omdat ze de volgende sessie anders opnieuw zou kunnen tegenkomen:
    Fase 2".
 3. De normalisatieregels (zie "Besluiten van Dave" hierboven) zijn vastgelegd maar nog niet in code
    gebouwd - dat is Fase 2 ("Modelrun en vergelijking"), niet deze fase.
+
+## Fase 1 - Twee correcties (afgerond, wacht op akkoord Dave)
+
+Dave's correctie op de Fase 1-oplevering, in een eigen commit, met alleen de genoemde documenten en
+bestanden opnieuw gegenereerd.
+
+### Correctie 1: pakbon (document 4) heeft geen prijzen
+
+De pakbon toont nu alleen: leverancier, pakbonnummer, afleverdatum, en per regel artikel, besteld
+aantal en geleverd aantal. De velden bedrag excl. btw, btw-bedrag, totaal en vervaldatum zijn "niet
+aanwezig". De handgeschreven correctie (doorgestreept gedrukt aantal, met de hand vervangen) en de
+stempel blijven - de correctie zit nu op het geleverd-aantal-veld (het gedrukte "geleverd" was een
+aanname gelijk aan het bestelde aantal, met de hand verlaagd naar het werkelijk geleverde aantal).
+
+De rekencontrole heeft een nieuwe, derde status naast "klopt" en "fout": **"niet van toepassing"**
+(`rekencontrole.status`, met `subtotaalKlopt`/`eindtotaalKlopt` op `null`) voor documenten zonder
+bedragen. Gebruikt voor document 4.
+
+**Bevinding over document 3 (kassabon), zoals gevraagd om te melden:** de kassabon toont in deze demo
+nog steeds bedrag per regel en een subtotaal/btw/totaal (een kassabon heeft in de praktijk altijd
+prijzen, in tegenstelling tot een pakbon) - dat is niet veranderd. De rekencontrole-status voor
+document 3 is dus **"klopt"**, niet "niet van toepassing". Samengevat: document 1 en 2 klopt,
+document 3 klopt (heeft wel bedragen), document 4 niet van toepassing (geen bedragen), document 5
+fout.
+
+Stempelpositie opnieuw gecontroleerd na het verwijderen van het totalenblok (de pagina is korter
+geworden): met dezelfde vaste pixelpositie valt de stempel nu over de eerste twee regels van de
+tabel, inclusief een deel van de handgeschreven correctie. Met een 4x ingezoomde crop gecontroleerd:
+het doorgestreepte "6" en het handgeschreven blauwe "3" blijven beide volledig leesbaar naast de
+stempelrand; op de regel eronder raakt de stempelcirkel de "4" van "Betonblokken" lichtjes zonder hem
+onleesbaar te maken. Geen aanpassing nodig.
+
+### Correctie 2: elke leverancier een eigen IBAN/btw-/KvK-nummer
+
+`src/lib/document-herkenning-config.js` heeft nu een functie `nummersVoorLeverancier(volgnummer)` in
+plaats van één gedeeld IBAN/btw/KvK in `FICTIEF_PATROON`. Elke leverancier heeft in
+`LEVERANCIERS` een `volgnummer` (1 t/m 5, de documentvolgorde) gekregen. Zelfde herkenbaar-ongeldige
+patroon als voorheen, nu met het volgnummer erin verwerkt:
+
+| Leverancier | Volgnr. | IBAN | Btw-nummer | KvK-nummer |
+| --- | --- | --- | --- | --- |
+| Hoekstede Kantoorsystemen B.V. | 1 | NL00DEMO0000000001 | NL0000000000B01 | 00000001 |
+| Rivierzicht Technische Groothandel B.V. | 2 | NL00DEMO0000000002 | NL0000000000B02 | 00000002 |
+| Dorpswinkel De Maalderij | 3 | NL00DEMO0000000003 | NL0000000000B03 | 00000003 |
+| Veldhoek Bouwmaterialen B.V. | 4 | NL00DEMO0000000004 | NL0000000000B04 | 00000004 |
+| Hooglanden Logistiek B.V. | 5 | NL00DEMO0000000005 | NL0000000000B05 | 00000005 |
+
+Nog steeds: bankcode "DEMO" bestaat niet, IBAN-controlegetal "00" kan nooit geldig zijn, het
+btw-nummer heeft tien in plaats van negen cijfers voor het rsin-deel (ontwijkt bewust het patroon dat
+`scripts/check-tool-content.mjs` al bewaakt, getest), het KvK-nummer bestaat alleen uit nullen op het
+volgnummer na. Getest: elk nummer is uniek (`new Set(...).size === 5`) en komt overeen met
+`nummersVoorLeverancier(volgnummer)` voor de bijbehorende leverancier.
+
+### Herzien: velden en juiste waarden per document
+
+Documenten 1, 2, 3 en 5 zijn inhoudelijk ongewijzigd (zelfde bedragen/regels als in de eerste
+Fase 1-oplevering hierboven) - alleen hun IBAN/btw-/KvK-nummer is nu uniek in plaats van gedeeld.
+Alleen document 4 is herzien:
+
+**4. Pakbon met handschrift** (`Veldhoek Bouwmaterialen B.V.`, IBAN NL00DEMO0000000004, btw
+NL0000000000B04, KvK 00000004) - pakbonnummer PB-2026-0076, afleverdatum 13-11-2026. Vervaldatum,
+bedrag excl. btw, btw-bedrag en totaal: niet aanwezig.
+
+| Artikel | Besteld | Geleverd (juiste waarde) |
+| --- | --- | --- |
+| Houten pallet, standaard | 6 | **3** (gedrukt en doorgestreept: 6) |
+| Betonblokken 29x19x14cm | 4 | 4 |
+| Bouwfolie 4x25m | 7 | 7 |
+
+Rekencontrole: niet van toepassing (geen bedragen op dit document).
+
+### Afbeeldingen: paden en bestandsgrootte (na regeneratie)
+
+Alle vijf documenten opnieuw gerenderd (de tekst in de koptekst - IBAN/btw/KvK - is veranderd, dus de
+pixels en daarmee het controlegetal zijn opnieuw vastgelegd; zie "Byte-voor-byte herhaalbaarheid"
+hierboven - dit is precies zo'n bewuste regeneratie die bestand én controlegetal in één stap
+vervangt).
+
+| Document | Pad | Formaat | Bytes | Status |
+| --- | --- | --- | --- | --- |
+| 1. Digitale factuur | `public/images/documentherkenning/factuur-01-digitaal.png` | PNG | 29.946 | definitief |
+| 2. Gescande factuur | `public/images/documentherkenning/factuur-02-gescand.jpg` | JPEG | 36.336 | **voorlopig** (variant "matig") |
+| 3. Kassabon | `public/images/documentherkenning/bon-03-kassabon.jpg` | JPEG | 26.684 | **voorlopig** (variant "licht") |
+| 4. Pakbon met handschrift | `public/images/documentherkenning/pakbon-04-handschrift.png` | PNG | 53.596 | definitief |
+| 5. Factuur met fout | `public/images/documentherkenning/factuur-05-fout.png` | PNG | 30.024 | definitief |
+
+Totaal: ongeveer 177 KB (was ~187 KB - de pakbon is kleiner geworden zonder het totalenblok).
+
+**Document 2 en 3-varianten blijven aanhouden, zoals gevraagd** - niets verwijderd uit
+`public/images/documentherkenning/varianten/` of `planning/documentherkenning-kandidaten.json`. Nog
+steeds dezelfde voorlopige keuze ("matig" voor document 2, "licht" voor document 3), nu met het
+bijgewerkte (unieke) IBAN/btw/KvK in de koptekst:
+
+| Document | Variant | Bytes |
+| --- | --- | --- |
+| 2. Gescande factuur | licht | 46.699 |
+| 2. Gescande factuur | **matig (nu gekozen)** | 36.336 |
+| 2. Gescande factuur | sterk | 30.238 |
+| 3. Kassabon | **licht (nu gekozen)** | 26.684 |
+| 3. Kassabon | sterk | 21.160 |
+
+Rechthoeken ter controle, alle vijf opnieuw getekend (zelfde paden als voorheen):
+`planning/screenshots/documentherkenning/factuur-01-digitaal-rechthoeken.png`,
+`factuur-02-gescand-rechthoeken.png`, `bon-03-kassabon-rechthoeken.png`,
+`pakbon-04-handschrift-rechthoeken.png`, `factuur-05-fout-rechthoeken.png`.
+
+### Tests
+
+Alle drie testbestanden uitgebreid met de nieuwe structuur (30 tests, was 27); het meten van de
+rechthoeken is generiek gemaakt op veldnaam (niet meer op een vaste lijst "omschrijving/aantal/
+bedrag"), zodat de pakbon-specifieke velden "besteldAantal"/"geleverdAantal" vanzelf meegenomen
+worden zonder een document-4-specifieke uitzondering in de testcode. Volledige suite: 323 tests
+(was 320), allemaal groen.
+
+```
+$ node --test scripts/documentherkenning-rects.test.mjs scripts/generate-documentherkenning-data.test.mjs scripts/check-documentherkenning-names.test.mjs
+✔ geen van de verboden patronen van scripts/check-tool-content.mjs komt voor in de gegenereerde data
+✔ geen van de verboden patronen komt voor in het gecommitte databestand of het kandidatenbestand
+✔ elke leverancier- en klantnaam komt letterlijk uit de goedgekeurde lijst in document-herkenning-config.js
+✔ geen van de namen bevat een persoonsnaam-achtig patroon (geen los voornaam+achternaam, alleen bedrijfsvormen)
+✔ geen van de namen komt overeen met een echte merknaam uit public/logos of met Dave's eigen merknaam
+✔ adres: postcode begint met een 0 (kan nooit een geldige Nederlandse postcode zijn) en bevat "Voorbeeld"
+✔ telefoon: netnummer 085 met een volledig nul-abonneenummer (geen werkend nummer)
+✔ IBAN: bankcode "DEMO" (bestaat niet als Nederlandse bankcode) en controlegetal "00", voor elk volgnummer 1 t/m 5
+✔ btw-nummer: herkenbaar als voorbeeld (alleen nullen op het volgnummer na), en wijkt bewust af van het btw-nummerpatroon dat scripts/check-tool-content.mjs bewaakt
+✔ KvK-nummer: alleen nullen op het volgnummer na (geen bestaand Nederlands KvK-nummer), voor elk volgnummer 1 t/m 5
+✔ elke leverancier heeft een eigen IBAN/btw/KvK-nummer - geen twee leveranciers delen hetzelfde nummer
+✔ elk document gebruikt het nummer dat bij haar leverancier (haar volgnummer) hoort
+✔ factuur-01-digitaal: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ factuur-02-gescand: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ bon-03-kassabon: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ pakbon-04-handschrift: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ factuur-05-fout: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ elke afbeelding heeft een sha256-controlegetal en een bestandsgrootte groter dan 0 bytes
+✔ mulberry32 is deterministisch: dezelfde seed geeft dezelfde reeks
+✔ twee keer genereren geeft dezelfde documenten en dezelfde juiste waarden (JSON-gelijk)
+✔ het gecommitte bestand bevat (los van afbeelding/rechthoeken) dezelfde grondwaarheid als een verse run
+✔ er zijn precies vijf documenten, in de vaste volgorde van de briefing
+✔ elk veld heeft een juiste waarde of de status "niet aanwezig" - nooit allebei leeg of allebei gevuld
+✔ document 4 (pakbon): heeft geen prijzen - geen bedrag-veld per regel, en bedragExclBtw/btwBedrag/totaal/vervaldatum zijn "niet aanwezig" (correctie op Fase 1)
+✔ document 3 (kassabon): nummer en vervaldatum zijn "niet aanwezig" (briefing-instructie Fase 1)
+✔ document 4 (pakbon): precies een regel heeft een handgeschreven correctie op het geleverd aantal, gedrukt (= besteld) hoger dan het gecorrigeerde, werkelijk geleverde aantal
+✔ de rekencontrole slaagt op document 1, 2 en 3 (kassabon heeft wel bedragen per regel)
+✔ de rekencontrole is "niet van toepassing" op document 4 (pakbon, geen prijzen)
+✔ de rekencontrole faalt op document 5 (het gedrukte totaal klopt bewust niet)
+✔ document 5: de juiste waarde van "totaal" is wat er gedrukt staat (het foute bedrag), niet de rekenkundig correcte som
+ℹ tests 30
+ℹ pass 30
+ℹ fail 0
+```
+
+```
+$ npm test
+...
+ℹ tests 323
+ℹ pass 323
+ℹ fail 0
+```
+
+`npm run build` en `npm run check` opnieuw groen met de bijgewerkte bestanden.
+
+### Git
+
+Geen wijziging aan `package.json` deze ronde (geen nieuw npm-script nodig voor een correctie op
+bestaande generators). Alleen de genoemde documentherkenning-bestanden gewijzigd:
+
+```
+$ git status
+On branch tool-ai-documentherkenning-demo
+nothing to commit, working tree clean
+```
+(na de commit van deze correctie)
+
+### Open punten voor Fase 2 (ongewijzigd)
+
+1. Definitieve keuze document 2 en 3 (varianten staan nog klaar, niets verwijderd).
+2. Modelkeuze - nog steeds aan Dave.
+3. Normalisatieregels nog niet in code gebouwd (Fase 2).

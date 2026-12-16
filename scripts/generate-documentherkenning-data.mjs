@@ -23,6 +23,7 @@ import {
   PRODUCTPOOLS,
   mulberry32,
   randInt,
+  nummersVoorLeverancier,
 } from '../src/lib/document-herkenning-config.js';
 
 export const OUTPUT_PAD = 'src/data/tools/documentherkenning-demo-data.json';
@@ -53,12 +54,15 @@ function nietAanwezig() {
 }
 function leverancierVoorDocument(id) {
   const basis = LEVERANCIERS[id];
+  // Elke leverancier krijgt een eigen IBAN/btw-/KvK-nummer via haar volgnummer (Dave's correctie op
+  // Fase 1: geen twee leveranciers met dezelfde nummers), zie nummersVoorLeverancier.
+  const nummers = nummersVoorLeverancier(basis.volgnummer);
   return {
     naam: basis.naam,
     adres: basis.adres,
-    iban: FICTIEF_PATROON.iban,
-    kvk: FICTIEF_PATROON.kvkNummer,
-    btw: FICTIEF_PATROON.btwNummer,
+    iban: nummers.iban,
+    kvk: nummers.kvkNummer,
+    btw: nummers.btwNummer,
     telefoon: FICTIEF_PATROON.telefoon,
   };
 }
@@ -73,23 +77,10 @@ function kiesRegels(rng, pool, aantal) {
   return indexen.slice(0, aantal).map((i) => pool[i]);
 }
 
-function bouwRegels(rng, pool, aantalRegels, { correctieOpIndex = null, minAantal = 1, maxAantal = 9 } = {}) {
+function bouwRegels(rng, pool, aantalRegels, { minAantal = 1, maxAantal = 9 } = {}) {
   const gekozen = kiesRegels(rng, pool, aantalRegels);
-  return gekozen.map((product, i) => {
+  return gekozen.map((product) => {
     const echtAantal = randInt(rng, minAantal, maxAantal);
-    if (correctieOpIndex === i) {
-      // Gedrukt aantal ligt hoger dan het werkelijk afgeleverde (corrigeerde) aantal - een
-      // tekort bij levering, met een handgeschreven correctie op de pakbon.
-      const gedrukt = echtAantal + randInt(rng, 2, 5);
-      const bedrag = formatBedragWaarde(product.prijs * echtAantal);
-      return {
-        omschrijving: veld(product.omschrijving, product.omschrijving),
-        aantal: veld(echtAantal, String(echtAantal), {
-          correctie: { gedrukt, weergaveGedrukt: String(gedrukt) },
-        }),
-        bedrag: veld(bedrag, formatBedragWeergave(bedrag)),
-      };
-    }
     const bedrag = formatBedragWaarde(product.prijs * echtAantal);
     return {
       omschrijving: veld(product.omschrijving, product.omschrijving),
@@ -99,15 +90,43 @@ function bouwRegels(rng, pool, aantalRegels, { correctieOpIndex = null, minAanta
   });
 }
 
+// Alleen voor de pakbon (document 4): geen prijzen, geen bedrag per regel (correctie op Fase 1 - een
+// pakbon heeft geen prijzen). Elke regel toont een besteld en een geleverd aantal. Op de regel met
+// index correctieOpIndex is het geleverde aantal lager dan het bestelde (een tekort bij levering):
+// het geleverd-veld draagt dan een "correctie" - de gedrukte aanname (gelijk aan het bestelde
+// aantal) is doorgestreept en met de hand vervangen door het werkelijk geleverde, lagere aantal.
+function bouwPakbonRegels(rng, pool, aantalRegels, correctieOpIndex, { minAantal = 4, maxAantal = 9 } = {}) {
+  const gekozen = kiesRegels(rng, pool, aantalRegels);
+  return gekozen.map((product, i) => {
+    const besteld = randInt(rng, minAantal, maxAantal);
+    if (correctieOpIndex === i) {
+      const geleverd = Math.max(1, besteld - randInt(rng, 2, 5));
+      return {
+        omschrijving: veld(product.omschrijving, product.omschrijving),
+        besteldAantal: veld(besteld, String(besteld)),
+        geleverdAantal: veld(geleverd, String(geleverd), {
+          correctie: { gedrukt: besteld, weergaveGedrukt: String(besteld) },
+        }),
+      };
+    }
+    return {
+      omschrijving: veld(product.omschrijving, product.omschrijving),
+      besteldAantal: veld(besteld, String(besteld)),
+      geleverdAantal: veld(besteld, String(besteld)),
+    };
+  });
+}
+
 function rekenRegelsOp(regels) {
   return formatBedragWaarde(regels.reduce((som, r) => som + r.bedrag.waarde, 0));
 }
 
 // Bouwt een document met correcte, sluitende rekenkunde (subtotaal = som van de regels, totaal =
-// subtotaal + btw). Gebruikt voor documenten 1, 2, 3 en 4.
-function bouwKloppendDocument({ id, sjabloon, rng, datumOffset, nummerFormaat, heeftNummer, heeftVervaldatum, aantalRegels, correctieOpIndex, minAantal, maxAantal }) {
+// subtotaal + btw). Gebruikt voor documenten 1, 2, 3 en 5 (document 4, de pakbon, heeft geen
+// prijzen meer en wordt apart opgebouwd, zie genereerPakbon04).
+function bouwKloppendDocument({ id, sjabloon, rng, datumOffset, nummerFormaat, heeftNummer, heeftVervaldatum, aantalRegels, minAantal, maxAantal }) {
   const pool = PRODUCTPOOLS[id];
-  const regels = bouwRegels(rng, pool, aantalRegels, { correctieOpIndex, minAantal, maxAantal });
+  const regels = bouwRegels(rng, pool, aantalRegels, { minAantal, maxAantal });
   const bedragExclBtw = rekenRegelsOp(regels);
   const btwBedrag = formatBedragWaarde(bedragExclBtw * (BTW_PERCENTAGE / 100));
   const totaal = formatBedragWaarde(bedragExclBtw + btwBedrag);
@@ -126,10 +145,12 @@ function bouwKloppendDocument({ id, sjabloon, rng, datumOffset, nummerFormaat, h
     bedragExclBtw: veld(bedragExclBtw, formatBedragWeergave(bedragExclBtw)),
     btwBedrag: veld(btwBedrag, formatBedragWeergave(btwBedrag)),
     totaal: veld(totaal, formatBedragWeergave(totaal)),
+    // status: 'klopt' | 'fout' | 'niet_van_toepassing' (zie genereerFactuur05 en genereerPakbon04
+    // voor de andere twee statussen).
     rekencontrole: {
+      status: 'klopt',
       subtotaalKlopt: true,
       eindtotaalKlopt: true,
-      klopt: true,
     },
   };
 }
@@ -181,23 +202,36 @@ function genereerBon03(rng) {
   });
 }
 
+// Document 4: pakbon. Correctie op Fase 1 (Dave) - een pakbon heeft geen prijzen. Velden: alleen
+// leverancier, pakbonnummer, datum, en per regel artikel/besteld aantal/geleverd aantal. Bedrag
+// excl. btw, btw-bedrag, totaal en vervaldatum zijn hier "niet aanwezig"; de rekencontrole is "niet
+// van toepassing" (er is niets om na te rekenen zonder bedragen).
 function genereerPakbon04(rng) {
   const nummer = `PB-2026-${String(randInt(rng, 1, 99)).padStart(4, '0')}`;
-  return bouwKloppendDocument({
-    id: 'pakbon-04-handschrift',
-    sjabloon: 'pakbon',
-    rng,
-    datumOffset: -5,
-    nummerFormaat: nummer,
-    heeftNummer: true,
-    // Eigen, niet met Dave afgestemde keuze (planning/decisions-documentherkenning-demo.md, Fase 1,
-    // open punt): een pakbon heeft realistisch gezien geen betalingsvervaldatum.
-    heeftVervaldatum: false,
-    aantalRegels: 3,
-    correctieOpIndex: 0,
+  const datumIso = addDays(PEILDATUM, -5);
+  const regels = bouwPakbonRegels(rng, PRODUCTPOOLS['pakbon-04-handschrift'], 3, 0, {
     minAantal: 4,
     maxAantal: 9,
   });
+  return {
+    id: 'pakbon-04-handschrift',
+    sjabloon: 'pakbon',
+    leverancier: leverancierVoorDocument('pakbon-04-handschrift'),
+    klant: KLANT,
+    btwPercentage: null,
+    nummer: veld(nummer, nummer),
+    datum: veld(datumIso, formatDatumWeergave(datumIso)),
+    vervaldatum: nietAanwezig(),
+    regels,
+    bedragExclBtw: nietAanwezig(),
+    btwBedrag: nietAanwezig(),
+    totaal: nietAanwezig(),
+    rekencontrole: {
+      status: 'niet_van_toepassing',
+      subtotaalKlopt: null,
+      eindtotaalKlopt: null,
+    },
+  };
 }
 
 function genereerFactuur05(rng) {
@@ -220,7 +254,7 @@ function genereerFactuur05(rng) {
   const afwijking = formatBedragWaarde(randInt(rng, 8, 24) + 0.5);
   const gedruktTotaal = formatBedragWaarde(doc.totaal.waarde + afwijking);
   doc.totaal = veld(gedruktTotaal, formatBedragWeergave(gedruktTotaal));
-  doc.rekencontrole = { subtotaalKlopt: true, eindtotaalKlopt: false, klopt: false };
+  doc.rekencontrole = { status: 'fout', subtotaalKlopt: true, eindtotaalKlopt: false };
   return doc;
 }
 

@@ -88,12 +88,15 @@ async function renderEnMeet(doc, opts, formaat, jpegQuality, bestandspad) {
   };
 }
 
+// Generiek op veldnaam (niet op een vaste enum): de regeldocumenten hebben niet allemaal dezelfde
+// velden per regel (factuur/bon: omschrijving/aantal/bedrag; pakbon: omschrijving/besteldAantal/
+// geleverdAantal, zonder bedrag), dus elke nieuwe veldnaam werkt vanzelf mee.
 function voegRechthoekenToe(doc, rects) {
   for (const [key, rect] of Object.entries(rects)) {
-    const correctieMatch = key.match(/^regel-(\d+)-aantal-gedrukt$/);
-    const regelMatch = key.match(/^regel-(\d+)-(omschrijving|aantal|bedrag)$/);
+    const correctieMatch = key.match(/^regel-(\d+)-([a-zA-Z]+)-gedrukt$/);
+    const regelMatch = key.match(/^regel-(\d+)-([a-zA-Z]+)$/);
     if (correctieMatch) {
-      doc.regels[Number(correctieMatch[1])].aantal.correctie.rechthoekGedrukt = rect;
+      doc.regels[Number(correctieMatch[1])][correctieMatch[2]].correctie.rechthoekGedrukt = rect;
     } else if (regelMatch) {
       doc.regels[Number(regelMatch[1])][regelMatch[2]].rechthoek = rect;
     } else if (key === 'leverancier') {
@@ -108,13 +111,13 @@ function alleRechthoeken(doc) {
   const lijst = [];
   if (doc.leverancier.rechthoek) lijst.push(['leverancier', doc.leverancier.rechthoek]);
   for (const key of ['nummer', 'datum', 'vervaldatum', 'bedragExclBtw', 'btwBedrag', 'totaal']) {
-    if (doc[key].rechthoek) lijst.push([key, doc[key].rechthoek]);
+    if (doc[key]?.rechthoek) lijst.push([key, doc[key].rechthoek]);
   }
-  doc.regels.forEach((r, i) => {
-    if (r.omschrijving.rechthoek) lijst.push([`regel-${i}-omschrijving`, r.omschrijving.rechthoek]);
-    if (r.aantal.rechthoek) lijst.push([`regel-${i}-aantal`, r.aantal.rechthoek]);
-    if (r.aantal.correctie?.rechthoekGedrukt) lijst.push([`regel-${i}-aantal-gedrukt`, r.aantal.correctie.rechthoekGedrukt]);
-    if (r.bedrag.rechthoek) lijst.push([`regel-${i}-bedrag`, r.bedrag.rechthoek]);
+  doc.regels.forEach((regel, i) => {
+    for (const [veldnaam, veld] of Object.entries(regel)) {
+      if (veld?.rechthoek) lijst.push([`regel-${i}-${veldnaam}`, veld.rechthoek]);
+      if (veld?.correctie?.rechthoekGedrukt) lijst.push([`regel-${i}-${veldnaam}-gedrukt`, veld.correctie.rechthoekGedrukt]);
+    }
   });
   return lijst;
 }
