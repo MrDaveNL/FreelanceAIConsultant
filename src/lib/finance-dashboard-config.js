@@ -109,13 +109,20 @@ export const KOSTEN = {
 export const CASHFLOW = {
   // Startsaldo bij het begin van de prognose (direct na de peildatum).
   startSaldo: 185_000,
-  // Hoeveel weken 'klanten betalen gemiddeld later' het scenario 'vertraagd' vertraagt.
-  vertragingWeken: 2,
-  // Welk deel van de verwachte ontvangsten in die eerste 'vertragingWeken' weken binnen dit
-  // venster van 13 weken niet binnenkomt (de rest van de achterstand valt buiten de prognose).
-  // Dit garandeert dat het vertraagde scenario in geen enkele week méér ontvangt, en dus nooit een
-  // hoger saldo heeft, dan het verwachte scenario.
-  vertragingTekortAandeel: 0.5,
+  // Hoeveel weken het scenario 'vertraagd' de ontvangsten van het scenario 'verwacht' verschuift:
+  // de ontvangsten die in 'verwacht' in week t binnenkomen, komen in 'vertraagd' in week t +
+  // vertragingWeken binnen. Week 0 (en elke week ervoor, tot vertragingWeken) heeft in het
+  // vertraagde scenario dus geen verschoven ontvangsten uit het venster: dat geld zit nog niet in
+  // de prognose. Dit is een echte verschuiving, geen los percentage: het garandeert dat het
+  // vertraagde scenario in geen enkele week méér ontvangt, en dus nooit een hoger saldo heeft, dan
+  // het verwachte scenario (zie genereerCashflow in scripts/generate-finance-dashboard-data.mjs).
+  vertragingWeken: 1,
+  // Weergavenaam van de twee cashflowscenario's, voor gebruik in de dashboardpagina (Fase 2) en de
+  // toelichting (Fase 3). Vast hier vastgelegd zodat de naam overal consistent is.
+  scenarioLabels: {
+    verwacht: { nl: 'Op tijd betaald', en: 'Paid on time' },
+    vertraagd: { nl: 'Klanten betalen gemiddeld een week later', en: 'Customers pay one week later on average' },
+  },
   // Bandbreedte van de prognose: groeit per week (verder vooruit = onzekerder).
   bandbreedteBasisPercentage: 0.04,
   bandbreedteGroeiPerWeek: 0.015,

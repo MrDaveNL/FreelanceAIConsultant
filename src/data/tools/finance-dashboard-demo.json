@@ -1839,6 +1839,8 @@
     "minimaleBuffer": 140000,
     "scenarios": {
       "verwacht": {
+        "labelNl": "Op tijd betaald",
+        "labelEn": "Paid on time",
         "weken": [
           {
             "weekIndex": 0,
@@ -1947,110 +1949,112 @@
         ]
       },
       "vertraagd": {
+        "labelNl": "Klanten betalen gemiddeld een week later",
+        "labelEn": "Customers pay one week later on average",
         "weken": [
           {
             "weekIndex": 0,
-            "ontvangsten": 49188,
+            "ontvangsten": 0,
             "uitgaven": 70944,
-            "saldo": 163244,
-            "ondergrens": 160841,
-            "bovengrens": 165647
+            "saldo": 114056,
+            "ondergrens": 112637,
+            "bovengrens": 115475
           },
           {
             "weekIndex": 1,
-            "ontvangsten": 45653,
+            "ontvangsten": 98376,
             "uitgaven": 70118,
-            "saldo": 138779,
-            "ondergrens": 135595,
-            "bovengrens": 141963
+            "saldo": 142314,
+            "ondergrens": 137680,
+            "bovengrens": 146948
           },
           {
             "weekIndex": 2,
-            "ontvangsten": 83260,
+            "ontvangsten": 91306,
             "uitgaven": 71856,
-            "saldo": 150183,
-            "ondergrens": 144754,
-            "bovengrens": 155612
+            "saldo": 161764,
+            "ondergrens": 156053,
+            "bovengrens": 167475
           },
           {
             "weekIndex": 3,
-            "ontvangsten": 99764,
+            "ontvangsten": 83260,
             "uitgaven": 72091,
-            "saldo": 177856,
-            "ondergrens": 170552,
-            "bovengrens": 185160
+            "saldo": 172933,
+            "ondergrens": 166331,
+            "bovengrens": 179535
           },
           {
             "weekIndex": 4,
-            "ontvangsten": 92411,
+            "ontvangsten": 99764,
             "uitgaven": 132355,
-            "saldo": 137912,
-            "ondergrens": 126674,
-            "bovengrens": 149150
+            "saldo": 140342,
+            "ondergrens": 128736,
+            "bovengrens": 151948
           },
           {
             "weekIndex": 5,
-            "ontvangsten": 79632,
+            "ontvangsten": 92411,
             "uitgaven": 58410,
-            "saldo": 159134,
-            "ondergrens": 151197,
-            "bovengrens": 167071
+            "saldo": 174343,
+            "ondergrens": 165671,
+            "bovengrens": 183015
           },
           {
             "weekIndex": 6,
-            "ontvangsten": 79346,
+            "ontvangsten": 79632,
             "uitgaven": 102053,
-            "saldo": 136427,
-            "ondergrens": 124636,
-            "bovengrens": 148218
+            "saldo": 151922,
+            "ondergrens": 140112,
+            "bovengrens": 163732
           },
           {
             "weekIndex": 7,
-            "ontvangsten": 80973,
+            "ontvangsten": 79346,
             "uitgaven": 60323,
-            "saldo": 157077,
-            "ondergrens": 146833,
-            "bovengrens": 167321
+            "saldo": 170945,
+            "ondergrens": 160819,
+            "bovengrens": 181071
           },
           {
             "weekIndex": 8,
-            "ontvangsten": 70806,
+            "ontvangsten": 80973,
             "uitgaven": 120916,
-            "saldo": 106967,
-            "ondergrens": 91629,
-            "bovengrens": 122305
+            "saldo": 131002,
+            "ondergrens": 114851,
+            "bovengrens": 147153
           },
           {
             "weekIndex": 9,
-            "ontvangsten": 72469,
+            "ontvangsten": 70806,
             "uitgaven": 54069,
-            "saldo": 125367,
-            "ondergrens": 114295,
-            "bovengrens": 136439
+            "saldo": 147739,
+            "ondergrens": 136812,
+            "bovengrens": 158666
           },
           {
             "weekIndex": 10,
-            "ontvangsten": 70184,
+            "ontvangsten": 72469,
             "uitgaven": 53040,
-            "saldo": 142511,
-            "ondergrens": 130805,
-            "bovengrens": 154217
+            "saldo": 167168,
+            "ondergrens": 155245,
+            "bovengrens": 179091
           },
           {
             "weekIndex": 11,
-            "ontvangsten": 72288,
+            "ontvangsten": 70184,
             "uitgaven": 54753,
-            "saldo": 160046,
-            "ondergrens": 147024,
-            "bovengrens": 173068
+            "saldo": 182599,
+            "ondergrens": 169793,
+            "bovengrens": 195405
           },
           {
             "weekIndex": 12,
-            "ontvangsten": 66787,
+            "ontvangsten": 72288,
             "uitgaven": 118095,
-            "saldo": 108738,
-            "ondergrens": 88401,
-            "bovengrens": 129075
+            "saldo": 136792,
+            "ondergrens": 115850,
+            "bovengrens": 157734
           }
         ]
       }

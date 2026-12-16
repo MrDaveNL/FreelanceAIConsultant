@@ -207,6 +207,28 @@ for (const scenario of ['verwacht', 'vertraagd']) {
   });
 }
 
+test('cashflow: de cumulatieve ontvangsten in het vertraagde scenario tot en met week t zijn gelijk aan de cumulatieve verwachte ontvangsten tot en met week t - vertragingWeken', () => {
+  const verwacht = dataset.cashflow.scenarios.verwacht.weken;
+  const vertraagd = dataset.cashflow.scenarios.vertraagd.weken;
+  let cumVerwacht = 0;
+  let cumVertraagd = 0;
+  const cumVerwachtPerWeek = verwacht.map((w) => (cumVerwacht += w.ontvangsten));
+  for (let t = 0; t < vertraagd.length; t++) {
+    cumVertraagd += vertraagd[t].ontvangsten;
+    const verwachtTotEnMet = t - CASHFLOW.vertragingWeken >= 0 ? cumVerwachtPerWeek[t - CASHFLOW.vertragingWeken] : 0;
+    assert.equal(cumVertraagd, verwachtTotEnMet);
+  }
+});
+
+test('cashflow: het vertraagde scenario heeft in week 0 geen verschoven ontvangsten', () => {
+  assert.equal(dataset.cashflow.scenarios.vertraagd.weken[0].ontvangsten, 0);
+});
+
+test('cashflow: het scenario "vertraagd" heet overal "klanten betalen gemiddeld een week later"', () => {
+  assert.equal(dataset.cashflow.scenarios.vertraagd.labelNl, 'Klanten betalen gemiddeld een week later');
+  assert.equal(dataset.cashflow.scenarios.vertraagd.labelEn, 'Customers pay one week later on average');
+});
+
 test('cashflow: uitgaven zijn gelijk in beide scenarios (betaalgedrag van klanten raakt alleen ontvangsten)', () => {
   const verwacht = dataset.cashflow.scenarios.verwacht.weken;
   const vertraagd = dataset.cashflow.scenarios.vertraagd.weken;
@@ -239,11 +261,10 @@ test('cashflow: het vertraagde scenario zakt in minstens een week onder de minim
   assert.ok(zaktOnder);
 });
 
-test('cashflow: het vertraagde scenario heeft in elke week een ontvangst en een saldo lager dan of gelijk aan het verwachte scenario', () => {
+test('cashflow: het vertraagde scenario heeft in elke week een saldo lager dan of gelijk aan het verwachte scenario', () => {
   const verwacht = dataset.cashflow.scenarios.verwacht.weken;
   const vertraagd = dataset.cashflow.scenarios.vertraagd.weken;
   for (let i = 0; i < verwacht.length; i++) {
-    assert.ok(vertraagd[i].ontvangsten <= verwacht[i].ontvangsten);
     assert.ok(vertraagd[i].saldo <= verwacht[i].saldo);
   }
 });

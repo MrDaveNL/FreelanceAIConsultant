@@ -329,14 +329,17 @@ function genereerCashflow(rng) {
     uitgaven.push(inkoop + loon + btw);
   }
 
-  // Vertraagd scenario: in de eerste 'vertragingWeken' weken komt een deel van de verwachte
-  // ontvangsten niet binnen dit venster van 13 weken binnen (de rest van de achterstand ligt
-  // buiten de prognose). Daarna lopen de ontvangsten weer gelijk aan het verwachte scenario, maar
-  // het eerder ontstane tekort blijft meetellen in het saldo (geen inhaalslag binnen dit venster).
-  // Zo is de ontvangst - en dus het saldo - in het vertraagde scenario in elke week lager dan of
-  // gelijk aan het verwachte scenario, nooit hoger.
-  const ontvangstenVertraagd = ontvangstenVerwacht.map((bedrag, i) =>
-    i < CASHFLOW.vertragingWeken ? Math.round(bedrag * (1 - CASHFLOW.vertragingTekortAandeel)) : bedrag
+  // Vertraagd scenario: een echte verschuiving. De ontvangsten die in 'verwacht' in week t
+  // binnenkomen, komen in 'vertraagd' pas in week t + vertragingWeken binnen. Week 0 (en elke
+  // week vóór vertragingWeken) heeft dus geen verschoven ontvangsten: dat geld is nog niet binnen
+  // dit venster van 13 weken terechtgekomen. Omdat de cumulatieve ontvangst in het vertraagde
+  // scenario tot en met week t daarmee per definitie gelijk is aan de cumulatieve ontvangst in het
+  // verwachte scenario tot en met week t - vertragingWeken (dus altijd <= de cumulatieve ontvangst
+  // tot en met week t zelf, aangezien ontvangsten nooit negatief zijn), is de ontvangst - en dus
+  // het saldo - in het vertraagde scenario in elke week lager dan of gelijk aan het verwachte
+  // scenario, nooit hoger.
+  const ontvangstenVertraagd = ontvangstenVerwacht.map((_, i) =>
+    i < CASHFLOW.vertragingWeken ? 0 : ontvangstenVerwacht[i - CASHFLOW.vertragingWeken]
   );
 
   function bouwScenario(ontvangstenReeks) {
@@ -366,8 +369,8 @@ function genereerCashflow(rng) {
     weken,
     minimaleBuffer: CASHFLOW.minimaleBuffer,
     scenarios: {
-      verwacht: bouwScenario(ontvangstenVerwacht),
-      vertraagd: bouwScenario(ontvangstenVertraagd),
+      verwacht: { labelNl: CASHFLOW.scenarioLabels.verwacht.nl, labelEn: CASHFLOW.scenarioLabels.verwacht.en, ...bouwScenario(ontvangstenVerwacht) },
+      vertraagd: { labelNl: CASHFLOW.scenarioLabels.vertraagd.nl, labelEn: CASHFLOW.scenarioLabels.vertraagd.en, ...bouwScenario(ontvangstenVertraagd) },
     },
   };
 }
