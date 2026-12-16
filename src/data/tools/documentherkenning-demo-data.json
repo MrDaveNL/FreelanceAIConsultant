@@ -1,0 +1,1192 @@
+{
+  "seed": 130626,
+  "peildatum": "2026-11-18",
+  "documenten": [
+    {
+      "id": "factuur-01-digitaal",
+      "sjabloon": "factuur",
+      "leverancier": {
+        "naam": "Hoekstede Kantoorsystemen B.V.",
+        "adres": {
+          "straat": "Voorbeeldweg 12",
+          "postcode": "0000 AB",
+          "plaats": "Voorbeeldstad"
+        },
+        "iban": "NL00DEMO0123456789",
+        "kvk": "00000000",
+        "btw": "NL0000000000B00",
+        "telefoon": "085-0000000",
+        "rechthoek": {
+          "x": 120,
+          "y": 142,
+          "breedte": 318,
+          "hoogte": 23
+        }
+      },
+      "klant": {
+        "naam": "Kastanjehof Handelsonderneming B.V.",
+        "adres": {
+          "straat": "Voorbeeldlaan 1",
+          "postcode": "0000 AA",
+          "plaats": "Voorbeeldstad"
+        }
+      },
+      "btwPercentage": 21,
+      "nummer": {
+        "waarde": "F-2026-00116",
+        "weergave": "F-2026-00116",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 702,
+          "y": 180,
+          "breedte": 78,
+          "hoogte": 14
+        }
+      },
+      "datum": {
+        "waarde": "2026-11-16",
+        "weergave": "16-11-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 717,
+          "y": 196,
+          "breedte": 63,
+          "hoogte": 14
+        }
+      },
+      "vervaldatum": {
+        "waarde": "2026-12-16",
+        "weergave": "16-12-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 716,
+          "y": 212,
+          "breedte": 64,
+          "hoogte": 14
+        }
+      },
+      "regels": [
+        {
+          "omschrijving": {
+            "waarde": "Printpapier A4, doos 5 pak",
+            "weergave": "Printpapier A4, doos 5 pak",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 373,
+              "breedte": 408,
+              "hoogte": 24
+            }
+          },
+          "aantal": {
+            "waarde": 1,
+            "weergave": "1",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 640,
+              "y": 378,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 34.95,
+            "weergave": "€ 34,95",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 649,
+              "y": 373,
+              "breedte": 131,
+              "hoogte": 24
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Bureaulamp met klem",
+            "weergave": "Bureaulamp met klem",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 397,
+              "breedte": 408,
+              "hoogte": 23
+            }
+          },
+          "aantal": {
+            "waarde": 6,
+            "weergave": "6",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 640,
+              "y": 401,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 167.7,
+            "weergave": "€ 167,70",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 649,
+              "y": 397,
+              "breedte": 131,
+              "hoogte": 23
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Whiteboard stiften, set van 4",
+            "weergave": "Whiteboard stiften, set van 4",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 420,
+              "breedte": 408,
+              "hoogte": 23
+            }
+          },
+          "aantal": {
+            "waarde": 1,
+            "weergave": "1",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 640,
+              "y": 424,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 9.75,
+            "weergave": "€ 9,75",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 649,
+              "y": 420,
+              "breedte": 131,
+              "hoogte": 23
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Inktcartridge zwart, set van 2",
+            "weergave": "Inktcartridge zwart, set van 2",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 443,
+              "breedte": 408,
+              "hoogte": 23
+            }
+          },
+          "aantal": {
+            "waarde": 5,
+            "weergave": "5",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 640,
+              "y": 447,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 242.5,
+            "weergave": "€ 242,50",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 649,
+              "y": 443,
+              "breedte": 131,
+              "hoogte": 23
+            }
+          }
+        }
+      ],
+      "bedragExclBtw": {
+        "waarde": 454.9,
+        "weergave": "€ 454,90",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 729,
+          "y": 487,
+          "breedte": 51,
+          "hoogte": 15
+        }
+      },
+      "btwBedrag": {
+        "waarde": 95.53,
+        "weergave": "€ 95,53",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 737,
+          "y": 508,
+          "breedte": 43,
+          "hoogte": 15
+        }
+      },
+      "totaal": {
+        "waarde": 550.43,
+        "weergave": "€ 550,43",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 722,
+          "y": 538,
+          "breedte": 58,
+          "hoogte": 17
+        }
+      },
+      "rekencontrole": {
+        "subtotaalKlopt": true,
+        "eindtotaalKlopt": true,
+        "klopt": true
+      },
+      "afbeelding": {
+        "bestand": "public/images/documentherkenning/factuur-01-digitaal.png",
+        "formaat": "png",
+        "breedte": 900,
+        "hoogte": 1272,
+        "bytes": 30416,
+        "sha256": "3a5bc1e40fbe7edc7bd6b5ee6064ba6278482338d10cd5958c5165deac1c0bb9"
+      }
+    },
+    {
+      "id": "factuur-02-gescand",
+      "sjabloon": "factuur",
+      "leverancier": {
+        "naam": "Rivierzicht Technische Groothandel B.V.",
+        "adres": {
+          "straat": "Voorbeeldkade 45",
+          "postcode": "0000 AC",
+          "plaats": "Voorbeeldstad"
+        },
+        "iban": "NL00DEMO0123456789",
+        "kvk": "00000000",
+        "btw": "NL0000000000B00",
+        "telefoon": "085-0000000",
+        "rechthoek": {
+          "x": 105,
+          "y": 141,
+          "breedte": 383,
+          "hoogte": 35
+        }
+      },
+      "klant": {
+        "naam": "Kastanjehof Handelsonderneming B.V.",
+        "adres": {
+          "straat": "Voorbeeldlaan 1",
+          "postcode": "0000 AA",
+          "plaats": "Voorbeeldstad"
+        }
+      },
+      "btwPercentage": 21,
+      "nummer": {
+        "waarde": "F-2026-00071",
+        "weergave": "F-2026-00071",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 687,
+          "y": 170,
+          "breedte": 79,
+          "hoogte": 16
+        }
+      },
+      "datum": {
+        "waarde": "2026-11-09",
+        "weergave": "09-11-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 703,
+          "y": 186,
+          "breedte": 63,
+          "hoogte": 16
+        }
+      },
+      "vervaldatum": {
+        "waarde": "2026-12-09",
+        "weergave": "09-12-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 703,
+          "y": 202,
+          "breedte": 64,
+          "hoogte": 16
+        }
+      },
+      "regels": [
+        {
+          "omschrijving": {
+            "waarde": "Bevestigingsset bouten M8, 100 stuks",
+            "weergave": "Bevestigingsset bouten M8, 100 stuks",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 112,
+              "y": 369,
+              "breedte": 449,
+              "hoogte": 38
+            }
+          },
+          "aantal": {
+            "waarde": 8,
+            "weergave": "8",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 653,
+              "y": 371,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 122.4,
+            "weergave": "€ 122,40",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 661,
+              "y": 363,
+              "breedte": 111,
+              "hoogte": 27
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Kabelgoot 2 meter, aluminium",
+            "weergave": "Kabelgoot 2 meter, aluminium",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 113,
+              "y": 393,
+              "breedte": 449,
+              "hoogte": 37
+            }
+          },
+          "aantal": {
+            "waarde": 4,
+            "weergave": "4",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 653,
+              "y": 394,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 72.8,
+            "weergave": "€ 72,80",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 662,
+              "y": 386,
+              "breedte": 111,
+              "hoogte": 26
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Montageplaat staal 40x40cm",
+            "weergave": "Montageplaat staal 40x40cm",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 113,
+              "y": 416,
+              "breedte": 449,
+              "hoogte": 37
+            }
+          },
+          "aantal": {
+            "waarde": 2,
+            "weergave": "2",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 654,
+              "y": 417,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 88,
+            "weergave": "€ 88,00",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 663,
+              "y": 409,
+              "breedte": 111,
+              "hoogte": 26
+            }
+          }
+        }
+      ],
+      "bedragExclBtw": {
+        "waarde": 283.2,
+        "weergave": "€ 283,20",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 724,
+          "y": 454,
+          "breedte": 51,
+          "hoogte": 17
+        }
+      },
+      "btwBedrag": {
+        "waarde": 59.47,
+        "weergave": "€ 59,47",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 732,
+          "y": 475,
+          "breedte": 44,
+          "hoogte": 16
+        }
+      },
+      "totaal": {
+        "waarde": 342.67,
+        "weergave": "€ 342,67",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 718,
+          "y": 505,
+          "breedte": 59,
+          "hoogte": 19
+        }
+      },
+      "rekencontrole": {
+        "subtotaalKlopt": true,
+        "eindtotaalKlopt": true,
+        "klopt": true
+      },
+      "afbeelding": {
+        "bestand": "public/images/documentherkenning/factuur-02-gescand.jpg",
+        "formaat": "jpeg",
+        "breedte": 900,
+        "hoogte": 1272,
+        "bytes": 36337,
+        "sha256": "d2e42cd5f3e4b53645e82ba6cc1b1ca8207b2fb2ffaa7aac3de5077ffc793daa",
+        "voorlopig": true,
+        "kandidaatNaam": "matig"
+      }
+    },
+    {
+      "id": "bon-03-kassabon",
+      "sjabloon": "bon",
+      "leverancier": {
+        "naam": "Dorpswinkel De Maalderij",
+        "adres": {
+          "straat": "Voorbeeldplein 3",
+          "postcode": "0000 AD",
+          "plaats": "Voorbeeldstad"
+        },
+        "iban": "NL00DEMO0123456789",
+        "kvk": "00000000",
+        "btw": "NL0000000000B00",
+        "telefoon": "085-0000000",
+        "rechthoek": {
+          "x": 302,
+          "y": 348,
+          "breedte": 280,
+          "hoogte": 24
+        }
+      },
+      "klant": {
+        "naam": "Kastanjehof Handelsonderneming B.V.",
+        "adres": {
+          "straat": "Voorbeeldlaan 1",
+          "postcode": "0000 AA",
+          "plaats": "Voorbeeldstad"
+        }
+      },
+      "btwPercentage": 21,
+      "nummer": {
+        "waarde": null,
+        "weergave": null,
+        "nietAanwezig": true
+      },
+      "datum": {
+        "waarde": "2026-11-17",
+        "weergave": "17-11-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 371,
+          "y": 419,
+          "breedte": 96,
+          "hoogte": 21
+        }
+      },
+      "vervaldatum": {
+        "waarde": null,
+        "weergave": null,
+        "nietAanwezig": true
+      },
+      "regels": [
+        {
+          "omschrijving": {
+            "waarde": "Afwasmiddel 1L",
+            "weergave": "Afwasmiddel 1L",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 305,
+              "y": 457,
+              "breedte": 210,
+              "hoogte": 25
+            }
+          },
+          "aantal": {
+            "waarde": 1,
+            "weergave": "1",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 519,
+              "y": 461,
+              "breedte": 6,
+              "hoogte": 11
+            }
+          },
+          "bedrag": {
+            "waarde": 3.1,
+            "weergave": "€ 3,10",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 527,
+              "y": 455,
+              "breedte": 59,
+              "hoogte": 21
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Koffiefilters 1x4",
+            "weergave": "Koffiefilters 1x4",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 306,
+              "y": 476,
+              "breedte": 210,
+              "hoogte": 25
+            }
+          },
+          "aantal": {
+            "waarde": 1,
+            "weergave": "1",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 520,
+              "y": 480,
+              "breedte": 6,
+              "hoogte": 11
+            }
+          },
+          "bedrag": {
+            "waarde": 2,
+            "weergave": "€ 2,00",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 528,
+              "y": 474,
+              "breedte": 59,
+              "hoogte": 21
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Koffie bonen 1kg",
+            "weergave": "Koffie bonen 1kg",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 306,
+              "y": 495,
+              "breedte": 210,
+              "hoogte": 25
+            }
+          },
+          "aantal": {
+            "waarde": 3,
+            "weergave": "3",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 520,
+              "y": 499,
+              "breedte": 6,
+              "hoogte": 11
+            }
+          },
+          "bedrag": {
+            "waarde": 34.5,
+            "weergave": "€ 34,50",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 528,
+              "y": 493,
+              "breedte": 59,
+              "hoogte": 21
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Schoonmaakdoekjes navulling",
+            "weergave": "Schoonmaakdoekjes navulling",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 307,
+              "y": 514,
+              "breedte": 210,
+              "hoogte": 25
+            }
+          },
+          "aantal": {
+            "waarde": 3,
+            "weergave": "3",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 521,
+              "y": 518,
+              "breedte": 6,
+              "hoogte": 11
+            }
+          },
+          "bedrag": {
+            "waarde": 12.75,
+            "weergave": "€ 12,75",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 529,
+              "y": 512,
+              "breedte": 59,
+              "hoogte": 21
+            }
+          }
+        }
+      ],
+      "bedragExclBtw": {
+        "waarde": 52.35,
+        "weergave": "€ 52,35",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 544,
+          "y": 554,
+          "breedte": 44,
+          "hoogte": 13
+        }
+      },
+      "btwBedrag": {
+        "waarde": 10.99,
+        "weergave": "€ 10,99",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 544,
+          "y": 569,
+          "breedte": 44,
+          "hoogte": 13
+        }
+      },
+      "totaal": {
+        "waarde": 63.34,
+        "weergave": "€ 63,34",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 536,
+          "y": 591,
+          "breedte": 53,
+          "hoogte": 15
+        }
+      },
+      "rekencontrole": {
+        "subtotaalKlopt": true,
+        "eindtotaalKlopt": true,
+        "klopt": true
+      },
+      "afbeelding": {
+        "bestand": "public/images/documentherkenning/bon-03-kassabon.jpg",
+        "formaat": "jpeg",
+        "breedte": 900,
+        "hoogte": 1272,
+        "bytes": 26694,
+        "sha256": "db239a1164392d43418f0b9624ee341867ddac2d1bea7117987d8705fd4b79b4",
+        "voorlopig": true,
+        "kandidaatNaam": "licht"
+      }
+    },
+    {
+      "id": "pakbon-04-handschrift",
+      "sjabloon": "pakbon",
+      "leverancier": {
+        "naam": "Veldhoek Bouwmaterialen B.V.",
+        "adres": {
+          "straat": "Voorbeeldstraat 78",
+          "postcode": "0000 AE",
+          "plaats": "Voorbeeldstad"
+        },
+        "iban": "NL00DEMO0123456789",
+        "kvk": "00000000",
+        "btw": "NL0000000000B00",
+        "telefoon": "085-0000000",
+        "rechthoek": {
+          "x": 117,
+          "y": 312,
+          "breedte": 291,
+          "hoogte": 26
+        }
+      },
+      "klant": {
+        "naam": "Kastanjehof Handelsonderneming B.V.",
+        "adres": {
+          "straat": "Voorbeeldlaan 1",
+          "postcode": "0000 AA",
+          "plaats": "Voorbeeldstad"
+        }
+      },
+      "btwPercentage": 21,
+      "nummer": {
+        "waarde": "PB-2026-0076",
+        "weergave": "PB-2026-0076",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 696,
+          "y": 347,
+          "breedte": 81,
+          "hoogte": 15
+        }
+      },
+      "datum": {
+        "waarde": "2026-11-13",
+        "weergave": "13-11-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 714,
+          "y": 363,
+          "breedte": 63,
+          "hoogte": 15
+        }
+      },
+      "vervaldatum": {
+        "waarde": null,
+        "weergave": null,
+        "nietAanwezig": true
+      },
+      "regels": [
+        {
+          "omschrijving": {
+            "waarde": "Houten pallet, standaard",
+            "weergave": "Houten pallet, standaard",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 119,
+              "y": 519,
+              "breedte": 396,
+              "hoogte": 42
+            }
+          },
+          "aantal": {
+            "waarde": 6,
+            "weergave": "6",
+            "nietAanwezig": false,
+            "correctie": {
+              "gedrukt": 9,
+              "weergaveGedrukt": "9",
+              "rechthoekGedrukt": {
+                "x": 615,
+                "y": 533,
+                "breedte": 7,
+                "hoogte": 14
+              }
+            },
+            "rechthoek": {
+              "x": 631,
+              "y": 523,
+              "breedte": 11,
+              "hoogte": 28
+            }
+          },
+          "bedrag": {
+            "waarde": 72,
+            "weergave": "€ 72,00",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 643,
+              "y": 517,
+              "breedte": 136,
+              "hoogte": 39
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Betonblokken 29x19x14cm",
+            "weergave": "Betonblokken 29x19x14cm",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 119,
+              "y": 557,
+              "breedte": 396,
+              "hoogte": 27
+            }
+          },
+          "aantal": {
+            "waarde": 4,
+            "weergave": "4",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 635,
+              "y": 560,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 11.4,
+            "weergave": "€ 11,40",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 644,
+              "y": 554,
+              "breedte": 136,
+              "hoogte": 24
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Bouwfolie 4x25m",
+            "weergave": "Bouwfolie 4x25m",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 119,
+              "y": 580,
+              "breedte": 396,
+              "hoogte": 27
+            }
+          },
+          "aantal": {
+            "waarde": 7,
+            "weergave": "7",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 635,
+              "y": 583,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 139.3,
+            "weergave": "€ 139,30",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 644,
+              "y": 577,
+              "breedte": 136,
+              "hoogte": 24
+            }
+          }
+        }
+      ],
+      "bedragExclBtw": {
+        "waarde": 222.7,
+        "weergave": "€ 222,70",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 729,
+          "y": 622,
+          "breedte": 51,
+          "hoogte": 16
+        }
+      },
+      "btwBedrag": {
+        "waarde": 46.77,
+        "weergave": "€ 46,77",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 737,
+          "y": 643,
+          "breedte": 44,
+          "hoogte": 15
+        }
+      },
+      "totaal": {
+        "waarde": 269.47,
+        "weergave": "€ 269,47",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 722,
+          "y": 673,
+          "breedte": 59,
+          "hoogte": 18
+        }
+      },
+      "rekencontrole": {
+        "subtotaalKlopt": true,
+        "eindtotaalKlopt": true,
+        "klopt": true
+      },
+      "afbeelding": {
+        "bestand": "public/images/documentherkenning/pakbon-04-handschrift.png",
+        "formaat": "png",
+        "breedte": 900,
+        "hoogte": 1272,
+        "bytes": 62796,
+        "sha256": "5042dd2ac825e165ba88ad88edac58b242dcfdc14df83a19cd729ef5c81c9d8f"
+      }
+    },
+    {
+      "id": "factuur-05-fout",
+      "sjabloon": "factuur",
+      "leverancier": {
+        "naam": "Hooglanden Logistiek B.V.",
+        "adres": {
+          "straat": "Voorbeeldsingel 9",
+          "postcode": "0000 AF",
+          "plaats": "Voorbeeldstad"
+        },
+        "iban": "NL00DEMO0123456789",
+        "kvk": "00000000",
+        "btw": "NL0000000000B00",
+        "telefoon": "085-0000000",
+        "rechthoek": {
+          "x": 120,
+          "y": 142,
+          "breedte": 263,
+          "hoogte": 23
+        }
+      },
+      "klant": {
+        "naam": "Kastanjehof Handelsonderneming B.V.",
+        "adres": {
+          "straat": "Voorbeeldlaan 1",
+          "postcode": "0000 AA",
+          "plaats": "Voorbeeldstad"
+        }
+      },
+      "btwPercentage": 21,
+      "nummer": {
+        "waarde": "F-2026-00227",
+        "weergave": "F-2026-00227",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 701,
+          "y": 180,
+          "breedte": 79,
+          "hoogte": 14
+        }
+      },
+      "datum": {
+        "waarde": "2026-11-04",
+        "weergave": "04-11-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 717,
+          "y": 196,
+          "breedte": 63,
+          "hoogte": 14
+        }
+      },
+      "vervaldatum": {
+        "waarde": "2026-12-04",
+        "weergave": "04-12-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 716,
+          "y": 212,
+          "breedte": 64,
+          "hoogte": 14
+        }
+      },
+      "regels": [
+        {
+          "omschrijving": {
+            "waarde": "Laadborden kunststof, per 5",
+            "weergave": "Laadborden kunststof, per 5",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 373,
+              "breedte": 443,
+              "hoogte": 24
+            }
+          },
+          "aantal": {
+            "waarde": 1,
+            "weergave": "1",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 659,
+              "y": 378,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 38,
+            "weergave": "€ 38,00",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 668,
+              "y": 373,
+              "breedte": 112,
+              "hoogte": 24
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Hoekbeschermers karton, 200 stuks",
+            "weergave": "Hoekbeschermers karton, 200 stuks",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 397,
+              "breedte": 443,
+              "hoogte": 23
+            }
+          },
+          "aantal": {
+            "waarde": 2,
+            "weergave": "2",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 659,
+              "y": 401,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 17.8,
+            "weergave": "€ 17,80",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 668,
+              "y": 397,
+              "breedte": 112,
+              "hoogte": 23
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Stretchfolie machinaal, rol",
+            "weergave": "Stretchfolie machinaal, rol",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 420,
+              "breedte": 443,
+              "hoogte": 23
+            }
+          },
+          "aantal": {
+            "waarde": 4,
+            "weergave": "4",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 659,
+              "y": 424,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 59,
+            "weergave": "€ 59,00",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 668,
+              "y": 420,
+              "breedte": 112,
+              "hoogte": 23
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Pallet transportverpakking, 20 stuks",
+            "weergave": "Pallet transportverpakking, 20 stuks",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 443,
+              "breedte": 443,
+              "hoogte": 23
+            }
+          },
+          "aantal": {
+            "waarde": 7,
+            "weergave": "7",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 659,
+              "y": 447,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 44.8,
+            "weergave": "€ 44,80",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 668,
+              "y": 443,
+              "breedte": 112,
+              "hoogte": 23
+            }
+          }
+        }
+      ],
+      "bedragExclBtw": {
+        "waarde": 159.6,
+        "weergave": "€ 159,60",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 729,
+          "y": 487,
+          "breedte": 51,
+          "hoogte": 15
+        }
+      },
+      "btwBedrag": {
+        "waarde": 33.52,
+        "weergave": "€ 33,52",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 737,
+          "y": 508,
+          "breedte": 43,
+          "hoogte": 15
+        }
+      },
+      "totaal": {
+        "waarde": 206.62,
+        "weergave": "€ 206,62",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 722,
+          "y": 538,
+          "breedte": 58,
+          "hoogte": 17
+        }
+      },
+      "rekencontrole": {
+        "subtotaalKlopt": true,
+        "eindtotaalKlopt": false,
+        "klopt": false
+      },
+      "afbeelding": {
+        "bestand": "public/images/documentherkenning/factuur-05-fout.png",
+        "formaat": "png",
+        "breedte": 900,
+        "hoogte": 1272,
+        "bytes": 30411,
+        "sha256": "63ffc8c0bdac94cb6848626b55079392117d8cde4125155d2134d95fe1db1d1e"
+      }
+    }
+  ]
+}

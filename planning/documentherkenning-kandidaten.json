@@ -1,0 +1,105 @@
+{
+  "toelichting": "Kandidaten voor document 2 en 3, niet definitief. Dave kiest er een per document; \"gekozen\" in deze lijst is Claude's voorlopige keuze, gebruikt om de overige Fase 1-opleveringen (rechthoeken, checksum, bestandsgrootte) te kunnen tonen.",
+  "documenten": [
+    {
+      "id": "factuur-02-gescand",
+      "kandidaten": [
+        {
+          "naam": "licht",
+          "opts": {
+            "rotate": -1,
+            "blur": 0.15,
+            "contrast": 0.97,
+            "brightness": 0.98,
+            "ruis": 0.05,
+            "soort": "nietje"
+          },
+          "jpegQuality": 85,
+          "bestand": "public/images/documentherkenning/varianten/factuur-02-gescand-licht.jpg",
+          "formaat": "jpeg",
+          "breedte": 900,
+          "hoogte": 1272,
+          "bytes": 46688,
+          "sha256": "a690174bb10c057be40964fad0473be72673f61d2a8b73ea398fcaf7e200d52f"
+        },
+        {
+          "naam": "matig",
+          "opts": {
+            "rotate": -1.8,
+            "blur": 0.35,
+            "contrast": 0.92,
+            "brightness": 0.95,
+            "ruis": 0.09,
+            "soort": "nietje"
+          },
+          "jpegQuality": 70,
+          "bestand": "public/images/documentherkenning/varianten/factuur-02-gescand-matig.jpg",
+          "formaat": "jpeg",
+          "breedte": 900,
+          "hoogte": 1272,
+          "bytes": 36337,
+          "sha256": "d2e42cd5f3e4b53645e82ba6cc1b1ca8207b2fb2ffaa7aac3de5077ffc793daa"
+        },
+        {
+          "naam": "sterk",
+          "opts": {
+            "rotate": -2.6,
+            "blur": 0.55,
+            "contrast": 0.88,
+            "brightness": 0.9,
+            "ruis": 0.14,
+            "soort": "nietje"
+          },
+          "jpegQuality": 55,
+          "bestand": "public/images/documentherkenning/varianten/factuur-02-gescand-sterk.jpg",
+          "formaat": "jpeg",
+          "breedte": 900,
+          "hoogte": 1272,
+          "bytes": 30251,
+          "sha256": "ad00ea8b96c6f45bb8a7110ce65c5f13978ac240764830d3f01889c167a2ae2a"
+        }
+      ]
+    },
+    {
+      "id": "bon-03-kassabon",
+      "kandidaten": [
+        {
+          "naam": "licht",
+          "opts": {
+            "rotate": -1.6,
+            "blur": 0.1,
+            "contrast": 0.95,
+            "brightness": 0.96,
+            "ruis": 0.08,
+            "soort": "vouw"
+          },
+          "jpegQuality": 75,
+          "bestand": "public/images/documentherkenning/varianten/bon-03-kassabon-licht.jpg",
+          "formaat": "jpeg",
+          "breedte": 900,
+          "hoogte": 1272,
+          "bytes": 26694,
+          "sha256": "db239a1164392d43418f0b9624ee341867ddac2d1bea7117987d8705fd4b79b4"
+        },
+        {
+          "naam": "sterk",
+          "opts": {
+            "rotate": -3.2,
+            "blur": 0.3,
+            "contrast": 0.88,
+            "brightness": 0.9,
+            "ruis": 0.16,
+            "soort": "vouw"
+          },
+          "jpegQuality": 58,
+          "bestand": "public/images/documentherkenning/varianten/bon-03-kassabon-sterk.jpg",
+          "formaat": "jpeg",
+          "breedte": 900,
+          "hoogte": 1272,
+          "bytes": 21166,
+          "sha256": "70209c4154cd95e5323aab2963a8b798dbfb1abaaaa94ae57f8a420bb1b3a15f"
+        }
+      ]
+    }
+  ]
+}

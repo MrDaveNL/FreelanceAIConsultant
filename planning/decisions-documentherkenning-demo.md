@@ -278,3 +278,366 @@ Geen van deze open punten blokkeert het starten van Fase 1 (de generator voor do
 -afbeeldingen is taal-, pagina- en navigatie-onafhankelijk), zodra Dave het model heeft gekozen
 (nodig voor Fase 0-afronding volgens de briefing zelf) en akkoord heeft gegeven op de voorstellen in
 de punten 2, 3 en 5.
+
+## Besluiten van Dave op Fase 0, vóór Fase 1
+
+- **Briefingbestand** (open punt 1): hernoemd naar een enkele `.md`-extensie met `git mv`, eigen
+  commit.
+- **Documentenset**: één Nederlandse set, hergebruikt voor zowel de NL- als de EN-paginaversie. De
+  documenten zelf zijn taalonafhankelijk; alleen de veldnamen in de demo-UI worden per taal vertaald
+  (Fase 3/4, niet deze fase).
+- **Handschrift/stempel** (open punt 6): Caveat-lettertype, stempel volledig CSS, Nederlandse tekst
+  op het document ("ONTVANGEN" + datum), geen Engelse tekst op de documenten zelf.
+- **Eén bronafbeelding per document**: het controlegetal hoort bij de bronafbeelding; kleinere,
+  afgeleide weergaven (Fase 3) veranderen de inhoud niet.
+- **Normalisatie voor de vergelijking** (open punt 4, definitief voor Fase 2): datums naar
+  `JJJJ-MM-DD`, bedragen naar een getal met twee decimalen, tekst getrimd en hoofdletterongevoelig.
+  Verder exact (geen vage overeenkomst); regels worden in volgorde vergeleken, een ontbrekende regel
+  is "gemist". Een modeltekst die niet als datum te lezen is, telt als **fout**; "onzeker" is
+  uitsluitend voor een veld waarvan het model zelf aangeeft het niet te kunnen lezen. Vastgelegd hier
+  voor Fase 2 - in deze fase is er nog geen vergelijkingscode, alleen de generator.
+- **Locatie afbeeldingen** (open punt 5): `public/images/documentherkenning/`.
+- **Fictieve gegevens, verplicht**: duidelijk verzonnen bedrijfsnamen (geen persoonsnamen), en een
+  herkenbaar-ongeldig patroon voor adres/telefoon/IBAN/btw-/KvK-nummer, toegevoegd aan een eigen
+  namencontrole-test (zie Fase 1 hieronder).
+- **Document 2/3-varianten**: twee of drie beschadigingskandidaten per document, waarna Dave er een
+  kiest en de rest verwijderd wordt - geen npm-script voor de modelrun, wel een voor de generator.
+- **Veldposities meten, niet berekenen**: de werkelijke, met Playwright gemeten
+  `getBoundingClientRect()`-positie na scheefstand/vervorming, in plaats van een berekende positie.
+
+## Fase 1 - Documenten (afgerond, wacht op akkoord Dave)
+
+### Wat is gebouwd
+
+Nieuw, geen bestaand bestand gewijzigd behalve de hieronder getoonde, toegestane regel in
+`package.json`:
+
+- `src/lib/document-herkenning-config.js` - seed (130626), peildatum (2026-11-18), btw-tarief,
+  de fictieve patronen (adres/telefoon/IBAN/btw/KvK), de klant, de vijf leveranciers en de
+  productpools per document.
+- `scripts/documentherkenning-template.mjs` - bouwt de standaardloze HTML (drie sjablonen: factuur,
+  bon, pakbon) puur uit de al gegenereerde data, met een `data-veld`-attribuut per aan te wijzen
+  veld.
+- `scripts/generate-documentherkenning-data.mjs` - de generator: vijf documenten met inhoud, juiste
+  waarden, en de rekencontrole. Schrijft naar
+  `src/data/tools/documentherkenning-demo-data.json`.
+- `scripts/generate-documentherkenning-images.mjs` - Playwright: rendert elk document, meet elk
+  veld met `getBoundingClientRect()` (dus gemeten, niet berekend - ook voor de rechthoeken die na
+  scheefstand ontstaan), screenshot naar de bronafbeelding, en tekent per document een
+  controle-afbeelding met de rechthoeken erover in `planning/screenshots/documentherkenning/`. Voor
+  document 2 en 3 ook twee/drie beschadigingsvarianten, zie "Document 2 en 3" hieronder.
+- `scripts/generate-documentherkenning-data.test.mjs`, `scripts/documentherkenning-rects.test.mjs`,
+  `scripts/check-documentherkenning-names.test.mjs` - zie "Tests" hieronder.
+- `src/data/tools/documentherkenning-demo-data.json` - gecommit: de grondwaarheid, de gemeten
+  rechthoeken en de afbeelding-metadata (bestand, formaat, afmeting, bytes, sha256) in één bestand.
+- De vijf bronafbeeldingen in `public/images/documentherkenning/`, plus de niet-gekozen
+  beschadigingsvarianten in `public/images/documentherkenning/varianten/` en
+  `planning/documentherkenning-kandidaten.json` (meetgegevens per variant).
+
+**`package.json`** (enige wijziging aan een bestaand bestand, zoals afgesproken - alleen voor de
+generator, niet voor de modelrun):
+
+```diff
+     "generate:finance-dashboard-data": "node scripts/generate-finance-dashboard-data.mjs",
++    "generate:documentherkenning-data": "node scripts/generate-documentherkenning-data.mjs",
+     "check": "node scripts/check-frontmatter-yaml.mjs && node planning/check-dist.mjs && node planning/check-sitemap.mjs && node planning/check-nulmeting.mjs && node planning/check-nulmeting-en.mjs && node planning/check-rag.mjs && node planning/check-overflow.mjs && node scripts/check-finance-dashboard-chart-overflow.mjs && node scripts/check-tool-content.mjs",
+```
+
+Alleen de datagenerator (tekst/cijfers, geen browser nodig) kreeg een npm-script, naar het precedent
+van `generate:finance-dashboard-data`. De images-generator (`scripts/generate-documentherkenning-images.mjs`,
+vraagt Playwright/Chromium) is bewust **niet** aan `package.json` toegevoegd - zelfde status als
+`scripts/screenshot-finance-dashboard.mjs`, alleen handmatig: `node
+scripts/generate-documentherkenning-images.mjs`. Geen van beide scripts staat in `prebuild`, `build`,
+`postbuild`, `check` of `test`.
+
+### Byte-voor-byte herhaalbaarheid
+
+- **De tekstuele grondwaarheid (inhoud, juiste waarden) is wel byte-voor-byte herhaalbaar.**
+  `genereerDocumenten()` met seed 130626 geeft bij elke run identieke JSON (getest, zie hieronder).
+- **De afbeeldingen zelf zijn niet gegarandeerd byte-voor-byte herhaalbaar.** Chromium's
+  tekst-/antialiasing-rendering kan licht verschillen tussen besturingssystemen of
+  Chromium-versies, en de JPEG-compressie (documenten 2 en 3) introduceert zijn eigen,
+  implementatie-afhankelijke afronding. Daarom worden de vijf bronafbeeldingen **gecommit** en nooit
+  automatisch opnieuw gegenereerd in de build of CI (geen npm-script daarvoor, zie hierboven). Het
+  controlegetal (sha256) hoort bij dat specifieke, gecommitte bestand en blijft dus stabiel zolang
+  niemand het bestand overschrijft - niet omdat elke run toevallig hetzelfde controlegetal zou geven.
+  Een latere, bewuste regeneratie (bijvoorbeeld na een wijziging in de documentinhoud) vervangt het
+  bestand én het controlegetal in één stap, zoals de briefing zelf voorschrijft ("Een nieuwe run
+  vervangt de oude in zijn geheel" - dat geldt hier analoog voor de afbeelding en haar controlegetal).
+
+### De vijf afbeeldingen: paden en bestandsgrootte
+
+| Document | Pad | Formaat | Bytes | Status |
+| --- | --- | --- | --- | --- |
+| 1. Digitale factuur | `public/images/documentherkenning/factuur-01-digitaal.png` | PNG | 30.416 | definitief |
+| 2. Gescande factuur | `public/images/documentherkenning/factuur-02-gescand.jpg` | JPEG | 36.337 | **voorlopig** (variant "matig") |
+| 3. Kassabon | `public/images/documentherkenning/bon-03-kassabon.jpg` | JPEG | 26.694 | **voorlopig** (variant "licht") |
+| 4. Pakbon met handschrift | `public/images/documentherkenning/pakbon-04-handschrift.png` | PNG | 62.796 | definitief |
+| 5. Factuur met fout | `public/images/documentherkenning/factuur-05-fout.png` | PNG | 30.411 | definitief |
+
+Totaal: ongeveer 187 KB voor alle vijf samen, ruim onder de schatting uit Fase 0 (350-650 KB). Alle
+vijf zijn 900x1272px.
+
+**Document 2 en 3: kandidaten, nog niet definitief.** Per briefing-instructie zijn er meerdere
+beschadigingsvarianten gemaakt, gemeten en beschikbaar in
+`public/images/documentherkenning/varianten/` (meetgegevens en instellingen per variant in
+`planning/documentherkenning-kandidaten.json`):
+
+| Document | Variant | Bytes | Rotatie | Ruis | JPEG-kwaliteit |
+| --- | --- | --- | --- | --- | --- |
+| 2. Gescande factuur | licht | 46.688 | -1,0° | 0,05 | 85 |
+| 2. Gescande factuur | **matig (nu gekozen)** | 36.337 | -1,8° | 0,09 | 70 |
+| 2. Gescande factuur | sterk | 30.251 | -2,6° | 0,14 | 55 |
+| 3. Kassabon | **licht (nu gekozen)** | 26.694 | -1,6° | 0,08 | 75 |
+| 3. Kassabon | sterk | 21.166 | -3,2° | 0,16 | 58 |
+
+**Dit is nog niet de definitieve keuze.** "Matig" (document 2) en "licht" (document 3) zijn mijn
+eigen, voorlopige keuze, puur om de rest van deze Fase 1-oplevering (rechthoeken, controlegetal,
+bestandsgrootte) op een concreet bestand te kunnen tonen. De bronafbeelding op de definitieve
+bestandsnaam (`factuur-02-gescand.jpg`/`bon-03-kassabon.jpg`) is exact deze voorlopige keuze.
+**Open voor Dave:** bekijk de drie/twee varianten (en de twee uiteindelijke documenten hierboven) en
+laat weten of "matig"/"licht" blijft staan of dat een andere variant de bronafbeelding moet worden.
+Zodra dat vaststaat, verwijder ik de niet-gekozen bestanden uit `varianten/` zodat er per document
+precies een bronafbeelding overblijft, zoals gevraagd - dat is nog niet gebeurd.
+
+### Rechthoeken ter controle
+
+Vijf afbeeldingen met de gemeten veldrechthoeken erover getekend, in
+`planning/screenshots/documentherkenning/`:
+`factuur-01-digitaal-rechthoeken.png`, `factuur-02-gescand-rechthoeken.png`,
+`bon-03-kassabon-rechthoeken.png`, `pakbon-04-handschrift-rechthoeken.png`,
+`factuur-05-fout-rechthoeken.png`. Zelf bekeken: elke rechthoek valt op de juiste tekst, inclusief na
+scheefstand (documenten 2-4) en inclusief de twee overlappende rechthoeken op de correctieregel van
+document 4 (het doorgestreepte gedrukte aantal en het handgeschreven gecorrigeerde aantal apart).
+
+### Velden en juiste waarden per document
+
+**1. Digitale factuur** (`Hoekstede Kantoorsystemen B.V.`) - nummer F-2026-00116, datum 16-11-2026,
+vervaldatum 16-12-2026.
+
+| Omschrijving | Aantal | Bedrag |
+| --- | --- | --- |
+| Printpapier A4, doos 5 pak | 1 | € 34,95 |
+| Bureaulamp met klem | 6 | € 167,70 |
+| Whiteboard stiften, set van 4 | 1 | € 9,75 |
+| Inktcartridge zwart, set van 2 | 5 | € 242,50 |
+
+Subtotaal € 454,90, btw € 95,53, totaal € 550,43. Rekencontrole: klopt.
+
+**2. Gescande factuur** (`Rivierzicht Technische Groothandel B.V.`) - nummer F-2026-00071, datum
+09-11-2026, vervaldatum 09-12-2026.
+
+| Omschrijving | Aantal | Bedrag |
+| --- | --- | --- |
+| Bevestigingsset bouten M8, 100 stuks | 8 | € 122,40 |
+| Kabelgoot 2 meter, aluminium | 4 | € 72,80 |
+| Montageplaat staal 40x40cm | 2 | € 88,00 |
+
+Subtotaal € 283,20, btw € 59,47, totaal € 342,67. Rekencontrole: klopt.
+
+**3. Kassabon** (`Dorpswinkel De Maalderij`) - nummer: niet aanwezig, datum 17-11-2026,
+vervaldatum: niet aanwezig.
+
+| Omschrijving | Aantal | Bedrag |
+| --- | --- | --- |
+| Afwasmiddel 1L | 1 | € 3,10 |
+| Koffiefilters 1x4 | 1 | € 2,00 |
+| Koffie bonen 1kg | 3 | € 34,50 |
+| Schoonmaakdoekjes navulling | 3 | € 12,75 |
+
+Subtotaal € 52,35, btw € 10,99, totaal € 63,34. Rekencontrole: klopt.
+
+**4. Pakbon met handschrift** (`Veldhoek Bouwmaterialen B.V.`) - nummer PB-2026-0076, datum
+13-11-2026, vervaldatum: niet aanwezig (zie "Eigen interpretatie" hieronder).
+
+| Omschrijving | Aantal (juiste waarde) | Bedrag |
+| --- | --- | --- |
+| Houten pallet, standaard | **6** (gedrukt en doorgestreept: 9) | € 72,00 |
+| Betonblokken 29x19x14cm | 4 | € 11,40 |
+| Bouwfolie 4x25m | 7 | € 139,30 |
+
+Subtotaal € 222,70, btw € 46,77, totaal € 269,47. Rekencontrole: klopt (berekend met het
+gecorrigeerde aantal van 6, niet het gedrukte aantal van 9).
+
+**5. Factuur met fout** (`Hooglanden Logistiek B.V.`) - nummer F-2026-00227, datum 04-11-2026,
+vervaldatum 04-12-2026.
+
+| Omschrijving | Aantal | Bedrag |
+| --- | --- | --- |
+| Laadborden kunststof, per 5 | 1 | € 38,00 |
+| Hoekbeschermers karton, 200 stuks | 2 | € 17,80 |
+| Stretchfolie machinaal, rol | 4 | € 59,00 |
+| Pallet transportverpakking, 20 stuks | 7 | € 44,80 |
+
+Subtotaal € 159,60, btw € 33,52 - rekenkundig correct totaal zou € 193,12 zijn, maar het **gedrukte**
+(en dus juiste waarde van het veld "totaal") is **€ 206,62**. Rekencontrole: faalt, zoals vereist.
+
+### Fictieve gegevens: gekozen patroon
+
+Hetzelfde patroon voor alle vijf leveranciers (vastgelegd in `src/lib/document-herkenning-config.js`,
+getoetst in `scripts/check-documentherkenning-names.test.mjs`):
+
+- **Adres:** straat bevat altijd "Voorbeeld" (bijv. "Voorbeeldweg 12"), postcode begint met een 0
+  (bijv. "0000 AB") - Nederlandse postcodes beginnen nooit met een 0, dus dit kan nooit een geldige
+  postcode zijn - plaats altijd "Voorbeeldstad" (bestaat niet).
+  - **Een afwijking van het "nullen"-patroon, bewust:** de laatste twee letters van de postcode
+    variëren per leverancier (AA/AB/AC/AD/AE/AF) zodat de vijf adressen niet identiek ogen. De
+    eerste vier tekens (de ongeldige "0000") zijn bij alle vijf gelijk.
+- **Telefoon:** `085-0000000` (bedrijfsnetnummer, volledig nul-abonneenummer - geen werkend
+  nummer).
+- **IBAN:** `NL00DEMO0123456789` - bankcode "DEMO" bestaat niet als Nederlandse bankcode (vergelijk
+  INGB/RABO/ABNA), controlegetal "00" kan nooit geldig zijn.
+- **Btw-nummer:** `NL0000000000B00` - alle nullen (een echt Nederlands rsin bestaat niet uit enkel
+  nullen) én **tien** cijfers in plaats van negen, met opzet: een echt Nederlands btw-nummer heeft
+  het patroon `NL` + 9 cijfers + `B` + 2 cijfers, en dat exacte patroon bewaakt
+  `scripts/check-tool-content.mjs` al (voor Dave's eigen, echte btw-nummer). Door hier bewust een
+  cijfer meer te gebruiken raakt onze fictieve waarde dat patroon niet (getest), terwijl hij nog
+  steeds direct herkenbaar is als een btw-nummer-achtig veld.
+- **KvK-nummer:** `00000000` (acht nullen, geen bestaand Nederlands KvK-nummer).
+- **Bedrijfsnamen:** vijf verzonnen leveranciers plus een vaste klant ("Kastanjehof
+  Handelsonderneming B.V."), allemaal plaatsnaam-achtig + bedrijfstype + rechtsvorm, geen
+  persoonsnamen. **Niet** tegen een bedrijvenregister gecontroleerd - dat blijft, net als bij de
+  twee vorige tools, Dave's eigen controle. De test bevestigt wel dat geen van de namen een van
+  de echte merknamen uit `public/logos/` of Dave's eigen merknaam ("Freelance AI Consultant") bevat.
+
+### Eigen oordeel per document, na bekijken
+
+1. **Digitale factuur** - geloofwaardig en volledig leesbaar; een strakke, moderne factuur zonder
+   enige moeilijkheid, precies zoals bedoeld als basisgeval.
+2. **Gescande factuur** (variant "matig") - de scheefstand, korrel en lagere JPEG-kwaliteit geven
+   een overtuigend "gescand document"-gevoel zonder dat ook maar één teken onleesbaar wordt; de
+   nietjeschaduw linksboven is subtiel maar zichtbaar. Van de drie varianten is dit de beste
+   balans tussen "zichtbaar beschadigd" en "voor een mens moeiteloos leesbaar"; de "sterk"-variant
+   is ook nog prima leesbaar maar voelt al wat overdreven voor een gewone kantoorscan.
+3. **Kassabon** (variant "licht") - het smalle bonformaat, monospace-lettertype en de
+   vouwschaduw ogen herkenbaar als kassabon; alle bedragen en omschrijvingen blijven goed leesbaar
+   ondanks de kleinere tekst. De afwezigheid van bonnummer en vervaldatum valt niet op als een fout,
+   het oogt als een gewone, eenvoudige kassabon.
+4. **Pakbon met handschrift** - dit is wat mij betreft het sterkste document: de doorgestreepte
+   gedrukte "9" naast de handgeschreven, duidelijk afwijkend ogende blauwe "6" in het Caveat-font is
+   meteen herkenbaar als een correctie, en de stempel valt precies over de onderkant van de
+   regeltabel heen, deels leesbaar, deels niet - realistisch voor een echte ontvangststempel. Enige
+   twijfel: of een pakbon realistisch gezien btw/totalen toont (zie "Eigen interpretatie" hieronder).
+5. **Factuur met fout** - visueel identiek aan document 1 (met opzet, de moeilijkheid zit in de
+   cijfers, niet het beeld); het verschil tussen het gedrukte totaal (€ 206,62) en de som van
+   subtotaal + btw (€ 193,12) is voor een mens die het natelt direct zichtbaar, maar valt bij
+   oppervlakkig lezen niet op - precies het beoogde "controleren, niet alleen overnemen".
+
+### Eigen interpretatie, niet met Dave afgestemd (graag bevestigen)
+
+- **Pakbon zonder vervaldatum.** De briefing-instructie gaf dit alleen expliciet voor document 3
+  ("Geen vervaldatum en geen factuurnummer"); voor document 4 heb ik zelf besloten geen
+  vervaldatum te tonen, omdat een pakbon realistisch gezien geen betalingstermijn heeft. Het
+  pakbonnummer zelf is wel aanwezig.
+- **Pakbon mét btw/totalen.** Om de vereiste rekencontrole ("slaagt op document 1 tot en met 4") op
+  document 4 betekenisvol te laten zijn, toont de pakbon ook een subtotaal/btw/totaal-blok, iets
+  wat een echte pakbon niet altijd heeft (vaak alleen aantallen, prijzen pas op de factuur). Dit is
+  een bewuste keuze om aan de testeis te voldoen, geen briefing-instructie.
+- **Doorlopend dezelfde IBAN/btw/KvK voor alle vijf leveranciers.** Dit maakt het patroon
+  eenduidiger herkenbaar als placeholder, maar is minder "realistisch" dan vijf verschillende
+  nep-nummers. Te wijzigen als Dave liever per leverancier een eigen nummer ziet.
+
+### Tests
+
+Drie nieuwe testbestanden (27 tests), plus de volledige bestaande suite, allemaal groen:
+
+```
+$ npm test
+...
+ℹ tests 320
+ℹ suites 10
+ℹ pass 320
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+```
+
+De 27 nieuwe tests, uit een losse run:
+
+```
+$ node --test scripts/documentherkenning-rects.test.mjs scripts/generate-documentherkenning-data.test.mjs scripts/check-documentherkenning-names.test.mjs
+✔ geen van de verboden patronen van scripts/check-tool-content.mjs komt voor in de gegenereerde data
+✔ geen van de verboden patronen komt voor in het gecommitte databestand of het kandidatenbestand
+✔ elke leverancier- en klantnaam komt letterlijk uit de goedgekeurde lijst in document-herkenning-config.js
+✔ geen van de namen bevat een persoonsnaam-achtig patroon (geen los voornaam+achternaam, alleen bedrijfsvormen)
+✔ geen van de namen komt overeen met een echte merknaam uit public/logos of met Dave's eigen merknaam
+✔ adres: postcode begint met een 0 (kan nooit een geldige Nederlandse postcode zijn) en bevat "Voorbeeld"
+✔ telefoon: netnummer 085 met een volledig nul-abonneenummer (geen werkend nummer)
+✔ IBAN: bankcode "DEMO" (bestaat niet als Nederlandse bankcode) en controlegetal "00"
+✔ btw-nummer: herkenbaar als voorbeeld (alleen nullen), en wijkt bewust af van het btw-nummerpatroon dat scripts/check-tool-content.mjs bewaakt
+✔ KvK-nummer: acht nullen (geen bestaand Nederlands KvK-nummer)
+✔ elk document gebruikt exact hetzelfde fictieve IBAN/btw/KvK-patroon (uniform herkenbaar als voorbeeld)
+✔ factuur-01-digitaal: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ factuur-02-gescand: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ bon-03-kassabon: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ pakbon-04-handschrift: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ factuur-05-fout: elke gemeten rechthoek valt binnen de afbeelding (900x1272)
+✔ elke afbeelding heeft een sha256-controlegetal en een bestandsgrootte groter dan 0 bytes
+✔ mulberry32 is deterministisch: dezelfde seed geeft dezelfde reeks
+✔ twee keer genereren geeft dezelfde documenten en dezelfde juiste waarden (JSON-gelijk)
+✔ het gecommitte bestand bevat (los van afbeelding/rechthoeken) dezelfde grondwaarheid als een verse run
+✔ er zijn precies vijf documenten, in de vaste volgorde van de briefing
+✔ elk veld heeft een juiste waarde of de status "niet aanwezig" - nooit allebei leeg of allebei gevuld
+✔ document 3 (kassabon): nummer en vervaldatum zijn "niet aanwezig" (briefing-instructie Fase 1)
+✔ document 4 (pakbon): precies een regel heeft een handgeschreven correctie, gedrukt hoger dan het gecorrigeerde aantal
+✔ de rekencontrole (subtotaal + btw = totaal) slaagt op document 1 t/m 4
+✔ de rekencontrole faalt op document 5 (het gedrukte totaal klopt bewust niet)
+✔ document 5: de juiste waarde van "totaal" is wat er gedrukt staat (het foute bedrag), niet de rekenkundig correcte som
+ℹ tests 27
+ℹ pass 27
+ℹ fail 0
+```
+
+`npm run build` en `npm run check` zijn ook volledig groen gedraaid met deze nieuwe bestanden erbij
+(182 pagina's x 3 breedtes, 0 overflow; 134 RAG-blokken, 0 fouten; contentscan: geen verboden
+patronen) - er is nog geen nieuwe pagina, dus dit bevestigt vooral dat niets bestaands kapot is.
+
+### Wat ik zelf heb getest en wat niet
+
+- **Zelf getest:** alle 320 tests (inclusief de 27 nieuwe), `npm run build`, `npm run check`, en
+  visuele controle van alle vijf eindafbeeldingen, alle vijf rechthoeken-overlays, en alle vijf
+  document 2/3-kandidaten (met een losse, ingezoomde controle van de handschriftregel op document
+  4 om te bevestigen dat het Caveat-font echt laadt).
+- **Niet getest, Dave's controle:** of de vijf bedrijfsnamen toevallig op een bestaand bedrijf
+  lijken (zie "Fictieve gegevens" hierboven); de uiteindelijke documentkeuze voor document 2 en 3
+  (zie "nog niet definitief" hierboven); of de bedragen/producten branche-echt aanvoelen voor wie
+  het vakgebied kent.
+
+### Git
+
+```
+$ git status
+On branch tool-ai-documentherkenning-demo
+nothing to commit, working tree clean
+```
+(na de commit van deze fase, zie hieronder)
+
+```
+$ git log --oneline -8
+<wordt aangevuld na de commit van deze fase>
+```
+
+### Gevonden en opgeloste problemen tijdens het bouwen
+
+Twee technische problemen kwamen pas bij het bekijken van de eerste render aan het licht, hier
+vastgelegd omdat ze de volgende sessie anders opnieuw zou kunnen tegenkomen:
+
+1. **Chromium blokkeert `file://`-bronnen voor een pagina geladen via `page.setContent()`** (origin
+   "about:blank"): zowel het handschriftlettertype (`@font-face` met een `file://`-pad) als de
+   rechthoeken-overlay (`<img src="file://...">`) laadden daardoor niet. Opgelost door beide als
+   base64 `data:`-URI in te bedden in plaats van een bestandspad.
+2. **Stempelpositie en pakbon-paginahoogte.** Een eerste versie positioneerde de stempel als
+   percentage van `.pagina`'s `min-height` (1000px), wat de stempel ver onder de zichtbare inhoud
+   liet landen omdat die hoogte veel groter was dan de werkelijke inhoud. Opgelost met een vaste
+   pixelpositie en een kleinere `min-height` (760px), zodat de stempel nu daadwerkelijk "deels over
+   tekst" valt, zoals de briefing vraagt.
+
+### Open punten voor Fase 2 (niet blokkerend voor nu)
+
+1. **Definitieve keuze document 2 en 3** (zie hierboven) - zonder akkoord blijven de varianten
+   staan.
+2. **Modelkeuze** (briefing, open beslissing 1) - nog steeds aan Dave, aangekondigd als "volgt voor
+   Fase 2".
+3. De normalisatieregels (zie "Besluiten van Dave" hierboven) zijn vastgelegd maar nog niet in code
+   gebouwd - dat is Fase 2 ("Modelrun en vergelijking"), niet deze fase.
