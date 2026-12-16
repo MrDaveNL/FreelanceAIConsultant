@@ -1,6 +1,8 @@
 // Content for the EN version of the AI finance dashboard demo (/tools/ai-finance-dashboard).
 // planning/briefing-02-ai-finance-dashboard-demo.md, Phase 2 (provisional copy, finalized only in
-// Phase 3 - see planning/decisions-finance-dashboard-demo.md).
+// Phase 3 - see planning/decisions-finance-dashboard-demo.md). Revised in the layout/charts repair
+// round: shorter "What does AI do here?" copy (max two lines per card), new table headers for the
+// interactive lists (point 2) and new labels on the revised charts (points 3-5).
 //
 // Hard requirement (Dave's Phase 2 instruction): no bare digit in this copy. Every number the
 // visitor sees comes from src/data/tools/finance-dashboard-demo.json, filled in through
@@ -40,21 +42,26 @@ export const content = {
   },
   tabelAlsTabel: 'Show the same figures as a table',
   dagenEenheid: 'days',
+  lijst: {
+    toonAlleSjabloon: 'Show all {n}',
+  },
   panelen: {
     facturen: {
       titel: 'Invoice processing',
       watDoetAiTitel: 'What does AI do here?',
       watDoetAi:
-        'AI reads every incoming invoice, compares the amount with the order, and flags a possible duplicate or an unknown supplier. If everything matches, the invoice is processed automatically. If something is off, the invoice goes to a human, with the reason attached right away.',
+        'AI reads every invoice, compares the amount with the order, and flags duplicates or unknown suppliers. If something is off, the invoice goes to a human.',
       grafiekTitel: 'Automatically processed versus flagged for review',
       grafiekAltSjabloon:
-        'Bar chart for {maand}: {automatisch} invoices processed automatically versus {controle} invoices flagged for review, out of {totaal} invoices in total.',
+        'Horizontal bar for {maand}: {automatisch} invoices ({percentageAutomatisch}) processed automatically versus {controle} invoices ({percentageControle}) flagged for review, out of {totaal} invoices in total.',
       labelAutomatisch: 'Processed automatically',
       labelControle: 'Flagged for review',
       samenvattingSjabloon:
         '{totaal} invoices came in during {maand}. AI processed {automatisch} of them automatically ({percentage}); the remaining {controle} went to a human, with a reason.',
+      verdelingTitel: 'Flagged invoices by type',
+      tabelKopLeverancier: 'Supplier',
+      tabelKopBedrag: 'Amount',
       tabelKopType: 'Type',
-      tabelKopAantal: 'Count',
       detailKopGesignaleerd: 'What was flagged',
       detailKopWaarom: 'Why',
       detailKopBeslissing: 'What the human decides',
@@ -71,15 +78,16 @@ export const content = {
       titel: 'Receivables',
       watDoetAiTitel: 'What does AI do here?',
       watDoetAi:
-        'AI tracks the age of every outstanding item and builds a priority list of the items that have been open longest. For each item on that list, AI suggests a next step, from a reminder to a phone call. Whether, and how, contact is actually made is decided by a human.',
+        'AI tracks the age of every outstanding item and builds a priority list with a suggested next step for each one. Whether, and how, contact is made is decided by a human.',
       grafiekTitel: 'Outstanding amount by age class',
       grafiekAltSjabloon: 'Bar chart for {maand}: the outstanding amount by age class, from {jongsteKlasse} to {oudsteKlasse}.',
       labelBedrag: 'Outstanding amount',
       samenvattingSjabloon:
         'In {maand}, a total of {totaal} is outstanding in receivables, spread over {aantalOpenPosten} items. The largest share, {percentageJongsteKlasse}, has only been open {jongsteKlasse}.',
-      tabelKopKlasse: 'Age class',
+      tabelKopKlant: 'Customer',
       tabelKopBedrag: 'Amount',
-      tabelKopAantal: 'Number of items',
+      tabelKopDagenOpen: 'Days open',
+      tabelKopVoorgesteldeOpvolging: 'Suggested follow-up',
       detailKopGesignaleerd: 'What was flagged',
       detailKopWaarom: 'Why',
       detailKopBeslissing: 'What the human decides',
@@ -92,12 +100,13 @@ export const content = {
       titel: 'Cash flow',
       watDoetAiTitel: 'What does AI do here?',
       watDoetAi:
-        'AI turns expected receipts and expenses into a balance forecast for the coming weeks, with a band for the uncertainty in that forecast. If customers pay slower on average, AI immediately shows the effect on the balance. Whether, and how, to act on that is decided by a human.',
+        'AI turns receipts and expenses into a balance forecast, with a band for the uncertainty in it. If customers pay slower, AI shows the effect right away; acting on it is a human decision.',
       scenarioGroepAria: 'Choose a scenario',
       grafiekTitel: 'Balance forecast for the coming weeks',
       grafiekAltSjabloon:
-        'Line chart of the balance over {aantalWeken} weeks in the "{scenario}" scenario: from {startSaldo} in week {eersteWeek} to {eindSaldo} in week {laatsteWeek}, with a band around the line and a fixed buffer line at {buffer}.',
+        'Line chart of the balance over {aantalWeken} weeks in the "{scenario}" scenario: from {startSaldo} in week {eersteWeek} to {eindSaldo} in week {laatsteWeek}, with gridlines, a band around the line, a fixed buffer line at {buffer}, and the lowest point of {laagsteSaldo} in {laagsteWeek}.',
       bufferLabel: 'Minimum buffer',
+      onderBufferLegendaLabel: 'Below the buffer',
       samenvattingVerwachtSjabloon:
         'If customers pay on time, the balance stays above the buffer of {buffer} in all {aantalWeken} forecast weeks.',
       samenvattingVertraagdSjabloon:
@@ -121,32 +130,30 @@ export const content = {
       titel: 'Cost variances',
       watDoetAiTitel: 'What does AI do here?',
       watDoetAi:
-        'AI compares every cost category with the budget and with the same month last year, and flags a cost item as soon as it deviates more than a fixed threshold. When flagged, AI suggests a possible explanation. Whether that explanation holds, and what happens next, is assessed by a human.',
-      grafiekTitel: 'Actual versus budget and last year',
-      grafiekAltSjabloon: 'Grouped bar chart for {maand}: actual costs, budget and the same month last year, per cost category.',
-      labelWerkelijk: 'Actual',
-      labelBudget: 'Budget',
-      labelVorigJaar: 'Last year',
+        'AI compares every cost category with the budget and flags a variance above a fixed threshold, with a possible explanation. A human assesses whether it holds.',
+      grafiekTitel: 'Variance versus budget',
+      grafiekAltSjabloon: 'Horizontal bar chart for {maand}: the variance of every cost category versus budget, in percent, sorted from largest to smallest.',
       samenvattingSjabloon: 'In {maand}, {aantalGemarkeerd} of the {aantalKostensoorten} cost categories were flagged as deviating from budget.',
+      afwijkendLabel: 'flagged',
       tabelKopKostensoort: 'Cost category',
       tabelKopWerkelijk: 'Actual',
       tabelKopBudget: 'Budget',
-      tabelKopVorigJaar: 'Last year',
+      tabelKopVerschil: 'Variance',
       detailKopGesignaleerd: 'What was flagged',
       detailKopWaarom: 'Why',
       detailKopBeslissing: 'What the human decides',
-      geenAfwijkingen: 'No cost category deviated enough from budget this month, in this demo.',
       itemGesignaleerdSjabloon: '{kostensoort}: actual {werkelijk} versus budget {budget}.',
     },
     maandafsluiting: {
       titel: 'Month-end close',
       watDoetAiTitel: 'What does AI do here?',
       watDoetAi:
-        'AI speeds up the steps that are mostly about collecting and comparing: matching bank statements, coding purchase invoices, reconciling lists with the general ledger. For steps where a human assesses, approves or signs off, such as the VAT return and the internal control, little to nothing changes: that decision stays with the human.',
+        'AI speeds up steps that are mostly collecting and comparing. For steps where a human assesses or signs off, such as the VAT return, little changes.',
       grafiekTitel: 'Hours per step, without and with AI support',
-      grafiekAltSjabloon: 'Grouped bar chart of the hours per month-end close step, without and with AI support.',
+      grafiekAltSjabloon: 'Horizontal bar chart of the hours per month-end close step, without and with AI support.',
       labelZonderAi: 'Without AI support',
       labelMetAi: 'With AI support',
+      verschilLabel: 'Time saved',
       samenvattingSjabloon:
         'In this demo, the month-end close takes {totaalZonderAi} without AI support and {totaalMetAi} with AI support, across {aantalStappen} steps.',
       tabelKopStap: 'Step',
@@ -161,5 +168,5 @@ export const content = {
     titel: 'AI finance dashboard, demo',
   },
   noscript:
-    'You see the latest month in this demo below, even without JavaScript. Choosing a different month or the delayed cash flow scenario needs JavaScript.',
+    'You see the latest month in this demo below, even without JavaScript. Choosing a different month, the delayed cash flow scenario, or a detail in a list needs JavaScript.',
 };

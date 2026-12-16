@@ -1,6 +1,9 @@
 // Content voor de NL-versie van de AI finance dashboard demo (/nl/tools/financieel-dashboard-met-ai).
 // planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2 (voorlopige teksten, definitief pas
-// in Fase 3 - zie planning/decisions-finance-dashboard-demo.md).
+// in Fase 3 - zie planning/decisions-finance-dashboard-demo.md). Herzien in de herstelronde op
+// lay-out en grafieken: korter "Wat doet AI hier?" (max twee regels per kaart), nieuwe
+// tabelkoppen voor de interactieve lijsten (punt 2) en nieuwe labels bij de herziene grafieken
+// (punten 3-5).
 //
 // Harde eis (Fase 2-opdracht van Dave): geen los cijfer in deze teksten. Elk getal dat de
 // bezoeker ziet komt uit src/data/tools/finance-dashboard-demo.json, ingevuld via '{token}'-
@@ -40,21 +43,26 @@ export const content = {
   },
   tabelAlsTabel: 'Toon dezelfde cijfers als tabel',
   dagenEenheid: 'dagen',
+  lijst: {
+    toonAlleSjabloon: 'Toon alle {n}',
+  },
   panelen: {
     facturen: {
       titel: 'Factuurverwerking',
       watDoetAiTitel: 'Wat doet AI hier?',
       watDoetAi:
-        'AI leest elke binnenkomende factuur, vergelijkt het bedrag met de order en herkent een mogelijke dubbele factuur of een onbekende leverancier. Klopt alles, dan wordt de factuur automatisch verwerkt. Wijkt iets af, dan gaat de factuur naar een mens, met de reden er meteen bij.',
+        'AI leest elke factuur, vergelijkt het bedrag met de order en herkent dubbele of onbekende leveranciers. Bij twijfel gaat de factuur naar een mens.',
       grafiekTitel: 'Automatisch verwerkt tegenover ter controle',
       grafiekAltSjabloon:
-        'Staafdiagram voor {maand}: {automatisch} facturen automatisch verwerkt tegenover {controle} facturen ter controle, van {totaal} facturen in totaal.',
+        'Liggende balk voor {maand}: {automatisch} facturen ({percentageAutomatisch}) automatisch verwerkt tegenover {controle} facturen ({percentageControle}) ter controle, van {totaal} facturen in totaal.',
       labelAutomatisch: 'Automatisch verwerkt',
       labelControle: 'Ter controle',
       samenvattingSjabloon:
         'In {maand} zijn {totaal} facturen binnengekomen. AI verwerkte er {automatisch} automatisch ({percentage}); de resterende {controle} gingen met een reden naar een mens.',
+      verdelingTitel: 'Uitzonderingen per type',
+      tabelKopLeverancier: 'Leverancier',
+      tabelKopBedrag: 'Bedrag',
       tabelKopType: 'Type',
-      tabelKopAantal: 'Aantal',
       detailKopGesignaleerd: 'Wat is gesignaleerd',
       detailKopWaarom: 'Waarom',
       detailKopBeslissing: 'Wat de mens beslist',
@@ -71,15 +79,16 @@ export const content = {
       titel: 'Debiteuren',
       watDoetAiTitel: 'Wat doet AI hier?',
       watDoetAi:
-        'AI houdt de ouderdom van elke openstaande post bij en stelt een prioriteitenlijst samen van de posten die het langst openstaan. Voor elke post op die lijst stelt AI een vervolgstap voor, van een herinnering tot telefonisch contact. Of, wanneer en hoe er daadwerkelijk contact wordt opgenomen, beslist een mens.',
+        'AI houdt de ouderdom van elke openstaande post bij en stelt een prioriteitenlijst samen, met per post een voorgestelde vervolgstap. Of en hoe er contact wordt opgenomen beslist een mens.',
       grafiekTitel: 'Openstaand bedrag per ouderdomsklasse',
       grafiekAltSjabloon: 'Staafdiagram voor {maand}: het openstaande bedrag per ouderdomsklasse, van {jongsteKlasse} tot {oudsteKlasse}.',
       labelBedrag: 'Openstaand bedrag',
       samenvattingSjabloon:
         'In {maand} staat er in totaal {totaal} open bij debiteuren, verdeeld over {aantalOpenPosten} posten. Het grootste deel, {percentageJongsteKlasse}, staat nog maar {jongsteKlasse} open.',
-      tabelKopKlasse: 'Ouderdomsklasse',
+      tabelKopKlant: 'Klant',
       tabelKopBedrag: 'Bedrag',
-      tabelKopAantal: 'Aantal posten',
+      tabelKopDagenOpen: 'Dagen open',
+      tabelKopVoorgesteldeOpvolging: 'Voorgestelde opvolging',
       detailKopGesignaleerd: 'Wat is gesignaleerd',
       detailKopWaarom: 'Waarom',
       detailKopBeslissing: 'Wat de mens beslist',
@@ -92,12 +101,13 @@ export const content = {
       titel: 'Cashflow',
       watDoetAiTitel: 'Wat doet AI hier?',
       watDoetAi:
-        'AI rekent de verwachte ontvangsten en uitgaven door naar een saldoprognose voor de komende weken, met een bandbreedte voor de onzekerheid daarin. Betalen klanten gemiddeld langzamer, dan toont AI meteen het effect daarvan op het saldo. Of, en hoe, daarop wordt bijgestuurd beslist een mens.',
+        'AI rekent ontvangsten en uitgaven door naar een saldoprognose, met een bandbreedte voor de onzekerheid. Betalen klanten langzamer, dan toont AI direct het effect; bijsturen beslist een mens.',
       scenarioGroepAria: 'Kies een scenario',
       grafiekTitel: 'Saldoprognose voor de komende weken',
       grafiekAltSjabloon:
-        'Lijngrafiek van het saldo over {aantalWeken} weken in het scenario "{scenario}": van {startSaldo} in week {eersteWeek} naar {eindSaldo} in week {laatsteWeek}, met een bandbreedte rond de lijn en een vaste bufferlijn op {buffer}.',
+        'Lijngrafiek van het saldo over {aantalWeken} weken in het scenario "{scenario}": van {startSaldo} in week {eersteWeek} naar {eindSaldo} in week {laatsteWeek}, met hulplijnen, een bandbreedte rond de lijn, een vaste bufferlijn op {buffer} en het laagste punt van {laagsteSaldo} in {laagsteWeek}.',
       bufferLabel: 'Minimale buffer',
+      onderBufferLegendaLabel: 'Onder de buffer',
       samenvattingVerwachtSjabloon:
         'Betalen klanten op tijd, dan blijft het saldo in alle {aantalWeken} prognoseweken boven de buffer van {buffer}.',
       samenvattingVertraagdSjabloon:
@@ -121,32 +131,30 @@ export const content = {
       titel: 'Afwijkingen in kosten',
       watDoetAiTitel: 'Wat doet AI hier?',
       watDoetAi:
-        'AI vergelijkt elke kostensoort met het budget en met dezelfde maand vorig jaar, en markeert een kostenpost zodra die meer dan een vaste drempel afwijkt. Bij een markering stelt AI een mogelijke verklaring voor. Of die verklaring klopt, en wat ermee gebeurt, beoordeelt een mens.',
-      grafiekTitel: 'Werkelijk tegenover budget en vorig jaar',
-      grafiekAltSjabloon: 'Gegroepeerd staafdiagram voor {maand}: werkelijke kosten, budget en dezelfde maand vorig jaar, per kostensoort.',
-      labelWerkelijk: 'Werkelijk',
-      labelBudget: 'Budget',
-      labelVorigJaar: 'Vorig jaar',
+        'AI vergelijkt elke kostensoort met het budget en markeert een afwijking boven een vaste drempel, met een mogelijke verklaring. Of die klopt beoordeelt een mens.',
+      grafiekTitel: 'Verschil ten opzichte van budget',
+      grafiekAltSjabloon: 'Liggend staafdiagram voor {maand}: het verschil van elke kostensoort ten opzichte van het budget, in procenten, gesorteerd van groot naar klein.',
       samenvattingSjabloon: 'In {maand} zijn {aantalGemarkeerd} van de {aantalKostensoorten} kostensoorten gemarkeerd als afwijkend van het budget.',
+      afwijkendLabel: 'afwijkend',
       tabelKopKostensoort: 'Kostensoort',
       tabelKopWerkelijk: 'Werkelijk',
       tabelKopBudget: 'Budget',
-      tabelKopVorigJaar: 'Vorig jaar',
+      tabelKopVerschil: 'Verschil',
       detailKopGesignaleerd: 'Wat is gesignaleerd',
       detailKopWaarom: 'Waarom',
       detailKopBeslissing: 'Wat de mens beslist',
-      geenAfwijkingen: 'Geen enkele kostensoort week deze maand genoeg af van het budget, in deze demo.',
       itemGesignaleerdSjabloon: '{kostensoort}: werkelijk {werkelijk} tegenover budget {budget}.',
     },
     maandafsluiting: {
       titel: 'Maandafsluiting',
       watDoetAiTitel: 'Wat doet AI hier?',
       watDoetAi:
-        'AI versnelt de stappen die vooral verzamelen en vergelijken zijn: bankafschriften koppelen, inkoopfacturen coderen, lijsten afstemmen met het grootboek. Bij stappen waar een mens beoordeelt, goedkeurt of aftekent, zoals de btw-aangifte en de interne controle, verandert er weinig tot niets: die beslissing blijft bij de mens.',
+        'AI versnelt stappen die vooral verzamelen en vergelijken zijn. Bij stappen waar een mens beoordeelt of aftekent, zoals de btw-aangifte, verandert er weinig.',
       grafiekTitel: 'Uren per stap, zonder en met AI-ondersteuning',
-      grafiekAltSjabloon: 'Gegroepeerd staafdiagram van het aantal uren per stap van de maandafsluiting, zonder en met AI-ondersteuning.',
+      grafiekAltSjabloon: 'Liggend staafdiagram van het aantal uren per stap van de maandafsluiting, zonder en met AI-ondersteuning.',
       labelZonderAi: 'Zonder AI-ondersteuning',
       labelMetAi: 'Met AI-ondersteuning',
+      verschilLabel: 'Tijdwinst',
       samenvattingSjabloon:
         'De maandafsluiting kost in deze demo {totaalZonderAi} zonder AI-ondersteuning en {totaalMetAi} met AI-ondersteuning, verdeeld over {aantalStappen} stappen.',
       tabelKopStap: 'Stap',
@@ -161,5 +169,5 @@ export const content = {
     titel: 'Financieel dashboard met AI, demo',
   },
   noscript:
-    'Je ziet hieronder de laatste maand in deze demo, ook zonder JavaScript. Om een andere maand of het vertraagde cashflowscenario te kiezen, heb je JavaScript nodig.',
+    'Je ziet hieronder de laatste maand in deze demo, ook zonder JavaScript. Om een andere maand, het vertraagde cashflowscenario of een detail in een lijst te kiezen, heb je JavaScript nodig.',
 };
