@@ -156,6 +156,25 @@ for (const maand of dataset.maanden) {
       assert.equal(kostenpost.gemarkeerd, verwacht);
     }
   });
+
+  test(`${maand.id}: tussen de 2 en 4 van de 10 kostensoorten zijn gemarkeerd (Herstelronde, punt 6)`, () => {
+    const aantal = maand.kosten.filter((k) => k.gemarkeerd).length;
+    assert.ok(aantal >= 2 && aantal <= 4, `verwacht 2-4 gemarkeerd, kreeg ${aantal}`);
+  });
+
+  test(`${maand.id}: de gemarkeerde kostenposten bevatten zowel een hogere als een lagere afwijking`, () => {
+    const types = new Set(maand.kosten.filter((k) => k.gemarkeerd).map((k) => k.type));
+    assert.ok(types.has('hogere-kosten-dan-begroot'), 'verwacht minstens één hogere afwijking');
+    assert.ok(types.has('lagere-kosten-dan-begroot'), 'verwacht minstens één lagere afwijking');
+  });
+
+  test(`${maand.id}: geen twee gemarkeerde kostenposten delen dezelfde mogelijke verklaring`, () => {
+    const gemarkeerd = maand.kosten.filter((k) => k.gemarkeerd);
+    const verklaringenNl = gemarkeerd.map((k) => k.mogelijkeVerklaringNl);
+    const verklaringenEn = gemarkeerd.map((k) => k.mogelijkeVerklaringEn);
+    assert.equal(new Set(verklaringenNl).size, verklaringenNl.length, 'verwacht unieke NL-verklaringen');
+    assert.equal(new Set(verklaringenEn).size, verklaringenEn.length, 'verwacht unieke EN-verklaringen');
+  });
 }
 
 test('geen naam in de dataset komt voor op de lijst met verboden patronen (check-tool-content.mjs)', () => {

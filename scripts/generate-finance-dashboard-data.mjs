@@ -21,6 +21,7 @@ import {
   FACTUREN,
   DEBITEUREN,
   KOSTEN,
+  KOSTEN_VERKLARING,
   CASHFLOW,
   MAANDAFSLUITING_STAPPEN,
 } from '../src/lib/finance-dashboard-config.js';
@@ -263,10 +264,44 @@ function genereerDebiteuren(rng, omzet, maandEinde) {
   return { aantalOpenPosten, totaalOpenstaand, betaaltermijnDagen, ouderdomsklassen, prioriteitenlijst };
 }
 
+// Fisher-Yates met de seeded rng: kiest 'aantal' unieke indices uit [0, n) om te markeren.
+// Deterministisch (zelfde rng-reeks geeft altijd dezelfde selectie).
+function kiesGemarkeerdeIndices(rng, n, aantal) {
+  const indices = Array.from({ length: n }, (_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = randInt(rng, 0, i);
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  return indices.slice(0, aantal);
+}
+
+// Herstelronde (dashboardlay-out, punt 6): de drempel (10%) blijft de maatstaf voor wat als
+// "gemarkeerd" telt, maar de afwijking per kostensoort wordt bewust zo getrokken dat elke maand
+// tussen KOSTEN.aantalGemarkeerdMin en -Max posten markeert, met zowel hogere als lagere
+// afwijkingen in die selectie - in plaats van te hopen dat een losse +/-15%-schommeling daar
+// toevallig op uitkomt (wat bij deze seed soms 5 markeringen gaf, of alleen hogere).
 function genereerKosten(rng) {
-  return KOSTEN.kostensoorten.map((soort) => {
+  const soorten = KOSTEN.kostensoorten;
+  const aantalGemarkeerd = randInt(rng, KOSTEN.aantalGemarkeerdMin, KOSTEN.aantalGemarkeerdMax);
+  const gemarkeerdeIndices = kiesGemarkeerdeIndices(rng, soorten.length, aantalGemarkeerd);
+
+  const richtingen = gemarkeerdeIndices.map(() => (rng() < 0.5 ? 'hoger' : 'lager'));
+  if (aantalGemarkeerd >= 2 && richtingen.every((r) => r === richtingen[0])) {
+    richtingen[1] = richtingen[0] === 'hoger' ? 'lager' : 'hoger';
+  }
+  const richtingPerIndex = new Map(gemarkeerdeIndices.map((idx, i) => [idx, richtingen[i]]));
+
+  return soorten.map((soort, i) => {
     const budget = Math.round(KOSTEN.budgetTotaalMaand * soort.budgetAandeel);
-    const werkelijk = Math.round(budget * (1 + randFloat(rng, -0.15, 0.15)));
+    const richting = richtingPerIndex.get(i);
+    // Buiten de drempel met een duidelijke marge (gemarkeerd) of ruim eronder (niet-gemarkeerd),
+    // zodat afronding op hele euro's de markering nooit per ongeluk omslaat.
+    let afwijking = richting
+      ? randFloat(rng, KOSTEN.afwijkingDrempelPercentage + 0.01, KOSTEN.afwijkingDrempelPercentage + 0.1)
+      : randFloat(rng, -(KOSTEN.afwijkingDrempelPercentage - 0.01), KOSTEN.afwijkingDrempelPercentage - 0.01);
+    if (richting === 'lager') afwijking = -afwijking;
+
+    const werkelijk = Math.round(budget * (1 + afwijking));
     const vorigJaar = Math.round(werkelijk / (1 + KOSTEN.groeiTovVorigJaarPercentage));
     const afwijkingPercentage = Math.round(((werkelijk - budget) / budget) * 1000) / 1000;
     const gemarkeerd = Math.abs(afwijkingPercentage) > KOSTEN.afwijkingDrempelPercentage;
@@ -275,15 +310,12 @@ function genereerKosten(rng) {
     if (!gemarkeerd) return basis;
 
     const hoger = werkelijk > budget;
+    const verklaring = KOSTEN_VERKLARING[soort.id][hoger ? 'hoger' : 'lager'];
     return {
       ...basis,
       type: hoger ? 'hogere-kosten-dan-begroot' : 'lagere-kosten-dan-begroot',
-      mogelijkeVerklaringNl: hoger
-        ? 'Hogere kosten dan begroot, mogelijk door een incidentele post.'
-        : 'Lagere kosten dan begroot, mogelijk door een post die naar een andere maand is verschoven.',
-      mogelijkeVerklaringEn: hoger
-        ? 'Higher costs than budgeted, possibly due to a one-off item.'
-        : 'Lower costs than budgeted, possibly because an item shifted to another month.',
+      mogelijkeVerklaringNl: verklaring.nl,
+      mogelijkeVerklaringEn: verklaring.en,
       beslissingNl: 'Beoordeelt of deze verklaring klopt.',
       beslissingEn: 'Reviews whether this explanation is correct.',
     };

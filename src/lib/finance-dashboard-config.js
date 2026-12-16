@@ -92,6 +92,11 @@ export const KOSTEN = {
   groeiTovVorigJaarPercentage: 0.04,
   // Een kostenpost wordt gemarkeerd als de afwijking t.o.v. budget groter is dan dit percentage.
   afwijkingDrempelPercentage: 0.1,
+  // Herstelronde (dashboardlay-out): hoeveel van de 10 kostensoorten per maand gemarkeerd zijn.
+  // Vast begrensd tussen deze twee waarden, met zowel hogere als lagere afwijkingen in de mix -
+  // zie kiesGemarkeerdeIndices in scripts/generate-finance-dashboard-data.mjs.
+  aantalGemarkeerdMin: 2,
+  aantalGemarkeerdMax: 4,
   kostensoorten: [
     { id: 'personeel', nl: 'Personeelskosten', en: 'Personnel costs', budgetAandeel: 0.38 },
     { id: 'inkoop-logistiek', nl: 'Inkoop en logistiek', en: 'Procurement and logistics', budgetAandeel: 0.22 },
@@ -104,6 +109,51 @@ export const KOSTEN = {
     { id: 'kantoor', nl: 'Kantoorkosten', en: 'Office costs', budgetAandeel: 0.02 },
     { id: 'overig', nl: 'Overige kosten', en: 'Other costs', budgetAandeel: 0.01 },
   ],
+};
+
+// Een eigen, passende mogelijke verklaring per kostensoort en richting (hoger/lager dan budget),
+// zodat gemarkeerde posten in dezelfde maand nooit dezelfde zin delen (Herstelronde, punt 6).
+export const KOSTEN_VERKLARING = {
+  personeel: {
+    hoger: { nl: 'Mogelijk door overwerk of tijdelijke inhuur deze maand.', en: 'Possibly due to overtime or temporary staffing this month.' },
+    lager: { nl: 'Mogelijk door een openstaande vacature die nog niet is ingevuld.', en: 'Possibly due to an open vacancy that has not yet been filled.' },
+  },
+  'inkoop-logistiek': {
+    hoger: { nl: 'Mogelijk door een prijsstijging bij een leverancier.', en: 'Possibly due to a price increase from a supplier.' },
+    lager: { nl: 'Mogelijk doordat een bestelling is verschoven naar een andere maand.', en: 'Possibly because an order shifted to another month.' },
+  },
+  huisvesting: {
+    hoger: { nl: 'Mogelijk door onderhoud of een reparatie die niet gepland was.', en: 'Possibly due to unplanned maintenance or a repair.' },
+    lager: { nl: 'Mogelijk doordat gepland onderhoud is uitgesteld.', en: 'Possibly because planned maintenance was postponed.' },
+  },
+  marketing: {
+    hoger: { nl: 'Mogelijk door een eenmalige campagne buiten het vaste budget.', en: 'Possibly due to a one-off campaign outside the regular budget.' },
+    lager: { nl: 'Mogelijk doordat een geplande campagne is verschoven.', en: 'Possibly because a planned campaign was postponed.' },
+  },
+  ict: {
+    hoger: { nl: 'Mogelijk door een extra softwarelicentie of eenmalige implementatie.', en: 'Possibly due to an extra software license or a one-off implementation.' },
+    lager: { nl: 'Mogelijk doordat een factuur pas volgende maand binnenkomt.', en: 'Possibly because an invoice will only arrive next month.' },
+  },
+  transport: {
+    hoger: { nl: 'Mogelijk door hogere brandstofkosten of extra ritten.', en: 'Possibly due to higher fuel costs or extra trips.' },
+    lager: { nl: 'Mogelijk door minder ritten dan gebruikelijk deze maand.', en: 'Possibly due to fewer trips than usual this month.' },
+  },
+  verzekeringen: {
+    hoger: { nl: 'Mogelijk door een aanpassing van de polis.', en: 'Possibly due to a change in the policy.' },
+    lager: { nl: 'Mogelijk door een terugbetaling of correctie op de premie.', en: 'Possibly due to a refund or correction on the premium.' },
+  },
+  advies: {
+    hoger: { nl: 'Mogelijk door extra advieswerk buiten de vaste afspraak.', en: 'Possibly due to extra advisory work outside the standing agreement.' },
+    lager: { nl: 'Mogelijk doordat een factuur nog niet is ontvangen.', en: 'Possibly because an invoice has not been received yet.' },
+  },
+  kantoor: {
+    hoger: { nl: 'Mogelijk door een eenmalige aanschaf van kantoorbenodigdheden.', en: 'Possibly due to a one-off purchase of office supplies.' },
+    lager: { nl: 'Mogelijk doordat een geplande aanschaf nog niet heeft plaatsgevonden.', en: 'Possibly because a planned purchase has not happened yet.' },
+  },
+  overig: {
+    hoger: { nl: 'Mogelijk door een incidentele post die niet in een andere categorie past.', en: 'Possibly due to a one-off item that does not fit another category.' },
+    lager: { nl: 'Mogelijk doordat een post dit keer in een andere categorie is geboekt.', en: 'Possibly because an item was booked under a different category this time.' },
+  },
 };
 
 export const CASHFLOW = {
