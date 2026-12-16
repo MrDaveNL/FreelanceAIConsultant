@@ -9,6 +9,7 @@ export const nl = {
     werkwijze: 'Werkwijze',
     inzichten: 'Inzichten',
     over: 'Over mij',
+    'tools-overview': 'Tools',
   },
   header: {
     navAria: 'Hoofdnavigatie',
