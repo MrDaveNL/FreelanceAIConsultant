@@ -611,11 +611,17 @@ $ git status
 On branch tool-ai-documentherkenning-demo
 nothing to commit, working tree clean
 ```
-(na de commit van deze fase, zie hieronder)
 
 ```
 $ git log --oneline -8
-<wordt aangevuld na de commit van deze fase>
+e41dbe3 Voer Fase 1 uit: documenten voor de AI documentherkenning demo
+f2cac06 Hernoem briefing 03 naar een enkele .md-extensie
+5c54bb0 Voer Fase 0 uit: inventarisatie voor de AI documentherkenning demo
+54a54e3 Voeg briefing 03 toe: AI documentherkenning demo
+6dab922 Voer Fase 4 uit: tracking en eindcontrole voor de AI finance dashboard demo
+fc88f8a Verwerk tekstcorrectieronde op de finance dashboard demo (NL en EN)
+ee205aa Voer Fase 3 uit: definitieve content, SEO en structured data voor de AI finance dashboard demo
+6621816 Herschrijf commentaarregel in ContactFormEn.astro zonder letterlijke script-tag (herstelpunt 3)
 ```
 
 ### Gevonden en opgeloste problemen tijdens het bouwen
