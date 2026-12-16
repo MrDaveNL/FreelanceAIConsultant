@@ -13,7 +13,8 @@
 //   automatiseren, boekhouding automatiseren, cashflow prognose
 //
 // Meta title (43 tekens): zie meta.title hieronder.
-// Meta description (147 tekens): zie meta.description hieronder.
+// Meta description (152 tekens): zie meta.description hieronder ("signaleringen", niet
+// "signalen", voor consistentie met de rest van de tekst - Dave's tekstronde, punt 6).
 //
 // Harde eis (briefing, Fase 2 en Fase 3): geen los cijfer in deze teksten. Elk getal dat de
 // bezoeker ziet komt uit src/data/tools/finance-dashboard-demo.json, ingevuld via '{token}'-
@@ -26,18 +27,18 @@ export const content = {
   meta: {
     title: 'Financieel dashboard met AI: bekijk de demo',
     description:
-      'Demo van een financieel dashboard met AI: facturen, debiteuren, cashflow en maandafsluiting van een fictief bedrijf, met vooraf berekende signalen.',
+      'Demo van een financieel dashboard met AI: facturen, debiteuren, cashflow en maandafsluiting van een fictief bedrijf, met vooraf berekende signaleringen.',
   },
   hero: {
     eyebrow: 'Demo',
     title: 'Financieel dashboard met AI: bekijk de demo',
     intro:
-      'Deze demo laat zien hoe een financieel dashboard met AI-ondersteuning eruitziet bij een fictief demobedrijf. Je ziet facturen, debiteuren, cashflow, afwijkingen en de maandafsluiting, steeds met een signalering, de reden erachter en de beslissing die bij een mens blijft liggen. Zo zie je wat AI in finance vandaag al kan, en wat met opzet mensenwerk blijft.',
+      'Deze demo laat zien hoe een financieel dashboard met AI-ondersteuning eruitziet bij een fictief demobedrijf. Je ziet facturen, debiteuren, cashflow, afwijkingen en de maandafsluiting, steeds met een signalering, de reden erachter en de beslissing die bij een mens blijft liggen. Zo zie je waar AI in finance werk kan overnemen, en wat bewust mensenwerk blijft.',
   },
   melding: {
     titel: 'Dit is een demo',
     tekst:
-      'Alle cijfers op deze pagina zijn fictief, van een verzonnen demobedrijf. De signaleringen zijn vooraf berekend, niet live gegenereerd door AI. Er wordt niets van je opgeslagen: deze pagina leest of verstuurt geen invoer, en gebruikt geen externe diensten.',
+      'Alle cijfers op deze pagina zijn fictief, van een verzonnen demobedrijf. De signaleringen zijn vooraf berekend, niet live gegenereerd door AI. De demo vraagt geen invoer en slaat niets van je op. Geef je toestemming voor statistieken, dan meet de site alleen dat de demo wordt bekeken.',
   },
   periode: {
     label: 'Maand',
@@ -48,7 +49,7 @@ export const content = {
     debiteurenOpenstaand: 'Openstaand bij debiteuren',
     betaaltermijn: 'Gemiddelde betaaltermijn',
     automatisch: 'Automatisch verwerkte facturen',
-    uurMaandafsluiting: 'Uur maandafsluiting, met AI-ondersteuning',
+    uurMaandafsluiting: 'Maandafsluiting met AI-ondersteuning',
     tovVorigeMaand: 'ten opzichte van vorige maand',
     geenVorigeMaand: 'eerste maand in deze demo, geen vergelijking',
   },
@@ -120,7 +121,7 @@ export const content = {
       bufferLabel: 'Minimale buffer',
       onderBufferLegendaLabel: 'Onder de buffer',
       samenvattingVerwachtSjabloon:
-        'Betalen klanten op tijd, dan blijft het saldo in alle {aantalWeken} prognoseweken boven de buffer van {buffer}.',
+        'Betalen klanten zoals nu, dan blijft het saldo in alle {aantalWeken} prognoseweken boven de buffer van {buffer}.',
       samenvattingVertraagdSjabloon:
         'Betalen klanten gemiddeld een week later, dan zakt het saldo in {aantalWekenOnderBuffer} van de {aantalWeken} weken onder de buffer van {buffer}.',
       tabelKopWeek: 'Week',
@@ -134,7 +135,7 @@ export const content = {
       detailKopBeslissing: 'Wat de mens beslist',
       signaalGesignaleerdSjabloon: 'In het scenario "{scenario}" zakt het saldo in {aantalWekenOnderBuffer} van de {aantalWeken} weken onder de buffer van {buffer}.',
       signaalWaarom: 'Klanten betalen gemiddeld later, terwijl de uitgaven (inkoop, loon, btw-afdracht) ongewijzigd doorlopen.',
-      signaalBeslissing: 'Bepaalt of, en hoe, hierop wordt bijgestuurd: bijvoorbeeld sneller incasseren, een betaling verschuiven of de bufferafspraak met de bank bespreken.',
+      signaalBeslissing: 'Bepaalt of, en hoe, hierop wordt bijgestuurd: bijvoorbeeld sneller incasseren, een betaling verschuiven of de kredietruimte met de bank bespreken.',
       geenSignaalSjabloon: 'In het scenario "{scenario}" blijft het saldo in alle {aantalWeken} weken boven de buffer van {buffer}.',
       onafhankelijkVanPeriode: 'Deze prognose geldt voor de komende weken, los van de maand die je hierboven kiest.',
     },
@@ -179,7 +180,7 @@ export const content = {
     titel: 'Wat deze demo laat zien, en wat erbij komt kijken',
     paragrafen: [
       'Deze demo toont vijf onderdelen van een financieel dashboard met AI: factuurverwerking, debiteuren, een cashflowprognose, afwijkingen in kosten en de maandafsluiting. De signaleringen zijn vooraf berekend voor een fictief demobedrijf, niet live gegenereerd, en de uren bij de maandafsluiting zijn een aanname voor deze demo, geen gemiddelde uit de praktijk.',
-      'In een echte situatie komt er meer bij kijken dan deze demo toont. Factuurverwerking automatiseren en boekhouding automatiseren met AI staan of vallen met de kwaliteit van de onderliggende data, de koppeling met je bestaande administratie en heldere afspraken over wie welke beslissing mag nemen. Deze demo geeft geen financieel, fiscaal of boekhoudkundig advies, geen garanties en geen marktcijfers.',
+      'In een echte situatie komt er meer bij kijken dan deze demo toont. Wie factuurverwerking wil automatiseren, of breder de boekhouding, is afhankelijk van de kwaliteit van de onderliggende data, de koppeling met de bestaande administratie en heldere afspraken over wie welke beslissing neemt. Deze demo geeft geen financieel, fiscaal of boekhoudkundig advies, geen garanties en geen marktcijfers.',
       'Een AI Strategy Sprint helpt bepalen welke signaleringen voor jouw organisatie waarde toevoegen, wat daarvoor aan data en koppelingen nodig is, en wie welke rol krijgt in de uiteindelijke werkwijze.',
     ],
   },
@@ -192,11 +193,11 @@ export const content = {
       ],
       [
         'Draait hier live AI?',
-        'Nee. De signaleringen die je ziet zijn vooraf berekend bij het maken van deze demo. Er wordt niets van je ingevoerd of opgeslagen, en er draait geen AI-model mee terwijl je de pagina bekijkt.',
+        'Nee. De signaleringen die je ziet zijn vooraf berekend bij het maken van deze demo. De demo vraagt geen invoer en slaat niets van je op, en er draait geen AI-model mee terwijl je de pagina bekijkt.',
       ],
       [
         'Met welke systemen kan dit werken?',
-        'Dit soort AI boekhouden werkt naast je bestaande boekhoudsoftware en facturatiesysteem, niet in plaats daarvan: AI leest en vergelijkt gegevens die al in die systemen staan.',
+        'Boekhouden met AI gebeurt naast je bestaande boekhoudsoftware en facturatiesysteem, niet in plaats daarvan: AI leest en vergelijkt gegevens die al in die systemen staan. Of dat bij jouw systemen kan, hangt af van de exports en koppelingen die ze bieden.',
       ],
       [
         'Wat blijft mensenwerk?',
@@ -233,7 +234,7 @@ export const content = {
       {
         id: 'governance',
         anchor: 'AI-governance zonder bureaucratie',
-        zin: 'beschrijft hoe je rollen en controle regelt zonder dat het logge bureaucratie wordt.',
+        zin: 'beschrijft hoe je rollen en controle regelt zonder dat het stroperig wordt.',
       },
       {
         id: 'business-case',

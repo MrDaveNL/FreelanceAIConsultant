@@ -334,3 +334,74 @@ tools-overzichtspagina, en "Het datafundament onder AI" naar de demo.
 - De acht linkvoorstellen zijn voorstellen, geen doorgevoerde wijziging aan de genoemde bestaande
   pagina's (AI ROI calculator, marktpagina Fintech, "Bedrijfsprocessen automatiseren met AI", "Het
   datafundament onder AI").
+
+## Tekstcorrectieronde (16 dec 2026)
+
+Losse correctieronde na review van Fase 3 door Dave, in een eigen commit. Scope: uitsluitend de
+16 genoemde tekstcorrecties, geen Fase 4-werk.
+
+### Verplicht
+
+- Demo-melding (NL en EN) herschreven: expliciet "vraagt geen invoer en slaat niets van je op",
+  plus een zin over statistieken-toestemming. De FAQ "Draait hier live AI?" (en EN-equivalent)
+  volgt nu dezelfde formulering, in plaats van de losse eerdere zin "Er wordt niets van je
+  ingevoerd of opgeslagen".
+- Cashflowscenario "op tijd" omgedoopt naar NL "Klanten betalen zoals nu" / EN "Customers pay as
+  they do now". Bron van het knoplabel is `src/lib/finance-dashboard-config.js`
+  (`CASHFLOW.scenarioLabels.verwacht`); na de wijziging is de dataset opnieuw gegenereerd met
+  `node scripts/generate-finance-dashboard-data.mjs`. De onafhankelijke sjabloonzin
+  `samenvattingVerwachtSjabloon` in beide contentbestanden is apart aangepast, want die wordt niet
+  uit de config afgeleid.
+- Twee zoektermzinnen herschreven (NL en EN): de uitlegparagraaf over wat een echte implementatie
+  vraagt, en het FAQ-antwoord over met welke systemen dit kan werken. EN volgt de drie opgegeven
+  woordsubstituties (punt 11): "stand or fall with" naar "depend on", "the connection to your
+  existing administration" naar "the integration with your existing accounting system".
+- RAG-blok (vraag, antwoord, vervolgvragen, bronregel) in beide talen toegevoegd aan
+  `planning/review-teksten-finance-dashboard-demo.md`. Bron ongewijzigd:
+  `src/data/rag/blokken/tools-finance-dashboard-demo.ts` / `-en.ts`.
+
+### Verbeteringen NL
+
+- Intro-slotzin, kerncijfer-label ("Maandafsluiting met AI-ondersteuning"), cashflow-beslissing
+  ("kredietruimte" i.p.v. "bufferafspraak"), meerLezen-governancezin ("stroperig" i.p.v. "logge
+  bureaucratie") aangepast zoals aangeleverd.
+- "Signalen" vervangen door "signaleringen" overal waar het nog afwisselend voorkwam: niet alleen
+  in de demo-tekst zelf, maar ook in `meta.description` van de demo en in de kaart-zin op de
+  tools-overzichtspagina (dezelfde inconsistentie, buiten de letterlijk genoemde bestanden maar
+  binnen de geest van punt 6).
+- Tools-overzichtspagina: H1 "Tools om zelf uit te proberen", `meta.description` zonder "Twee"
+  (title blijft ongewijzigd, zoals gevraagd).
+
+### Verbeteringen EN
+
+- "roles and control" naar "roles and controls", "without turning it into heavy bureaucracy" naar
+  "without the red tape", "for your own administration" naar "for your own finance function",
+  "Every decision named above a card" naar "Every decision named in the cards above".
+- Tools-overzichtspagina: H1 "Tools to try for yourself", kaart-zin "deviations" naar "cost
+  variances". `meta.description` ook hier zonder "Two", voor pariteit met de NL-wijziging (niet
+  letterlijk gevraagd voor EN, maar wel voor NL, en de twee beschrijvingen horen bij elkaar).
+
+### Linkvoorstel bijgewerkt (nog steeds niet uitgevoerd)
+
+- De twee voorstellen vanaf de marktpagina Fintech geschrapt.
+- "Bedrijfsprocessen automatiseren met AI": zin zonder aantal, nieuwe ankertekst "tools om zelf
+  uit te proberen" / "tools to try for yourself", in lijn met de nieuwe H1.
+- Nieuw voorstel toegevoegd: vanaf de dienstenpagina AI Strategy Sprint (NL en EN) naar de demo,
+  bij de bestaande "Ship & govern"-stap in `src/data/services.js` (rollen, meetpunten en
+  governance, inhoudelijk het dichtst bij wat de demo laat zien).
+- Resultaat: acht voorstellen in plaats van de eerdere acht (twee geschrapt, een herschreven, twee
+  nieuw), zie het bijgewerkte bestand en de bijgewerkte samenvatting in het reviewbestand.
+
+### Controles
+
+- `npm run build`: groen, 134 RAG-blokken, 0 fouten, 0 concepten.
+- `npm run check`: groen, 182 pagina's x 3 breedtes, 0 overflow; grafiek-overloopcontrole OK (de
+  langere scenario-knoppen passen zonder overloop, ook op 360px); contentscan: geen verboden
+  patronen.
+- `npm test`: 285/285 groen.
+- Schermafbeeldingen opnieuw gemaakt (360/768/1024/1440px, beide talen, beide scenario's), want de
+  knoptekst van het verwachte scenario is langer geworden. Visueel gecontroleerd op 360px: beide
+  knoppen passen elk op een eigen regel, geen overlap of afkapping.
+- Geen em dash of en dash in de gewijzigde bestanden (grep op alle aangepaste content- en
+  planningbestanden).
+- Geen push naar `main` of `cms`: deze commit blijft lokaal op de branch, zoals gevraagd.

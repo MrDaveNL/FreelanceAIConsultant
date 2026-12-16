@@ -37,7 +37,7 @@ export const content = {
   melding: {
     titel: 'This is a demo',
     tekst:
-      'Every figure on this page is fictional, from a made-up demo company. The signals are pre-computed, not generated live by AI. Nothing you do here is stored: this page does not read or send any input, and uses no external services.',
+      'Every figure on this page is fictional, from a made-up demo company. The signals are pre-computed, not generated live by AI. The demo asks for no input and stores nothing of yours. If you give consent for statistics, the site only measures that the demo is viewed.',
   },
   periode: {
     label: 'Month',
@@ -120,7 +120,7 @@ export const content = {
       bufferLabel: 'Minimum buffer',
       onderBufferLegendaLabel: 'Below the buffer',
       samenvattingVerwachtSjabloon:
-        'If customers pay on time, the balance stays above the buffer of {buffer} in all {aantalWeken} forecast weeks.',
+        'If customers pay as they do now, the balance stays above the buffer of {buffer} in all {aantalWeken} forecast weeks.',
       samenvattingVertraagdSjabloon:
         'If customers pay one week later on average, the balance drops below the buffer of {buffer} in {aantalWekenOnderBuffer} of the {aantalWeken} weeks.',
       tabelKopWeek: 'Week',
@@ -179,7 +179,7 @@ export const content = {
     titel: 'What this demo shows, and what it leaves out',
     paragrafen: [
       'This demo shows five parts of a finance dashboard with AI support: invoice processing, receivables, a cash flow forecast, cost variances and the month-end close. The signals are pre-computed for a fictional demo company, not generated live, and the hours in the month-end close are an assumption for this demo, not an average from practice.',
-      'A real situation involves more than this demo shows. Invoice processing automation and finance automation stand or fall with the quality of the underlying data, the connection to your existing administration, and clear agreements on who makes which decision. This demo is not financial, tax or accounting advice, carries no guarantees, and uses no market figures.',
+      'A real situation involves more than this demo shows. Automating invoice processing, or finance automation more broadly, depends on the quality of the underlying data, the integration with your existing accounting system, and clear agreements on who makes which decision. This demo is not financial, tax or accounting advice, carries no guarantees, and uses no market figures.',
       'An AI Strategy Sprint helps determine which signals add value for your organization, what data and connections that needs, and who takes which role in the resulting way of working.',
     ],
   },
@@ -192,15 +192,15 @@ export const content = {
       ],
       [
         'Does live AI run here?',
-        'No. The signals you see were pre-computed when this demo was built. Nothing you do is read or stored, and no AI model runs while you look at the page.',
+        'No. The signals you see were pre-computed when this demo was built. The demo asks for no input and stores nothing of yours, and no AI model runs while you look at the page.',
       ],
       [
         'Which systems can this work with?',
-        'This kind of AI finance automation works alongside your existing accounting software and invoicing system, not instead of it: AI reads and compares data that already lives in those systems.',
+        'AI-supported bookkeeping happens alongside your existing accounting software and invoicing system, not instead of it: AI reads and compares data that already lives in those systems. Whether that works with your systems depends on the exports and integrations they offer.',
       ],
       [
         'What stays human work?',
-        'Every decision named above a card: whether an invoice is correct, whether and how a receivable is followed up, whether to act on the cash flow forecast, and whether a cost variance is justified. AI flags and explains; a human decides.',
+        'Every decision named in the cards above: whether an invoice is correct, whether and how a receivable is followed up, whether to act on the cash flow forecast, and whether a cost variance is justified. AI flags and explains; a human decides.',
       ],
       [
         'Where do the month-end close hours come from?',
@@ -233,7 +233,7 @@ export const content = {
       {
         id: 'governance',
         anchor: 'AI governance without bureaucracy',
-        zin: 'describes how to arrange roles and control without turning it into heavy bureaucracy.',
+        zin: 'describes how to arrange roles and controls without the red tape.',
       },
       {
         id: 'business-case',
@@ -245,7 +245,7 @@ export const content = {
   cta: {
     eyebrow: 'Next step',
     title: 'Want to know if this works for your organization too?',
-    body: 'An AI Strategy Sprint turns this kind of signal into a strategy and roadmap for your own administration, with the decision-makers at the table.',
+    body: 'An AI Strategy Sprint turns this kind of signal into a strategy and roadmap for your own finance function, with the decision-makers at the table.',
     label: 'See the AI Strategy Sprint',
     note: 'No obligation',
     contactPrompt: 'Rather talk it through first?',

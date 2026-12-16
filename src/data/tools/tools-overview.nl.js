@@ -5,16 +5,16 @@
 //
 // Keywords (definitief, aangeleverd door Dave, 16 dec 2026): financieel dashboard, AI ROI
 // calculator, AI in finance.
-// Meta title (48 tekens) en meta description (127 tekens): zie meta hieronder, beide al binnen
-// de grens, ongewijzigd t.o.v. Fase 2.
+// Meta title (48 tekens) en meta description (122 tekens): zie meta hieronder. Description
+// herzien na Dave's tekstronde: geen "Twee" meer, zodat een derde tool de tekst niet breekt.
 export const content = {
   meta: {
     title: 'Tools: AI ROI calculator en financieel dashboard',
-    description: 'Twee gratis tools om zelf mee te rekenen en te bekijken: een AI ROI calculator en een demo van een financieel dashboard met AI.',
+    description: 'Gratis tools om zelf mee te rekenen en te bekijken: een AI ROI calculator en een demo van een financieel dashboard met AI.',
   },
   hero: {
     eyebrow: 'Tools',
-    title: 'Tools om zelf mee te rekenen en te bekijken',
+    title: 'Tools om zelf uit te proberen',
     intro: 'Een rekentool op basis van je eigen cijfers, en een demo met fictieve cijfers om te laten zien hoe een dashboard met AI-ondersteuning eruit kan zien.',
   },
   labelTool: 'Tool',
@@ -28,7 +28,7 @@ export const content = {
     },
     {
       naam: 'Financieel dashboard met AI',
-      zin: 'Bekijk een demo met fictieve cijfers van een financieel dashboard: facturen, debiteuren, cashflow, afwijkingen en de maandafsluiting, met vooraf berekende signalen.',
+      zin: 'Bekijk een demo met fictieve cijfers van een financieel dashboard: facturen, debiteuren, cashflow, afwijkingen en de maandafsluiting, met vooraf berekende signaleringen.',
       label: 'demo',
       routeId: 'tool-finance-dashboard-demo',
     },

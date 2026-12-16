@@ -170,7 +170,7 @@ export const CASHFLOW = {
   // Weergavenaam van de twee cashflowscenario's, voor gebruik in de dashboardpagina (Fase 2) en de
   // toelichting (Fase 3). Vast hier vastgelegd zodat de naam overal consistent is.
   scenarioLabels: {
-    verwacht: { nl: 'Op tijd betaald', en: 'Paid on time' },
+    verwacht: { nl: 'Klanten betalen zoals nu', en: 'Customers pay as they do now' },
     vertraagd: { nl: 'Klanten betalen gemiddeld een week later', en: 'Customers pay one week later on average' },
   },
   // Bandbreedte van de prognose: groeit per week (verder vooruit = onzekerder).

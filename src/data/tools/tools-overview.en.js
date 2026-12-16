@@ -5,16 +5,16 @@
 //
 // Keywords (finalized, supplied by Dave, 2026-12-16): AI finance dashboard, AI ROI calculator,
 // AI in finance.
-// Meta title (46 characters) and meta description (145 characters): see meta below, both
-// already within the limit, unchanged from Phase 2.
+// Meta title (46 characters) and meta description (141 characters): see meta below. Description
+// revised after Dave's copy round: no more "Two", so a third tool does not break the text.
 export const content = {
   meta: {
     title: 'Tools: AI ROI calculator and finance dashboard',
-    description: 'Two free tools to calculate with and look at: an AI ROI calculator and a demo of an AI-supported finance dashboard, built with fictional numbers.',
+    description: 'Free tools to calculate with and look at: an AI ROI calculator and a demo of an AI-supported finance dashboard, built with fictional numbers.',
   },
   hero: {
     eyebrow: 'Tools',
-    title: 'Tools to calculate with and look at',
+    title: 'Tools to try for yourself',
     intro: 'A calculator based on your own numbers, and a demo with fictional numbers showing what a dashboard with AI support can look like.',
   },
   labelTool: 'Tool',
@@ -28,7 +28,7 @@ export const content = {
     },
     {
       naam: 'AI finance dashboard',
-      zin: 'See a demo with fictional numbers of a finance dashboard: invoices, receivables, cash flow, deviations and the month-end close, with pre-computed signals.',
+      zin: 'See a demo with fictional numbers of a finance dashboard: invoices, receivables, cash flow, cost variances and the month-end close, with pre-computed signals.',
       label: 'demo',
       routeId: 'tool-finance-dashboard-demo',
     },

@@ -26,40 +26,24 @@ Geen van de voorgestelde zinnen bevat een em dash of en dash.
   bij een mens blijft. Omgekeerde link van de demo's eigen `meerLezen`-item naar de AI ROI
   calculator.
 
-## 2. Vanaf de marktpagina Fintech naar de finance dashboard demo
-
-- **Pagina NL**: `/nl/markten/fintech` (`src/content/pages/nl/markten/fintech/index.md`)
-- **Pagina EN**: `/markets/fintech` (`src/content/pages/en/markten/fintech/index.md`)
-- **Voorgestelde plek**: als losse zin in de sectie die voorbeelden van AI-toepassingen in de
-  financiele sector bespreekt.
-- **Exacte zin NL**: "Hoe zo'n signalering er in de praktijk uitziet, laat de demo van een
-  financieel dashboard met AI zien, met facturen, debiteuren, cashflow en de maandafsluiting van
-  een fictief bedrijf."
-- **Ankertekst NL**: "de demo van een financieel dashboard met AI"
-- **Exacte zin EN**: "What that kind of signal looks like in practice is shown in the demo of an
-  AI finance dashboard, with invoices, receivables, cash flow and the month-end close of a
-  fictional company."
-- **Ankertekst EN**: "the demo of an AI finance dashboard"
-- **Reden**: deze marktpagina bespreekt AI in de financiele sector in algemene termen; de demo
-  maakt dat concreet en tastbaar voor een bezoeker die al in die sector denkt.
-
-## 3. Vanaf de pagina over bedrijfsprocessen automatiseren naar de tools-overzichtspagina
+## 2. Vanaf de pagina over bedrijfsprocessen automatiseren naar de tools-overzichtspagina
 
 - **Pagina NL**: `/nl/ai-automatisering/bedrijfsprocessen-automatiseren-met-ai`
 - **Pagina EN**: `/ai-automation/automate-business-processes-with-ai`
 - **Voorgestelde plek**: als afsluitende zin van de sectie die voorbeelden van geautomatiseerde
   processen bespreekt, voor de bestaande call-to-action.
-- **Exacte zin NL**: "Twee gratis tools laten dit soort automatisering zelf zien: een rekentool
-  op basis van je eigen cijfers en een demo van een dashboard met AI-ondersteuning."
-- **Ankertekst NL**: "Twee gratis tools"
-- **Exacte zin EN**: "Two free tools show this kind of automation for yourself: a calculator
-  based on your own numbers and a demo of a dashboard with AI support."
-- **Ankertekst EN**: "Two free tools"
+- **Exacte zin NL**: "Gratis tools om zelf uit te proberen laten dit soort automatisering zelf
+  zien: een rekentool op basis van je eigen cijfers en een demo van een dashboard met
+  AI-ondersteuning."
+- **Ankertekst NL**: "tools om zelf uit te proberen"
+- **Exacte zin EN**: "Free tools to try for yourself show this kind of automation in action: a
+  calculator based on your own numbers and a demo of a dashboard with AI support."
+- **Ankertekst EN**: "tools to try for yourself"
 - **Reden**: deze pagina legt uit wat automatisering met AI oplevert in tekst; de link zet dat om
-  in iets dat een bezoeker zelf kan proberen, zonder een van de twee tools alvast te noemen (dat
-  doet de kaart op de overzichtspagina zelf al).
+  in iets dat een bezoeker zelf kan proberen. Geen aantal genoemd, zodat een latere derde tool de
+  zin niet breekt.
 
-## 4. Vanaf "Het datafundament onder AI" naar de finance dashboard demo
+## 3. Vanaf "Het datafundament onder AI" naar de finance dashboard demo
 
 - **Pagina NL**: `/nl/inzichten/het-datafundament-onder-ai`
 - **Pagina EN**: `/insights/the-data-foundation-under-ai`
@@ -74,6 +58,24 @@ Geen van de voorgestelde zinnen bevat een em dash of en dash.
 - **Ankertekst EN**: "The demo of an AI finance dashboard"
 - **Reden**: omgekeerde link van de demo's eigen `meerLezen`-item naar dit artikel; de demo's
   uitlegsectie noemt datakwaliteit al expliciet als voorwaarde voor een echte implementatie.
+
+## 4. Vanaf de dienstenpagina AI Strategy Sprint naar de finance dashboard demo
+
+- **Pagina NL**: `/nl/diensten/ai-strategy-sprint` (`src/data/services.js`, entry
+  `slug: 'ai-strategy-sprint'`, stap "Ship & govern" in `approach`)
+- **Pagina EN**: `/services/ai-strategy-sprint`, dezelfde stap in de Engelse vertaling van die
+  pagina
+- **Voorgestelde plek**: als extra zin achter de beschrijving van de stap "Ship & govern"
+  (rollen, meetpunten en governance), die inhoudelijk het dichtst bij deze demo staat.
+- **Exacte zin NL**: "Hoe dat eruitziet bij signaleringen in de praktijk, laat de demo van een
+  financieel dashboard met AI zien."
+- **Ankertekst NL**: "de demo van een financieel dashboard met AI"
+- **Exacte zin EN**: "What that looks like for signals in practice is shown in the demo of an AI
+  finance dashboard."
+- **Ankertekst EN**: "the demo of an AI finance dashboard"
+- **Reden**: de AI Strategy Sprint levert onder meer rollen en governance op; de demo toont
+  concreet hoe signaleringen, redenen en mensbeslissingen er in een dashboard uitzien, als
+  illustratie bij die stap. Omgekeerde link van de demo's eigen CTA naar deze dienst.
 
 Geen van deze vier voorstellen is doorgevoerd. Elk vraagt een aparte republish van de genoemde
 pagina, met diff, zodra Dave akkoord is.
