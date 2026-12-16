@@ -80,7 +80,9 @@ const schema = { '@context': 'https://schema.org', '@graph': graph };
       <ul class="checks">
         {content.meerLezen.items.map((item) => (
           <li>
-            {meerLezenHrefs[item.id] && <a href={meerLezenHrefs[item.id]}>{item.anchor}</a>} {item.zin}
+            {meerLezenHrefs[item.id] && (
+              <a href={meerLezenHrefs[item.id]} data-fd-roi-link={item.id === 'roi-calculator' ? '' : undefined}>{item.anchor}</a>
+            )} {item.zin}
           </li>
         ))}
       </ul>
@@ -89,6 +91,17 @@ const schema = { '@context': 'https://schema.org', '@graph': graph };
 
   <RagBlok pagina={PAGE_PATH} />
 </BaseLayout>
+<script>
+  // "doorklik naar de AI ROI calculator" (planning/briefing-02-ai-finance-dashboard-demo.md,
+  // Fase 4; planning/analytics-events.md). Geen bedragen of dataset-velden, alleen taal - altijd
+  // gepusht, los van consent (zie AnalyticsEvents.astro).
+  document.querySelectorAll('[data-fd-roi-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'fd_roi_calculator_click', language: 'nl' });
+    });
+  });
+</script>
 <style is:global>
 @media print {
   .site-header, .footer, .skip-link { display: none !important; }

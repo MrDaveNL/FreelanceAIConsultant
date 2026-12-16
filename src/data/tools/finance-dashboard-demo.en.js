@@ -37,7 +37,7 @@ export const content = {
   melding: {
     titel: 'This is a demo',
     tekst:
-      'Every figure on this page is fictional, from a made-up demo company. The signals are pre-computed, not generated live by AI. The demo asks for no input and stores nothing of yours. If you give consent for statistics, the site only measures that the demo is viewed.',
+      'Every figure on this page is fictional, from a made-up demo company. The signals are pre-computed, not generated live by AI. The demo asks for no input and stores nothing of yours. If you give consent for statistics, the site measures how the demo is used, for example which card, period or scenario you view, never the figures themselves.',
   },
   periode: {
     label: 'Month',

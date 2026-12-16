@@ -405,3 +405,183 @@ Losse correctieronde na review van Fase 3 door Dave, in een eigen commit. Scope:
 - Geen em dash of en dash in de gewijzigde bestanden (grep op alle aangepaste content- en
   planningbestanden).
 - Geen push naar `main` of `cms`: deze commit blijft lokaal op de branch, zoals gevraagd.
+
+## Fase 4 - Tracking en eindcontrole (afgerond, wacht op akkoord Dave)
+
+### Events
+
+Negen nieuwe dataLayer-events, gedocumenteerd in `planning/analytics-events.md`: zeven in het
+scriptblok van `src/components/FinanceDashboard.astro` (`fd_viewed`, `fd_period_changed`,
+`fd_scenario_changed`, `fd_detail_opened`, `fd_list_expanded`, `fd_table_view_opened`,
+`fd_print_view_opened`), een in de twee toolpagina's zelf (`fd_roi_calculator_click`, op de link
+naar de AI ROI calculator in "Meer lezen en verder kijken") en een op de twee
+toolsoverzichtspagina's (`tools_overview_card_click`, op een klik op een toolkaart). Parameters
+beperkt tot een vaste set van vijf sleutels: `event`, `language`, `card` (de vaste waarde van
+`data-fd-paneel`, bijv. `facturen`, of het `routeId` van een toolkaart), `period` (het maand-id uit
+de dataset, bijv. `2026-11`) en `scenario` (de vaste sleutel `verwacht`/`vertraagd`). Nooit een
+bedrag, klant-/leveranciersnummer of andere waarde uit de dataset, en geen status in de querystring
+of het fragment (deze demo heeft sowieso geen deelbare link, dus dat vraagstuk van de vorige tool
+speelt hier niet). Altijd gepusht, los van consent - Consent Mode in GTM bepaalt of er cookies bij
+geplaatst worden, zelfde afspraak als de bestaande events (`planning/analytics-events.md`, intro).
+
+Klikken op de CTA naar de AI Strategy Sprint en op de contactlink lopen via de bestaande
+`cta_click`/`contact_click`-events, niet via een nieuw event.
+
+### Demo-melding en FAQ (herstelpunt)
+
+De demo-melding beloofde sinds de tekstcorrectieronde letterlijk "dan meet de site alleen dat de
+demo wordt bekeken" (EN: "the site only measures that the demo is viewed"). Dat klopte niet meer
+zodra Fase 4 ook periode-, scenario-, detail-, lijst-, tabel- en printevents toevoegt. Hersteld naar
+een zin die overeenkomt met wat er nu daadwerkelijk gemeten wordt, zonder een technische opsomming:
+NL "dan meet de site hoe de demo wordt gebruikt, bijvoorbeeld welke kaart, periode of welk scenario
+je bekijkt, nooit de cijfers zelf", EN "the site measures how the demo is used, for example which
+card, period or scenario you view, never the figures themselves". Aangepast in
+`src/data/tools/finance-dashboard-demo.nl.js`/`.en.js` en in het reviewbestand. De FAQ "Draait hier
+live AI?" (en EN-equivalent) claimt niets over wat er gemeten wordt - die tekst ("vraagt geen invoer
+en slaat niets van je op") klopt al en is ongewijzigd.
+
+### Eindcontrole
+
+- `scripts/finance-dashboard-tracking.test.mjs` (nieuw, 8 tests): scant de daadwerkelijke bron
+  van `FinanceDashboard.astro`, de twee toolpagina's en de twee toolsoverzichtspagina's (geen
+  herimplementatie). Bewijst: alle negen events zijn aanwezig; elk event gebruikt alleen de vijf
+  toegestane sleutels; geen enkel event bevat een van de dataset-/configuratievelden uit
+  `finance-dashboard-view.js`/`finance-dashboard-config.js` (bedrag, leverancierNummer,
+  klantNummer, saldo, werkelijk, budget, enz.) of een URL-fragment (`location.`, `href`,
+  `page_location`); `FinanceDashboard.astro` bevat nergens `location.search`, `location.hash`,
+  `pushState`, `replaceState` of `URLSearchParams`; de bestaande `cta_click`/`contact_click`-events
+  in `AnalyticsEvents.astro` blijven ongewijzigd (nog steeds drie push-blokken, geen URL).
+- `npm run build`: groen, 134 RAG-blokken, 0 fouten, 0 concepten.
+- `npm run check`: groen, 182 pagina's x 3 breedtes, 0 overflow; grafiek-overloopcontrole OK;
+  contentscan (`scripts/check-tool-content.mjs`, nu ook over de bijgewerkte `melding.tekst`): geen
+  verboden patronen.
+- `npm test`: 293/293 groen (285 bestaand + 8 nieuw in `finance-dashboard-tracking.test.mjs`).
+- Handmatig gecontroleerd in de gebouwde HTML/JS (`dist/`): alle zeven dashboard-events staan in
+  `dist/_astro/FinanceDashboard.astro_astro_type_script_index_0_lang.*.js`; `fd_roi_calculator_click`
+  staat in beide toolpagina's; `tools_overview_card_click` en de `data-tools-card`-waarden
+  (`tool-ai-roi-calculator`, `tool-finance-dashboard-demo`) staan in beide overzichtspagina's; de
+  bijgewerkte melding-tekst staat in de gebouwde HTML van beide toolpagina's, in beide talen.
+- Geen em dash of en dash in de gewijzigde bestanden.
+- `git status`: schoon na de commit van deze fase (zie hieronder).
+
+### Wat ik niet heb kunnen testen (Dave's controle)
+
+- **GTM-preview en GA4-realtime/DebugView.** Ik heb geen toegang tot de GTM-container of het GA4-
+  property; de events zijn alleen bewezen in de dataLayer/broncode, niet in GTM of GA4 zelf.
+- **Toetsenbord en schermlezer.** Zie de aparte lijst hieronder: geen van beide is automatisch
+  getest.
+- **Gedrag van `fd_viewed` op een echt, klein beeldscherm.** De drempel (25% zichtbaar) is
+  functioneel getest door de logica te lezen, niet door daadwerkelijk te scrollen op een telefoon.
+
+### Voor Dave: wat in GTM in te richten
+
+Voor elk van de negen events (zie `planning/analytics-events.md` voor de volledige tabel met
+parameters per event):
+
+1. **Negen Custom Event-triggers**, event name = de letterlijke eventnaam: `fd_viewed`,
+   `fd_period_changed`, `fd_scenario_changed`, `fd_detail_opened`, `fd_list_expanded`,
+   `fd_table_view_opened`, `fd_print_view_opened`, `fd_roi_calculator_click`,
+   `tools_overview_card_click`.
+2. **Data Layer Variables** voor `language`, `card`, `period` en `scenario` (als die nog niet
+   bestaan uit de AI ROI calculator-events - `language` en `scenario` zijn daar al aangemaakt,
+   `card` en `period` zijn nieuw voor deze tool).
+3. **Negen GA4-eventtags**, elk met dezelfde eventnaam als de trigger en alleen de parameters die
+   voor dat event gelden (zie de tabel in `planning/analytics-events.md`): `fd_viewed` en
+   `fd_roi_calculator_click`/`tools_overview_card_click` krijgen respectievelijk alleen `language`,
+   en `language`+`card`; `fd_period_changed` krijgt `language`+`period`; `fd_scenario_changed` en
+   `fd_table_view_opened`/`fd_detail_opened`/`fd_list_expanded` krijgen `language`+`card`(+`scenario`
+   voor het scenario-event); `fd_print_view_opened` krijgt `language`+`period`+`scenario`.
+4. **Geen van deze negen als key event markeren** - dat blijft `generate_lead`, zelfde als bij de
+   AI ROI calculator-events.
+5. **Consent-instelling per tag**: dezelfde "Consent Settings" (analytics_storage required) als op
+   de bestaande GA4-eventtags, zodat deze negen pas echt vuren richting GA4 als een bezoeker
+   toestemming heeft gegeven - de dataLayer-push zelf gebeurt altijd, de GA4-tag mag dat niet.
+
+**Teststappen in GTM-preview:**
+- Open `/tools/ai-finance-dashboard` (of de NL-variant) met GTM-preview aan, scroll het dashboard
+  in beeld: `fd_viewed` moet precies 1x verschijnen, met alleen `language`.
+- Klik een andere periodeknop: `fd_period_changed` met `period` gelijk aan het maand-id van de
+  nieuw gekozen maand (niet de labeltekst). Klik de al actieve knop: geen event.
+- Klik het andere cashflowscenario: `fd_scenario_changed` met `card: "cashflow"` en `scenario` gelijk
+  aan `verwacht` of `vertraagd`. Klik het al actieve tabblad: geen event.
+- Klik een rij in de facturen-, debiteuren- of afwijkingenlijst die een detail opent:
+  `fd_detail_opened` met `card` gelijk aan het paneel. Klik dezelfde rij nogmaals (sluiten): geen
+  nieuw event.
+- Klik "Toon alle N" onder een lijst: `fd_list_expanded` met de juiste `card`.
+- Open "Bekijk als tabel" bij cashflow of maandafsluiting: `fd_table_view_opened` met de juiste
+  `card`. Sluit het weer: geen nieuw event.
+- Klik de printknop: `fd_print_view_opened` vuurt met de huidige `period` en `scenario`, vóór het
+  printvenster opent.
+- Klik de link naar de AI ROI calculator onder "Meer lezen en verder kijken": `fd_roi_calculator_click`
+  met alleen `language`.
+- Open `/tools` of `/nl/tools` en klik op een van de twee toolkaarten: `tools_overview_card_click`
+  met `card` gelijk aan `tool-ai-roi-calculator` of `tool-finance-dashboard-demo`.
+- Controleer in elk van de bovenstaande payloads dat er geen bedrag, klant-/leveranciersnummer of
+  ander dataset-veld in de parameters staat (alleen `language`, `card`, `period`, `scenario`).
+
+### Livegang-checklist
+
+**Nieuwe URL's die erbij komen:** `/tools/ai-finance-dashboard`, `/nl/tools/financieel-dashboard-met-ai`,
+`/tools`, `/nl/tools` (alle vier al `live.en: true` in `src/data/routes.ts`, gebouwd en gecontroleerd
+door `planning/check-sitemap.mjs`/`check-dist.mjs`, dus ze komen automatisch in de sitemap terecht
+zodra deze branch live gaat).
+
+**Wat er verandert in de navigatie:** het menu-item "Tools" (NL en EN) is in een eerdere fase al
+toegevoegd aan `src/components/Header.astro`/`dict.nl.ts`/`dict.en.ts` en linkt naar
+`/tools`/`/nl/tools`. Dat is dus al onderdeel van deze branch, niet van deze Fase 4-sessie, maar
+komt wel tegelijk live.
+
+**Wat te controleren na de deploy:**
+1. GTM-preview op de live omgeving: alle negen events uit de teststappen hierboven, met de echte
+   productie-GTM-container.
+2. GA4 DebugView of realtime-rapport: de negen eventnamen komen aan, met de verwachte parameters,
+   pas nadat je zelf toestemming voor statistieken hebt gegeven (test ook de weigering: dan mag er
+   niets in GA4 verschijnen, ook al staat de push wel in de dataLayer).
+3. De bijgewerkte demo-melding (NL en EN) staat zichtbaar boven het dashboard, ook met geweigerde
+   cookietoestemming (de banner zelf is geen cookie-afhankelijke tekst).
+4. De acht linkvoorstellen in `planning/voorstel-interne-links-finance-dashboard-demo.md` zijn nog
+   niet doorgevoerd - dat blijft een aparte beslissing per link.
+5. Sitemap en canonical/hreflang van de vier nieuwe URL's op de live domeinnaam (automatisch via
+   `routes.ts`, maar een visuele controle op de live sitemap.xml is goedkoop).
+6. Printweergave van beide toolpagina's op de live omgeving (geen `@media print`-regressie door een
+   CDN/cache-laag die scripts anders laadt dan lokaal).
+
+### Handmatige testlijst: toetsenbord en schermlezer (niet automatisch getest)
+
+Per kaart, met de toetsen die iets moeten doen. Uit te voeren door Dave, op zowel de NL- als de
+EN-pagina, minstens één keer met een schermlezer aan (NVDA of VoiceOver) en los daarvan met alleen
+het toetsenbord (schermlezer uit) om te zien of de focus zelf ook logisch loopt.
+
+| Kaart/element | Toets | Verwacht gedrag |
+| --- | --- | --- |
+| Periode (bovenaan) | Tab | Focus loopt door de drie maandknoppen in volgorde. |
+| Periode | Enter of Spatie | Selecteert die maand; `aria-pressed="true"` verschuift; schermlezer meldt "ingedrukt"/"niet ingedrukt" plus het maandlabel; alle kaarten verversen. |
+| Factuurverwerking | Tab | Focus loopt door de rijen van de uitzonderingenlijst (elke rij met een detail heeft `tabindex="0"`). |
+| Factuurverwerking | Enter of Spatie op een rij | Opent het detail (3 regels: gesignaleerd/waarom/beslissing) onder die rij; schermlezer meldt `aria-expanded="true"` en leest de nieuwe rij voor. Nogmaals Enter/Spatie sluit het weer. |
+| Factuurverwerking | Tab naar "Toon alle N" (indien zichtbaar), Enter/Spatie | Toont de verborgen extra rijen; de knop verdwijnt (`hidden`). |
+| Debiteuren | zelfde drie als Factuurverwerking | zelfde gedrag, op de prioriteitenlijst. |
+| Cashflow | Tab naar de twee scenario-tabbladen, Enter/Spatie | Wisselt scenario; `aria-pressed` verschuift; grafiek, samenvatting en eventueel het signaal verversen; schermlezer meldt de knoplabel en de ingedrukt-status. |
+| Cashflow | Tab naar "Bekijk als tabel" (summary), Enter/Spatie | Open/sluit de tabel; schermlezer meldt "uitgevouwen"/"samengevouwen" via het native `<details>`-element, geen extra ARIA nodig. |
+| Afwijkingen | zelfde rij-/toon-alle-gedrag als Factuurverwerking | zelfde gedrag, op de kostenlijst. |
+| Maandafsluiting | Tab naar "Bekijk als tabel", Enter/Spatie | zelfde gedrag als bij Cashflow. |
+| Onderaan de pagina | Tab naar de printknop, Enter/Spatie | Opent het printvenster; schermlezer meldt de knoplabel. |
+| "Meer lezen en verder kijken" | Tab naar de link naar de AI ROI calculator, Enter | Navigeert naar de AI ROI calculator-pagina (zelfde taal). |
+| Elke grafiek (`<svg role="img">`) | Schermlezer, niet met Tab (grafiek zelf is niet interactief) | Schermlezer leest de `aria-describedby`-tekst (het tekstalternatief) voor zodra de kaart aan de beurt is; de grafiek zelf wordt niet apart genoemd als los interactief element. |
+| Toolsoverzicht (`/tools`, `/nl/tools`) | Tab naar een toolkaart, Enter | Navigeert naar die tool; de hele kaart is één link (titel, zin en pijl worden niet los voorgelezen als aparte links). |
+
+### Open punten die na livegang blijven liggen
+
+1. **GTM/GA4-inrichting zelf** - code pusht de events, maar zonder de triggers/tags/variabelen
+   hierboven komt er niets in GA4 terecht.
+2. **De acht linkvoorstellen** (`planning/voorstel-interne-links-finance-dashboard-demo.md`) zijn
+   nog niet doorgevoerd; elk vraagt een apart akkoord omdat het een bestaand bestand raakt (harde
+   regel 1).
+3. **Handmatige toetsenbord- en schermlezertest** hierboven: nog niet uitgevoerd, alleen de
+   onderliggende ARIA-structuur is gelezen en akkoord bevonden met de logica van het script.
+4. **`fd_viewed`-drempel (25% zichtbaar)** is een aanname, niet met Dave afgestemd; als de
+   GTM-preview op een telefoon laat zien dat dit te vroeg of te laat vuurt, is dat een kleine
+   configuratiewaarde in `FinanceDashboard.astro` om aan te passen, geen herontwerp.
+5. **Consent-instelling per nieuwe GA4-tag** (punt 5 van de GTM-lijst hierboven) is een handeling in
+   GTM zelf, niet in deze code - zonder die instelling vuren de tags ook zonder toestemming.
+6. Geen push naar `main` of `cms`: deze fase blijft lokaal op de branch. Dave reviewt en merget
+   zelf, zoals bij elke eerdere fase.

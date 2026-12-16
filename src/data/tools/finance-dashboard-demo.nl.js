@@ -38,7 +38,7 @@ export const content = {
   melding: {
     titel: 'Dit is een demo',
     tekst:
-      'Alle cijfers op deze pagina zijn fictief, van een verzonnen demobedrijf. De signaleringen zijn vooraf berekend, niet live gegenereerd door AI. De demo vraagt geen invoer en slaat niets van je op. Geef je toestemming voor statistieken, dan meet de site alleen dat de demo wordt bekeken.',
+      'Alle cijfers op deze pagina zijn fictief, van een verzonnen demobedrijf. De signaleringen zijn vooraf berekend, niet live gegenereerd door AI. De demo vraagt geen invoer en slaat niets van je op. Geef je toestemming voor statistieken, dan meet de site hoe de demo wordt gebruikt, bijvoorbeeld welke kaart, periode of welk scenario je bekijkt, nooit de cijfers zelf.',
   },
   periode: {
     label: 'Maand',

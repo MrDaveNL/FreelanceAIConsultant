@@ -1,9 +1,10 @@
 # Review: alle zichtbare teksten, AI finance dashboard demo (Fase 3)
 
 Platte tekst, per taal, voor review door Dave. planning/briefing-02-ai-finance-dashboard-demo.md,
-Fase 3, bijgewerkt na de tekstcorrectieronde. Bron: `src/data/tools/finance-dashboard-demo.nl.js`,
-`.en.js`, `src/data/tools/tools-overview.nl.js`, `.en.js` (de teksten hieronder zijn letterlijk uit
-die bestanden gehaald, niet overgetypt).
+Fase 3, bijgewerkt na de tekstcorrectieronde en na de demo-melding-correctie in Fase 4 (zie
+planning/decisions-finance-dashboard-demo.md, Fase 4, "Demo-melding en FAQ"). Bron:
+`src/data/tools/finance-dashboard-demo.nl.js`, `.en.js`, `src/data/tools/tools-overview.nl.js`,
+`.en.js` (de teksten hieronder zijn letterlijk uit die bestanden gehaald, niet overgetypt).
 
 Sjablonen met `{token}` staan er zoals ze in de content staan: het token wordt pas bij het bouwen
 van de pagina met een cijfer uit de dataset gevuld (zie `vulSjabloon` in `FinanceDashboard.astro`).
@@ -25,7 +26,7 @@ Geen em dash in dit bestand.
 
 ### Melding (demo-banner)
 - Dit is een demo
-- Alle cijfers op deze pagina zijn fictief, van een verzonnen demobedrijf. De signaleringen zijn vooraf berekend, niet live gegenereerd door AI. De demo vraagt geen invoer en slaat niets van je op. Geef je toestemming voor statistieken, dan meet de site alleen dat de demo wordt bekeken.
+- Alle cijfers op deze pagina zijn fictief, van een verzonnen demobedrijf. De signaleringen zijn vooraf berekend, niet live gegenereerd door AI. De demo vraagt geen invoer en slaat niets van je op. Geef je toestemming voor statistieken, dan meet de site hoe de demo wordt gebruikt, bijvoorbeeld welke kaart, periode of welk scenario je bekijkt, nooit de cijfers zelf.
 
 ### Kerncijfers (labels)
 - Omzet
@@ -113,7 +114,7 @@ Geen em dash in dit bestand.
 
 ### Melding (demo-banner)
 - This is a demo
-- Every figure on this page is fictional, from a made-up demo company. The signals are pre-computed, not generated live by AI. The demo asks for no input and stores nothing of yours. If you give consent for statistics, the site only measures that the demo is viewed.
+- Every figure on this page is fictional, from a made-up demo company. The signals are pre-computed, not generated live by AI. The demo asks for no input and stores nothing of yours. If you give consent for statistics, the site measures how the demo is used, for example which card, period or scenario you view, never the figures themselves.
 
 ### Kerncijfers (labels)
 - Revenue

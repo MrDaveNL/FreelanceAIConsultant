@@ -262,8 +262,30 @@ const payload = { dataset, content, locale };
   document.querySelectorAll('[data-fd-root]').forEach((root) => {
     const { dataset: fdDataset, content, locale } = JSON.parse(root.getAttribute('data-payload'));
 
+    // Tracking (planning/briefing-02-ai-finance-dashboard-demo.md, Fase 4; naamgeving en
+    // parameters volgens planning/analytics-events.md). Nooit een cijfer, naam of ander veld uit
+    // de dataset: alleen taal, kaartnaam (data-fd-paneel) en de gekozen periode/scenario (het
+    // maand-id resp. de vaste scenariosleutel, geen bedrag). Altijd gepusht, los van consent - zie
+    // AnalyticsEvents.astro en planning/analytics-events.md voor die afspraak.
+    function pushEvent(event, extra = {}) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event, language: locale, ...extra });
+    }
+
     let huidigeMaandIndex = fdDataset.maanden.length - 1;
     let huidigScenario = 'verwacht';
+
+    // "demo bekeken": 1x per paginabezoek, zodra het dashboard in beeld komt.
+    let fdBekekenGemeld = false;
+    if ('IntersectionObserver' in window) {
+      const fdZichtbaarheid = new IntersectionObserver((entries) => {
+        if (fdBekekenGemeld || !entries.some((entry) => entry.isIntersecting)) return;
+        fdBekekenGemeld = true;
+        pushEvent('fd_viewed');
+        fdZichtbaarheid.disconnect();
+      }, { threshold: 0.25 });
+      fdZichtbaarheid.observe(root);
+    }
 
     const maandKnoppen = [...root.querySelectorAll('[data-fd-maand-knop]')];
     const scenarioKnoppen = [...root.querySelectorAll('[data-fd-scenario-knop]')];
@@ -339,6 +361,7 @@ const payload = { dataset, content, locale };
         if (index === huidigeMaandIndex) return;
         huidigeMaandIndex = index;
         render();
+        pushEvent('fd_period_changed', { period: fdDataset.maanden[index].id });
       });
     });
 
@@ -351,6 +374,7 @@ const payload = { dataset, content, locale };
         const cashflowPaneel = root.querySelector('[data-fd-paneel="cashflow"]');
         const resultaat = bouwCashflowPaneel(fdDataset, content, locale, huidigScenario);
         vulChart(cashflowPaneel, resultaat);
+        pushEvent('fd_scenario_changed', { card: 'cashflow', scenario: huidigScenario });
 
         const signaalWrap = cashflowPaneel.querySelector('[data-fd-signaal]');
         if (signaalWrap) {
@@ -389,7 +413,21 @@ const payload = { dataset, content, locale };
       sluitAndereDetails(tabel, rij);
       rij.setAttribute('aria-expanded', String(!wasOpen));
       if (detail) detail.hidden = wasOpen;
+      if (!wasOpen) {
+        const paneelEl = rij.closest('[data-fd-paneel]');
+        if (paneelEl) pushEvent('fd_detail_opened', { card: paneelEl.getAttribute('data-fd-paneel') });
+      }
     }
+
+    // "tabelweergave van een grafiek geopend": de <details class="fd-tabel-toggle"> bij cashflow
+    // en maandafsluiting. Het 'toggle'-event vuurt bij openen én sluiten; alleen openen telt.
+    root.querySelectorAll('.fd-tabel-toggle').forEach((details) => {
+      details.addEventListener('toggle', () => {
+        if (!details.open) return;
+        const paneelEl = details.closest('[data-fd-paneel]');
+        if (paneelEl) pushEvent('fd_table_view_opened', { card: paneelEl.getAttribute('data-fd-paneel') });
+      });
+    });
 
     root.addEventListener('click', (e) => {
       const rij = e.target.closest('[data-fd-rij]');
@@ -399,6 +437,8 @@ const payload = { dataset, content, locale };
         const wrap = toonAlleBtn.closest('[data-fd-lijst]');
         wrap.querySelectorAll('[data-fd-extra]').forEach((el) => { el.hidden = false; });
         toonAlleBtn.hidden = true;
+        const paneelEl = toonAlleBtn.closest('[data-fd-paneel]');
+        if (paneelEl) pushEvent('fd_list_expanded', { card: paneelEl.getAttribute('data-fd-paneel') });
       }
     });
 
@@ -411,7 +451,10 @@ const payload = { dataset, content, locale };
     });
 
     if (printBtn) {
-      printBtn.addEventListener('click', () => window.print());
+      printBtn.addEventListener('click', () => {
+        pushEvent('fd_print_view_opened', { period: fdDataset.maanden[huidigeMaandIndex].id, scenario: huidigScenario });
+        window.print();
+      });
     }
   });
 </script>
