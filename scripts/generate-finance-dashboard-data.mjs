@@ -155,9 +155,23 @@ function maandenEindigendBij(peildatumIso, aantal) {
   return out;
 }
 
-function genereerFacturen(rng, omzet) {
+// Trekt het uitzonderingspercentage per maand, en breekt een toevallige stijgende of dalende
+// lijn over de maanden doelbewust open: het aandeel automatisch verwerkte facturen (1 -
+// uitzonderingPercentage) moet schommelen, niet trenden (Herstelpunt Fase 1, punt 4).
+function genereerUitzonderingPercentages(rng, aantalMaanden) {
+  const percentages = Array.from({ length: aantalMaanden }, () =>
+    randFloat(rng, FACTUREN.uitzonderingPercentageMin, FACTUREN.uitzonderingPercentageMax)
+  );
+  const stijgend = percentages.every((p, i) => i === 0 || p >= percentages[i - 1]);
+  const dalend = percentages.every((p, i) => i === 0 || p <= percentages[i - 1]);
+  if (aantalMaanden > 2 && (stijgend || dalend)) {
+    [percentages[0], percentages[1]] = [percentages[1], percentages[0]];
+  }
+  return percentages;
+}
+
+function genereerFacturen(rng, omzet, uitzonderingPercentage) {
   const aantalTotaal = Math.round(FACTUREN.gemiddeldPerMaand * (1 + randFloat(rng, -0.05, 0.05)));
-  const uitzonderingPercentage = randFloat(rng, FACTUREN.uitzonderingPercentageMin, FACTUREN.uitzonderingPercentageMax);
   const aantalUitzonderingen = Math.round(aantalTotaal * uitzonderingPercentage);
   const aantalAutomatisch = aantalTotaal - aantalUitzonderingen;
 
@@ -196,13 +210,15 @@ function genereerFacturen(rng, omzet) {
 }
 
 function genereerDebiteuren(rng, omzet, maandEinde) {
-  const betaaltermijnDagen = Math.round(DEBITEUREN.betaaltermijnDagen * (1 + randFloat(rng, -0.1, 0.12)));
+  const betaaltermijnDagen = randInt(rng, DEBITEUREN.betaaltermijnDagenMin, DEBITEUREN.betaaltermijnDagenMax);
   const totaalOpenstaand = Math.round(omzet * (betaaltermijnDagen / 30));
   const aantalOpenPosten = Math.round(DEBITEUREN.aantalOpenPostenGemiddeld * (1 + randFloat(rng, -0.08, 0.08)));
 
-  const basisGewichten = { '0-30': 0.55, '31-60': 0.25, '61-90': 0.12, '91-plus': 0.08 };
+  // Kleine schommeling (+/- 0,015) rond de basisgewichten uit de config. De afstand tussen de
+  // basisgewichten is bewust groter dan twee keer deze schommeling, zodat de volgorde (elke klasse
+  // kleiner dan de vorige) ook na afronding op hele euro's altijd intact blijft.
   const gewichtenRuw = Object.fromEntries(
-    Object.entries(basisGewichten).map(([k, w]) => [k, Math.max(0.02, w + randFloat(rng, -0.03, 0.03))])
+    Object.entries(DEBITEUREN.ouderdomGewicht).map(([k, w]) => [k, Math.max(0.01, w + randFloat(rng, -0.015, 0.015))])
   );
   const som = Object.values(gewichtenRuw).reduce((a, b) => a + b, 0);
   const gewichten = Object.fromEntries(Object.entries(gewichtenRuw).map(([k, w]) => [k, w / som]));
@@ -283,25 +299,45 @@ function genereerMaandafsluiting() {
   };
 }
 
+// Een loonweek is de week waarin de laatste dag van een kalendermaand valt (vaste, uitlegbare
+// keuze: loon wordt aan het einde van de kalendermaand betaald).
+function isLoonweek(startDatumIso) {
+  for (let d = 0; d < 7; d++) {
+    const dagIso = addDays(startDatumIso, d);
+    const volgendeDagIso = addDays(dagIso, 1);
+    if (maandIndexVanDatum(volgendeDagIso) !== maandIndexVanDatum(dagIso)) return true;
+  }
+  return false;
+}
+
 function genereerCashflow(rng) {
   const weekOmzetBasis = (datumIso) => (BEDRIJF.omzetJaar / 52) * SEIZOENSFACTOR[maandIndexVanDatum(datumIso)];
-
-  // 'gepland[idx]' is het bedrag dat op dat moment zou binnenkomen als de klant op tijd betaalt.
-  // idx 0 en 1 liggen vóór het prognosevenster (nodig om scenario 'vertraagd' in de eerste twee
-  // weken te kunnen vullen); idx 2..14 zijn de 13 prognoseweken zelf (idx - 2 = weekIndex).
-  const weekDatum = (idx) => addDays(PEILDATUM, 1 + 7 * (idx - 2));
-  const gepland = [];
-  for (let idx = 0; idx < AANTAL_PROGNOSEWEKEN + CASHFLOW.vertragingWeken; idx++) {
-    gepland.push(Math.round(weekOmzetBasis(weekDatum(idx)) * (1 + randFloat(rng, -0.1, 0.1))));
-  }
+  const weekDatum = (weekIndex) => addDays(PEILDATUM, 1 + 7 * weekIndex);
 
   const weken = [];
   const uitgaven = [];
+  const ontvangstenVerwacht = [];
   for (let i = 0; i < AANTAL_PROGNOSEWEKEN; i++) {
-    const datum = weekDatum(i + 2);
+    const datum = weekDatum(i);
     weken.push({ weekIndex: i, startDatum: datum });
-    uitgaven.push(Math.round(weekOmzetBasis(datum) * 0.85 * (1 + randFloat(rng, -0.08, 0.08))));
+    const basis = weekOmzetBasis(datum);
+    ontvangstenVerwacht.push(Math.round(basis * (1 + randFloat(rng, -0.1, 0.1))));
+
+    const inkoop = Math.round(basis * CASHFLOW.wekelijkseInkoopAandeel * (1 + randFloat(rng, -0.05, 0.05)));
+    const loon = isLoonweek(datum) ? CASHFLOW.loonbetalingPerMaand : 0;
+    const btw = i === CASHFLOW.btwAfdrachtWeekIndex ? CASHFLOW.btwAfdrachtBedrag : 0;
+    uitgaven.push(inkoop + loon + btw);
   }
+
+  // Vertraagd scenario: in de eerste 'vertragingWeken' weken komt een deel van de verwachte
+  // ontvangsten niet binnen dit venster van 13 weken binnen (de rest van de achterstand ligt
+  // buiten de prognose). Daarna lopen de ontvangsten weer gelijk aan het verwachte scenario, maar
+  // het eerder ontstane tekort blijft meetellen in het saldo (geen inhaalslag binnen dit venster).
+  // Zo is de ontvangst - en dus het saldo - in het vertraagde scenario in elke week lager dan of
+  // gelijk aan het verwachte scenario, nooit hoger.
+  const ontvangstenVertraagd = ontvangstenVerwacht.map((bedrag, i) =>
+    i < CASHFLOW.vertragingWeken ? Math.round(bedrag * (1 - CASHFLOW.vertragingTekortAandeel)) : bedrag
+  );
 
   function bouwScenario(ontvangstenReeks) {
     const regels = [];
@@ -326,11 +362,9 @@ function genereerCashflow(rng) {
     return { weken: regels };
   }
 
-  const ontvangstenVerwacht = gepland.slice(2);
-  const ontvangstenVertraagd = gepland.slice(0, AANTAL_PROGNOSEWEKEN);
-
   return {
     weken,
+    minimaleBuffer: CASHFLOW.minimaleBuffer,
     scenarios: {
       verwacht: bouwScenario(ontvangstenVerwacht),
       vertraagd: bouwScenario(ontvangstenVertraagd),
@@ -341,12 +375,13 @@ function genereerCashflow(rng) {
 export function genereerDataset() {
   const rng = mulberry32(SEED);
   const maandafsluiting = genereerMaandafsluiting();
+  const uitzonderingPercentages = genereerUitzonderingPercentages(rng, AANTAL_AFGESLOTEN_MAANDEN);
 
-  const maanden = maandenEindigendBij(PEILDATUM, AANTAL_AFGESLOTEN_MAANDEN).map(({ jaar, maandIndex0 }) => {
+  const maanden = maandenEindigendBij(PEILDATUM, AANTAL_AFGESLOTEN_MAANDEN).map(({ jaar, maandIndex0 }, i) => {
     const maandEinde = eindeVanMaand(jaar, maandIndex0);
     const omzetBasis = (BEDRIJF.omzetJaar / 12) * SEIZOENSFACTOR[maandIndex0];
     const omzet = Math.round(omzetBasis * (1 + randFloat(rng, -0.03, 0.03)));
-    const facturen = genereerFacturen(rng, omzet);
+    const facturen = genereerFacturen(rng, omzet, uitzonderingPercentages[i]);
     const debiteuren = genereerDebiteuren(rng, omzet, maandEinde);
     const kosten = genereerKosten(rng);
 

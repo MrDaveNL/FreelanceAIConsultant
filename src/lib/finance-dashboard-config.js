@@ -35,8 +35,11 @@ export const AANTAL_PROGNOSEWEKEN = 13;
 
 export const FACTUREN = {
   gemiddeldPerMaand: 400,
-  // Briefing: 5 tot 10 procent van de facturen is een uitzondering.
-  uitzonderingPercentageMin: 0.05,
+  // Het aandeel automatisch verwerkte facturen is 1 - uitzonderingPercentage. Herstelpunt Fase 1:
+  // dit aandeel moet tussen 90 en 94 procent schommelen, zonder stijgende of dalende lijn over de
+  // drie maanden (scripts/generate-finance-dashboard-data.mjs breekt een toevallige trend doelbewust
+  // open als die bij deze seed zou ontstaan).
+  uitzonderingPercentageMin: 0.06,
   uitzonderingPercentageMax: 0.1,
   // Verdeling van de uitzonderingen over de vier types uit de briefing (moet optellen tot 1).
   uitzonderingTypeAandeel: {
@@ -49,7 +52,23 @@ export const FACTUREN = {
 
 export const DEBITEUREN = {
   aantalOpenPostenGemiddeld: 120,
-  betaaltermijnDagen: 30,
+  // Gemiddelde betaaltermijn = Days Sales Outstanding (DSO): afgeleid uit de verhouding tussen het
+  // openstaande debiteurensaldo en de omzet van de maand (debiteurenOpenstaand = omzet *
+  // (betaaltermijnDagen / 30), zie genereerDebiteuren in scripts/generate-finance-dashboard-data.mjs).
+  // Dit is dus een gemeten uitkomst van het betaalgedrag van klanten, geen contractueel afgesproken
+  // betalingstermijn. Varieert per maand tussen de onder- en bovengrens hieronder.
+  betaaltermijnDagenMin: 38,
+  betaaltermijnDagenMax: 45,
+  // Verdeling van het openstaande bedrag over de ouderdomsklassen: het grootste deel staat nog
+  // maar kort open (0-30 dagen), aflopend naar een klein restant in 91-plus. Moet optellen tot 1,
+  // en elke klasse moet duidelijk kleiner zijn dan de vorige (zie genereerDebiteuren voor de marge
+  // die dat ook na afronding en schommeling waarborgt).
+  ouderdomGewicht: {
+    '0-30': 0.6,
+    '31-60': 0.23,
+    '61-90': 0.11,
+    '91-plus': 0.06,
+  },
   // Vier ouderdomsklassen, zoals de briefing vraagt. 'tot' = null betekent "en hoger".
   ouderdomsklassen: [
     { id: '0-30', vanafDagen: 0, totDagen: 30 },
@@ -90,11 +109,30 @@ export const KOSTEN = {
 export const CASHFLOW = {
   // Startsaldo bij het begin van de prognose (direct na de peildatum).
   startSaldo: 185_000,
-  // Hoeveel weken 'klanten betalen gemiddeld later' het scenario 'vertraagd' verschuift.
+  // Hoeveel weken 'klanten betalen gemiddeld later' het scenario 'vertraagd' vertraagt.
   vertragingWeken: 2,
+  // Welk deel van de verwachte ontvangsten in die eerste 'vertragingWeken' weken binnen dit
+  // venster van 13 weken niet binnenkomt (de rest van de achterstand valt buiten de prognose).
+  // Dit garandeert dat het vertraagde scenario in geen enkele week méér ontvangt, en dus nooit een
+  // hoger saldo heeft, dan het verwachte scenario.
+  vertragingTekortAandeel: 0.5,
   // Bandbreedte van de prognose: groeit per week (verder vooruit = onzekerder).
   bandbreedteBasisPercentage: 0.04,
   bandbreedteGroeiPerWeek: 0.015,
+  // Minimale bufferwaarde die het paneel toont. In het verwachte scenario blijft het saldo hier
+  // elke week boven. Het vertraagde scenario zakt in minstens een week onder deze buffer: dat is
+  // het signaal van dit paneel.
+  minimaleBuffer: 140_000,
+  // Uitgaven bestaan uit drie onderdelen, zodat het saldo zichtbare dalen heeft in plaats van een
+  // vlakke lijn: wekelijkse inkoopbetalingen aan leveranciers (een vast aandeel van de omzetbasis
+  // van die week, passend bij een groothandel met een smalle marge), één loonbetaling per
+  // kalendermaand in het venster, en één btw-afdracht ergens in het venster van 13 weken.
+  wekelijkseInkoopAandeel: 0.77,
+  loonbetalingPerMaand: 62_000,
+  btwAfdrachtBedrag: 42_000,
+  // In welke prognoseweek (0-geïndexeerd) de btw-afdracht valt. Vast, geen willekeur, zodat de
+  // toelichting in Fase 3 kan uitleggen waarom het saldo in die week extra daalt.
+  btwAfdrachtWeekIndex: 6,
 };
 
 // Maandafsluiting: zeven stappen. Stappen waarin een mens beoordeelt, goedkeurt of aftekent

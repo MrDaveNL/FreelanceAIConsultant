@@ -53,6 +53,19 @@ test('de dataset bevat precies 3 afgesloten maanden, oplopend geordend', () => {
   assert.deepEqual(ids, ['2026-09', '2026-10', '2026-11']);
 });
 
+test('de gemiddelde betaaltermijn verschilt per maand (geen vast getal van 30 dagen)', () => {
+  const termijnen = dataset.maanden.map((m) => m.debiteuren.betaaltermijnDagen);
+  assert.ok(termijnen.some((t) => t !== termijnen[0]));
+  assert.ok(termijnen.every((t) => t !== 30));
+});
+
+test('aandeelAutomatischVerwerkt kent over de drie maanden geen stijgende of dalende trend', () => {
+  const aandelen = dataset.maanden.map((m) => m.kerncijfers.aandeelAutomatischVerwerkt);
+  const stijgend = aandelen.every((a, i) => i === 0 || a >= aandelen[i - 1]);
+  const dalend = aandelen.every((a, i) => i === 0 || a <= aandelen[i - 1]);
+  assert.ok(!stijgend && !dalend, `verwacht geen trend, kreeg ${JSON.stringify(aandelen)}`);
+});
+
 for (const maand of dataset.maanden) {
   test(`${maand.id}: automatisch verwerkt plus ter controle is gelijk aan het aantal facturen`, () => {
     assert.equal(maand.facturen.aantalAutomatisch + maand.facturen.aantalTerControle, maand.facturen.aantalTotaal);
@@ -91,6 +104,28 @@ for (const maand of dataset.maanden) {
   test(`${maand.id}: debiteurenOpenstaand is in verhouding tot omzet en betaaltermijn (DSO-formule)`, () => {
     const verwacht = Math.round(maand.kerncijfers.omzet * (maand.kerncijfers.gemiddeldeBetaaltermijnDagen / 30));
     assert.equal(maand.debiteuren.totaalOpenstaand, verwacht);
+  });
+
+  test(`${maand.id}: de gemiddelde betaaltermijn ligt tussen de 38 en 45 dagen`, () => {
+    assert.ok(maand.debiteuren.betaaltermijnDagen >= 38 && maand.debiteuren.betaaltermijnDagen <= 45);
+  });
+
+  test(`${maand.id}: het aandeel 0-30 dagen is het grootste en elke volgende ouderdomsklasse is kleiner dan de vorige (in bedrag)`, () => {
+    const bedragen = maand.debiteuren.ouderdomsklassen.map((k) => k.bedrag);
+    assert.equal(bedragen[0], Math.max(...bedragen));
+    for (let i = 1; i < bedragen.length; i++) {
+      assert.ok(bedragen[i] < bedragen[i - 1], `klasse ${i} (${bedragen[i]}) moet kleiner zijn dan klasse ${i - 1} (${bedragen[i - 1]})`);
+    }
+  });
+
+  test(`${maand.id}: geen enkel kerncijfer is gelijk aan een ander kerncijfer in dezelfde maand`, () => {
+    const kc = maand.kerncijfers;
+    const kernwaarden = [kc.omzet, kc.debiteurenOpenstaand, kc.gemiddeldeBetaaltermijnDagen, kc.aandeelAutomatischVerwerkt, kc.uurMaandafsluiting];
+    assert.equal(new Set(kernwaarden).size, kernwaarden.length);
+  });
+
+  test(`${maand.id}: aandeelAutomatischVerwerkt ligt tussen 90 en 94 procent`, () => {
+    assert.ok(maand.kerncijfers.aandeelAutomatischVerwerkt >= 0.9 && maand.kerncijfers.aandeelAutomatischVerwerkt <= 0.94);
   });
 
   test(`${maand.id}: aandeelAutomatischVerwerkt komt uit de facturen van dezelfde maand, niet uit een losse waarde`, () => {
@@ -178,6 +213,45 @@ test('cashflow: uitgaven zijn gelijk in beide scenarios (betaalgedrag van klante
   for (let i = 0; i < verwacht.length; i++) {
     assert.equal(verwacht[i].uitgaven, vertraagd[i].uitgaven);
   }
+});
+
+test('cashflow: uitgaven zijn niet vlak (wekelijkse inkoop, maandelijks loon en een btw-afdracht binnen het venster)', () => {
+  const uitgaven = dataset.cashflow.scenarios.verwacht.weken.map((w) => w.uitgaven);
+  const min = Math.min(...uitgaven);
+  const max = Math.max(...uitgaven);
+  assert.ok(max > min * 1.5, `verwacht duidelijke pieken (loon/btw) naast de wekelijkse inkoop, kreeg min=${min} max=${max}`);
+});
+
+test('cashflow: het eindsaldo van het verwachte scenario ligt binnen 15 procent van het startsaldo', () => {
+  const eindsaldo = dataset.cashflow.scenarios.verwacht.weken.at(-1).saldo;
+  const afwijking = Math.abs(eindsaldo - CASHFLOW.startSaldo) / CASHFLOW.startSaldo;
+  assert.ok(afwijking <= 0.15, `afwijking ${(afwijking * 100).toFixed(1)}% is groter dan 15%`);
+});
+
+test('cashflow: het verwachte scenario blijft elke week boven de minimale buffer', () => {
+  for (const w of dataset.cashflow.scenarios.verwacht.weken) {
+    assert.ok(w.saldo > dataset.cashflow.minimaleBuffer, `week ${w.weekIndex}: saldo ${w.saldo} niet boven buffer ${dataset.cashflow.minimaleBuffer}`);
+  }
+});
+
+test('cashflow: het vertraagde scenario zakt in minstens een week onder de minimale buffer', () => {
+  const zaktOnder = dataset.cashflow.scenarios.vertraagd.weken.some((w) => w.saldo < dataset.cashflow.minimaleBuffer);
+  assert.ok(zaktOnder);
+});
+
+test('cashflow: het vertraagde scenario heeft in elke week een ontvangst en een saldo lager dan of gelijk aan het verwachte scenario', () => {
+  const verwacht = dataset.cashflow.scenarios.verwacht.weken;
+  const vertraagd = dataset.cashflow.scenarios.vertraagd.weken;
+  for (let i = 0; i < verwacht.length; i++) {
+    assert.ok(vertraagd[i].ontvangsten <= verwacht[i].ontvangsten);
+    assert.ok(vertraagd[i].saldo <= verwacht[i].saldo);
+  }
+});
+
+test('cashflow: het vertraagde scenario eindigt nooit hoger dan het verwachte scenario', () => {
+  const eindVerwacht = dataset.cashflow.scenarios.verwacht.weken.at(-1).saldo;
+  const eindVertraagd = dataset.cashflow.scenarios.vertraagd.weken.at(-1).saldo;
+  assert.ok(eindVertraagd <= eindVerwacht);
 });
 
 test('de eerste maand in de dataset heeft geen kerncijfer-verschil (geen vorige maand binnen de dataset)', () => {
