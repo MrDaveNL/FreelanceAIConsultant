@@ -1,20 +1,35 @@
-// Bouwt de weergave (grafiek-SVG, tekstalternatief, tabel, detailregels, samenvattende zin) van
-// elk paneel van de AI finance dashboard demo uit de dataset. Pure functies, geen DOM-/Astro-
+// Bouwt de weergave (grafiek-SVG, tekstalternatief, lijst/tabel-markup, samenvattende zin) van elk
+// paneel van de AI finance dashboard demo uit de dataset. Pure functies, geen DOM-/Astro-
 // afhankelijkheid: hetzelfde bestand wordt aangeroepen vanuit FinanceDashboard.astro (op de
 // server, voor de eerste weergave - ook zonder JavaScript te zien) EN vanuit het script-blok van
 // dat component (in de browser, bij het wisselen van maand of scenario). Zo bestaat elke regel
-// weergavelogica precies één keer (planning/decisions-finance-dashboard-demo.md, Fase 0, punt 1).
+// weergavelogica, inclusief de HTML van een lijst-als-tabel-rij, precies één keer
+// (planning/decisions-finance-dashboard-demo.md, Fase 0, punt 1; herbevestigd in de herstelronde
+// op lay-out: zie bouwLijstRijenHtml hieronder).
 //
 // Elk getal dat hieruit komt is al geformatteerd (src/lib/finance-dashboard-format.js) op basis
 // van een waarde uit de dataset of de configuratie - nooit een los cijfer uit een contentbestand
 // (zie scripts/finance-dashboard-content.test.mjs).
-import { buildGroupedBars, buildLegenda, buildBandLine } from './svg-chart.js';
+import {
+  buildGroupedBars,
+  buildLegenda,
+  buildHorizontalShareBar,
+  buildHorizontalMiniBars,
+  buildDivergingBars,
+  buildHorizontalGroupedBars,
+  buildBandLine,
+  buildAfwijkendLegenda,
+  buildOnderBufferLegenda,
+  escapeXml as escapeHtml,
+} from './svg-chart.js';
 import {
   formatEuro,
   formatGetal,
   formatPercent,
+  formatPercentMetTeken,
   formatDagen,
   formatUur,
+  formatDatum,
   formatVerschilEuro,
   formatVerschilPercentpunt,
   formatVerschilDagen,
@@ -25,6 +40,32 @@ import {
 
 function veld(obj, naam, locale) {
   return obj[`${naam}${locale === 'en' ? 'En' : 'Nl'}`];
+}
+
+// Bouwt de <tr>-markup van een lijst-als-tabel (facturen, debiteuren, afwijkingen): de eerste 5
+// rijen direct zichtbaar, de rest met 'hidden' + 'data-fd-extra' (door de "Toon alle N"-knop in
+// FinanceDashboard.astro zichtbaar gemaakt). Een rij met 'detail' krijgt een eigen, toetsenbord-
+// bedienbare detailrij erna (ook met 'hidden', tot de rij wordt geactiveerd); een rij zonder
+// 'detail' (bijv. een niet-gemarkeerde kostenpost) is platte, niet-interactieve tekst.
+// 'items' = [{ cellen: [tekst,...], detail: { gesignaleerd, waarom, beslissing } | null }].
+export function bouwLijstRijenHtml(items, prefix, labels) {
+  return items
+    .map((item, i) => {
+      const extraAttr = i >= 5 ? ' hidden data-fd-extra' : '';
+      const cellenHtml = item.cellen.map((c) => `<td>${escapeHtml(c)}</td>`).join('');
+      if (!item.detail) {
+        return `<tr${extraAttr}>${cellenHtml}</tr>`;
+      }
+      const detailId = `fd-detail-${prefix}-${i}`;
+      const rijHoofd = `<tr data-fd-rij tabindex="0" role="button" aria-expanded="false" aria-controls="${detailId}"${extraAttr}>${cellenHtml}</tr>`;
+      const detailInhoud =
+        `<p><strong>${escapeHtml(labels.detailKopGesignaleerd)}:</strong> ${escapeHtml(item.detail.gesignaleerd)}</p>` +
+        `<p><strong>${escapeHtml(labels.detailKopWaarom)}:</strong> ${escapeHtml(item.detail.waarom)}</p>` +
+        `<p><strong>${escapeHtml(labels.detailKopBeslissing)}:</strong> ${escapeHtml(item.detail.beslissing)}</p>`;
+      const rijDetail = `<tr id="${detailId}" class="fd-detail-rij" hidden><td colspan="${item.cellen.length}">${detailInhoud}</td></tr>`;
+      return rijHoofd + rijDetail;
+    })
+    .join('');
 }
 
 // --- Kerncijfers -----------------------------------------------------------------------------
@@ -48,21 +89,41 @@ export function bouwKerncijfers(maand, content, locale) {
 
 // --- Factuurverwerking -------------------------------------------------------------------------
 
+const UITZONDERING_TYPE_VOLGORDE = ['bedrag-wijkt-af', 'mogelijk-dubbel', 'onbekende-leverancier', 'btw-klopt-niet'];
+
 export function bouwFactuurPaneel(maand, content, locale) {
   const t = content.panelen.facturen;
   const f = maand.facturen;
   const maandLabel = veld(maand, 'label', locale);
+  const aandeelAutomatisch = f.aantalAutomatisch / f.aantalTotaal;
+  const aandeelControle = f.aantalTerControle / f.aantalTotaal;
 
-  const svgInner = buildGroupedBars({
-    categorieen: [t.labelAutomatisch, t.labelControle],
-    reeksen: [{ naam: t.labelAutomatisch, waarden: [f.aantalAutomatisch, f.aantalTerControle] }],
-    waardeLabel: (v) => formatGetal(v, locale),
+  const { svgInner: shareSvg, breedte: shareBreedte, hoogte: shareHoogte } = buildHorizontalShareBar({
+    segmenten: [
+      { aandeel: aandeelAutomatisch, labelBoven: formatPercent(aandeelAutomatisch, locale) },
+      { aandeel: aandeelControle, labelBoven: formatPercent(aandeelControle, locale) },
+    ],
+  });
+
+  const perType = UITZONDERING_TYPE_VOLGORDE.map((typeId) => ({
+    typeId,
+    aantal: f.uitzonderingen.filter((u) => u.type === typeId).length,
+  }));
+  const maxAantal = Math.max(1, ...perType.map((p) => p.aantal));
+  const { svgInner: breakdownSvg, breedte: breakdownBreedte, hoogte: breakdownHoogte } = buildHorizontalMiniBars({
+    items: perType.map((p) => ({
+      label: t.typeLabels[p.typeId],
+      aandeel: p.aantal / maxAantal,
+      waardeLabel: f.aantalTerControle > 0 ? `${formatGetal(p.aantal, locale)} (${formatPercent(p.aantal / f.aantalTerControle, locale)})` : formatGetal(p.aantal, locale),
+    })),
   });
 
   const alt = vulSjabloon(t.grafiekAltSjabloon, {
     maand: maandLabel,
     automatisch: formatGetal(f.aantalAutomatisch, locale),
+    percentageAutomatisch: formatPercent(aandeelAutomatisch, locale),
     controle: formatGetal(f.aantalTerControle, locale),
+    percentageControle: formatPercent(aandeelControle, locale),
     totaal: formatGetal(f.aantalTotaal, locale),
   });
 
@@ -70,25 +131,27 @@ export function bouwFactuurPaneel(maand, content, locale) {
     maand: maandLabel,
     totaal: formatGetal(f.aantalTotaal, locale),
     automatisch: formatGetal(f.aantalAutomatisch, locale),
-    percentage: formatPercent(maand.kerncijfers.aandeelAutomatischVerwerkt, locale),
+    percentage: formatPercent(aandeelAutomatisch, locale),
     controle: formatGetal(f.aantalTerControle, locale),
   });
 
-  const tabel = {
-    koppen: [t.tabelKopType, t.tabelKopAantal],
-    rijen: [
-      [t.labelAutomatisch, formatGetal(f.aantalAutomatisch, locale)],
-      [t.labelControle, formatGetal(f.aantalTerControle, locale)],
-    ],
-  };
-
-  const details = f.uitzonderingen.map((u) => ({
-    gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { leverancier: u.leverancier, bedrag: formatEuro(u.bedrag, locale), type: t.typeLabels[u.type] ?? u.type }),
-    waarom: veld(u, 'reden', locale),
-    beslissing: veld(u, 'beslissing', locale),
+  const lijstItems = f.uitzonderingen.map((u) => ({
+    cellen: [u.leverancier, formatEuro(u.bedrag, locale), t.typeLabels[u.type] ?? u.type],
+    detail: {
+      gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { leverancier: u.leverancier, bedrag: formatEuro(u.bedrag, locale), type: t.typeLabels[u.type] ?? u.type }),
+      waarom: veld(u, 'reden', locale),
+      beslissing: veld(u, 'beslissing', locale),
+    },
   }));
+  const rijenHtml = bouwLijstRijenHtml(lijstItems, 'facturen', t);
 
-  return { svgInner, alt, samenvatting, tabel, details, geenDetails: t.geenUitzonderingen, legendaInner: null };
+  return {
+    samenvatting,
+    chart: { svgInner: shareSvg, breedte: shareBreedte, hoogte: shareHoogte, alt },
+    breakdown: { svgInner: breakdownSvg, breedte: breakdownBreedte, hoogte: breakdownHoogte },
+    lijst: { koppen: [t.tabelKopLeverancier, t.tabelKopBedrag, t.tabelKopType], rijenHtml, aantalTotaal: lijstItems.length },
+    geenRijen: lijstItems.length === 0 ? t.geenUitzonderingen : null,
+  };
 }
 
 // --- Debiteuren ----------------------------------------------------------------------------
@@ -99,7 +162,7 @@ export function bouwDebiteurenPaneel(maand, content, locale) {
   const maandLabel = veld(maand, 'label', locale);
   const klasseLabels = d.ouderdomsklassen.map((k) => formatOuderdomsklasseLabel(k, content.dagenEenheid));
 
-  const svgInner = buildGroupedBars({
+  const { svgInner, breedte, hoogte } = buildGroupedBars({
     categorieen: klasseLabels,
     reeksen: [{ naam: t.labelBedrag, waarden: d.ouderdomsklassen.map((k) => k.bedrag) }],
     waardeLabel: (v) => formatEuro(v, locale),
@@ -115,22 +178,26 @@ export function bouwDebiteurenPaneel(maand, content, locale) {
     jongsteKlasse: klasseLabels[0],
   });
 
-  const tabel = {
-    koppen: [t.tabelKopKlasse, t.tabelKopBedrag, t.tabelKopAantal],
-    rijen: d.ouderdomsklassen.map((k, i) => [klasseLabels[i], formatEuro(k.bedrag, locale), formatGetal(k.aantal, locale)]),
-  };
-
-  const details = d.prioriteitenlijst.map((item) => ({
-    gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { klant: item.klant, bedrag: formatEuro(item.bedrag, locale) }),
-    waarom: vulSjabloon(t.itemWaaromSjabloon, {
-      dagenOpen: formatDagen(item.dagenOpen, locale),
-      klasse: formatOuderdomsklasseLabel(d.ouderdomsklassen.find((k) => k.id === item.klasse), content.dagenEenheid),
-      vervaldatum: item.vervaldatum,
-    }),
-    beslissing: vulSjabloon(t.itemBeslissingSjabloon, { beslissing: veld(item, 'beslissing', locale), voorgesteldeOpvolging: veld(item, 'voorgesteldeOpvolging', locale) }),
+  const lijstItems = d.prioriteitenlijst.map((item) => ({
+    cellen: [item.klant, formatEuro(item.bedrag, locale), formatDagen(item.dagenOpen, locale), veld(item, 'voorgesteldeOpvolging', locale)],
+    detail: {
+      gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { klant: item.klant, bedrag: formatEuro(item.bedrag, locale) }),
+      waarom: vulSjabloon(t.itemWaaromSjabloon, {
+        dagenOpen: formatDagen(item.dagenOpen, locale),
+        klasse: formatOuderdomsklasseLabel(d.ouderdomsklassen.find((k) => k.id === item.klasse), content.dagenEenheid),
+        vervaldatum: formatDatum(item.vervaldatum, locale),
+      }),
+      beslissing: vulSjabloon(t.itemBeslissingSjabloon, { beslissing: veld(item, 'beslissing', locale), voorgesteldeOpvolging: veld(item, 'voorgesteldeOpvolging', locale) }),
+    },
   }));
+  const rijenHtml = bouwLijstRijenHtml(lijstItems, 'debiteuren', t);
 
-  return { svgInner, alt, samenvatting, tabel, details, geenDetails: t.geenPrioriteiten, legendaInner: null };
+  return {
+    samenvatting,
+    chart: { svgInner, breedte, hoogte, alt },
+    lijst: { koppen: [t.tabelKopKlant, t.tabelKopBedrag, t.tabelKopDagenOpen, t.tabelKopVoorgesteldeOpvolging], rijenHtml, aantalTotaal: lijstItems.length },
+    geenRijen: lijstItems.length === 0 ? t.geenPrioriteiten : null,
+  };
 }
 
 // --- Cashflow --------------------------------------------------------------------------------
@@ -149,12 +216,14 @@ export function bouwCashflowPaneel(dataset, content, locale, scenarioKey) {
     bovengrens: w.bovengrens,
   }));
 
-  const svgInner = buildBandLine({
+  const { svgInner, breedte, hoogte, laagstePunt } = buildBandLine({
     punten,
     buffer,
     bufferLabel: t.bufferLabel,
     waardeLabel: (v) => formatEuro(v, locale),
   });
+
+  const aantalWekenOnderBuffer = scenario.weken.filter((w) => w.saldo < buffer).length;
 
   const alt = vulSjabloon(t.grafiekAltSjabloon, {
     aantalWeken: formatGetal(scenario.weken.length, locale),
@@ -164,9 +233,10 @@ export function bouwCashflowPaneel(dataset, content, locale, scenarioKey) {
     eindSaldo: formatEuro(scenario.weken.at(-1).saldo, locale),
     laatsteWeek: formatGetal(scenario.weken.length, locale),
     buffer: formatEuro(buffer, locale),
+    laagsteSaldo: formatEuro(laagstePunt.saldo, locale),
+    laagsteWeek: laagstePunt.label,
   });
 
-  const aantalWekenOnderBuffer = scenario.weken.filter((w) => w.saldo < buffer).length;
   const samenvattingSjabloon = scenarioKey === 'vertraagd' ? t.samenvattingVertraagdSjabloon : t.samenvattingVerwachtSjabloon;
   const samenvatting = vulSjabloon(samenvattingSjabloon, {
     aantalWeken: formatGetal(scenario.weken.length, locale),
@@ -186,23 +256,29 @@ export function bouwCashflowPaneel(dataset, content, locale, scenarioKey) {
     ]),
   };
 
-  const details = [
-    {
-      gesignaleerd:
-        aantalWekenOnderBuffer > 0
-          ? vulSjabloon(t.signaalGesignaleerdSjabloon, {
-              scenario: scenarioLabel,
-              aantalWekenOnderBuffer: formatGetal(aantalWekenOnderBuffer, locale),
-              aantalWeken: formatGetal(scenario.weken.length, locale),
-              buffer: formatEuro(buffer, locale),
-            })
-          : vulSjabloon(t.geenSignaalSjabloon, { scenario: scenarioLabel, aantalWeken: formatGetal(scenario.weken.length, locale), buffer: formatEuro(buffer, locale) }),
-      waarom: aantalWekenOnderBuffer > 0 ? t.signaalWaarom : '',
-      beslissing: aantalWekenOnderBuffer > 0 ? t.signaalBeslissing : '',
-    },
-  ];
+  const signaal =
+    aantalWekenOnderBuffer > 0
+      ? {
+          gesignaleerd: vulSjabloon(t.signaalGesignaleerdSjabloon, {
+            scenario: scenarioLabel,
+            aantalWekenOnderBuffer: formatGetal(aantalWekenOnderBuffer, locale),
+            aantalWeken: formatGetal(scenario.weken.length, locale),
+            buffer: formatEuro(buffer, locale),
+          }),
+          waarom: t.signaalWaarom,
+          beslissing: t.signaalBeslissing,
+        }
+      : null;
 
-  return { svgInner, alt, samenvatting, tabel, details: aantalWekenOnderBuffer > 0 ? details : [], geenDetails: details[0].gesignaleerd, legendaInner: null, aantalWekenOnderBuffer };
+  return {
+    samenvatting,
+    chart: { svgInner, breedte, hoogte, alt },
+    legendaInner: aantalWekenOnderBuffer > 0 ? buildOnderBufferLegenda(t.onderBufferLegendaLabel) : null,
+    tabel,
+    signaal,
+    geenSignaal: vulSjabloon(t.geenSignaalSjabloon, { scenario: scenarioLabel, aantalWeken: formatGetal(scenario.weken.length, locale), buffer: formatEuro(buffer, locale) }),
+    aantalWekenOnderBuffer,
+  };
 }
 
 // --- Afwijkingen in kosten -------------------------------------------------------------------
@@ -210,15 +286,17 @@ export function bouwCashflowPaneel(dataset, content, locale, scenarioKey) {
 export function bouwAfwijkingenPaneel(maand, content, locale) {
   const t = content.panelen.afwijkingen;
   const maandLabel = veld(maand, 'label', locale);
-  const kostenLabels = maand.kosten.map((k) => veld(k, 'label', locale));
+  const gesorteerd = [...maand.kosten].sort((a, b) => Math.abs(b.afwijkingPercentage) - Math.abs(a.afwijkingPercentage));
 
-  const reeksen = [
-    { naam: t.labelWerkelijk, waarden: maand.kosten.map((k) => k.werkelijk) },
-    { naam: t.labelBudget, waarden: maand.kosten.map((k) => k.budget) },
-    { naam: t.labelVorigJaar, waarden: maand.kosten.map((k) => k.vorigJaar) },
-  ];
-  const svgInner = buildGroupedBars({ categorieen: kostenLabels, reeksen, waardeLabel: (v) => formatGetal(v, locale), labelRotatie: true, breedte: 760 });
-  const legendaInner = buildLegenda(reeksen);
+  const { svgInner, breedte, hoogte } = buildDivergingBars({
+    items: gesorteerd.map((k) => ({
+      label: veld(k, 'label', locale),
+      percentage: k.afwijkingPercentage,
+      gemarkeerd: k.gemarkeerd,
+      waardeLabel: formatPercentMetTeken(k.afwijkingPercentage, locale),
+    })),
+    afwijkendLabel: t.afwijkendLabel,
+  });
 
   const alt = vulSjabloon(t.grafiekAltSjabloon, { maand: maandLabel });
 
@@ -229,20 +307,25 @@ export function bouwAfwijkingenPaneel(maand, content, locale) {
     aantalKostensoorten: formatGetal(maand.kosten.length, locale),
   });
 
-  const tabel = {
-    koppen: [t.tabelKopKostensoort, t.tabelKopWerkelijk, t.tabelKopBudget, t.tabelKopVorigJaar],
-    rijen: maand.kosten.map((k) => [veld(k, 'label', locale), formatEuro(k.werkelijk, locale), formatEuro(k.budget, locale), formatEuro(k.vorigJaar, locale)]),
+  const lijstItems = gesorteerd.map((k) => ({
+    cellen: [veld(k, 'label', locale), formatEuro(k.werkelijk, locale), formatEuro(k.budget, locale), formatPercentMetTeken(k.afwijkingPercentage, locale)],
+    detail: k.gemarkeerd
+      ? {
+          gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { kostensoort: veld(k, 'label', locale), werkelijk: formatEuro(k.werkelijk, locale), budget: formatEuro(k.budget, locale) }),
+          waarom: veld(k, 'mogelijkeVerklaring', locale),
+          beslissing: veld(k, 'beslissing', locale),
+        }
+      : null,
+  }));
+  const rijenHtml = bouwLijstRijenHtml(lijstItems, 'afwijkingen', t);
+
+  return {
+    samenvatting,
+    chart: { svgInner, breedte, hoogte, alt },
+    legendaInner: aantalGemarkeerd > 0 ? buildAfwijkendLegenda(t.afwijkendLabel) : null,
+    lijst: { koppen: [t.tabelKopKostensoort, t.tabelKopWerkelijk, t.tabelKopBudget, t.tabelKopVerschil], rijenHtml, aantalTotaal: lijstItems.length },
+    geenRijen: null,
   };
-
-  const details = maand.kosten
-    .filter((k) => k.gemarkeerd)
-    .map((k) => ({
-      gesignaleerd: vulSjabloon(t.itemGesignaleerdSjabloon, { kostensoort: veld(k, 'label', locale), werkelijk: formatEuro(k.werkelijk, locale), budget: formatEuro(k.budget, locale) }),
-      waarom: veld(k, 'mogelijkeVerklaring', locale),
-      beslissing: veld(k, 'beslissing', locale),
-    }));
-
-  return { svgInner, alt, samenvatting, tabel, details, geenDetails: t.geenAfwijkingen, legendaInner };
 }
 
 // --- Maandafsluiting ---------------------------------------------------------------------------
@@ -256,14 +339,16 @@ export function bouwMaandafsluitingPaneel(dataset, content, locale) {
     { naam: t.labelZonderAi, waarden: stappen.map((s) => s.zonderAiUur) },
     { naam: t.labelMetAi, waarden: stappen.map((s) => s.metAiUur) },
   ];
-  const svgInner = buildGroupedBars({ categorieen: stapLabels, reeksen, waardeLabel: (v) => formatGetal(v, locale), labelRotatie: true, breedte: 760 });
+  const { svgInner, breedte, hoogte } = buildHorizontalGroupedBars({ categorieen: stapLabels, reeksen, waardeLabel: (v) => formatUur(v, locale) });
   const legendaInner = buildLegenda(reeksen);
 
   const alt = t.grafiekAltSjabloon;
 
+  const totaalZonderAi = dataset.maandafsluiting.totaalUurZonderAi;
+  const totaalMetAi = dataset.maandafsluiting.totaalUurMetAi;
   const samenvatting = vulSjabloon(t.samenvattingSjabloon, {
-    totaalZonderAi: formatUur(dataset.maandafsluiting.totaalUurZonderAi, locale),
-    totaalMetAi: formatUur(dataset.maandafsluiting.totaalUurMetAi, locale),
+    totaalZonderAi: formatUur(totaalZonderAi, locale),
+    totaalMetAi: formatUur(totaalMetAi, locale),
     aantalStappen: formatGetal(stappen.length, locale),
   });
 
@@ -272,5 +357,15 @@ export function bouwMaandafsluitingPaneel(dataset, content, locale) {
     rijen: stappen.map((s) => [veld(s, 'label', locale), formatUur(s.zonderAiUur, locale), formatUur(s.metAiUur, locale), veld(s, 'mens', locale)]),
   };
 
-  return { svgInner, alt, samenvatting, tabel, details: [], geenDetails: null, legendaInner };
+  return {
+    samenvatting,
+    chart: { svgInner, breedte, hoogte, alt },
+    legendaInner,
+    tabel,
+    totalen: {
+      zonderAi: formatUur(totaalZonderAi, locale),
+      metAi: formatUur(totaalMetAi, locale),
+      verschil: formatUur(totaalZonderAi - totaalMetAi, locale),
+    },
+  };
 }
