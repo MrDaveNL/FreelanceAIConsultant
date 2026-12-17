@@ -978,3 +978,147 @@ Untracked files:
    pakbon) aanspreken zodat de teruggegeven regelsubvelden kloppen - zie "De vaste structuur" hierboven.
 4. Extra regels in de modeluitvoer (meer dan de grondwaarheid) worden genegeerd, niet vergeleken -
    besproken hierboven, niet geïmplementeerd. Melden als dit in de praktijk voorkomt.
+
+## Fase 2b - De echte modelrun (voorbereiding afgerond, wacht op de sleutel van Dave)
+
+Dave's keuzes: document 2 = variant "matig" (ongewijzigd, was al de voorlopige bronafbeelding),
+document 3 = variant "sterk" (er waren maar twee kandidaten - "licht" en "sterk" - dus de zwaarste van
+de twee, zoals gevraagd). Model: Anthropic, de actuele algemene middenklasse-vision-model.
+
+### Document 2 en 3: definitief gemaakt
+
+- **Document 2 (`factuur-02-gescand.jpg`)**: geen wijziging nodig. De bronafbeelding was al exact de
+  "matig"-variant (bytes 36.336, sha256 `6533223191...87d5e` - zelfde als de kandidaat in de
+  inmiddels verwijderde `planning/documentherkenning-kandidaten.json`). Alleen `afbeelding.voorlopig`
+  in de dataset gezet van `true` naar `false`.
+- **Document 3 (`bon-03-kassabon.jpg`)**: opnieuw gerenderd met de "sterk"-instellingen (rotatie
+  -3,2°, ruis 0,16, JPEG-kwaliteit 58), **niet** gekopieerd van het oude kandidaatbestand: elke
+  variant heeft zijn eigen gemeten veldposities (een andere rotatie geeft andere
+  `getBoundingClientRect()`-waarden), dus een kopie zou de rechthoeken in de dataset fout hebben
+  laten staan. Een eenmalig, niet-gecommit hulpscript (buiten de repo uitgevoerd en na afloop
+  verwijderd) heeft alleen dit ene document opnieuw gerenderd en gemeten - documenten 1, 2, 4 en 5
+  zijn niet aangeraakt, dus hun bestaande controlegetal blijft ongewijzigd. Nieuw controlegetal:
+  sha256 `1003cc72d5...80a7bd` (21.160 bytes) - dit is bevestigd gelijk aan de "sterk"-kandidaat die
+  Fase 1 al had gemeten, dus geen verrassing in de uitkomst. De rechthoeken-controleafbeelding
+  (`planning/screenshots/documentherkenning/bon-03-kassabon-rechthoeken.png`) is opnieuw getekend en
+  zelf bekeken: elke rechthoek valt op de juiste tekst, ook met de sterkere scheefstand.
+- **Opgeruimd**: `planning/documentherkenning-kandidaten.json` en alle bestanden in
+  `public/images/documentherkenning/varianten/` verwijderd. Er is nu precies één bronafbeelding per
+  document, zoals gevraagd.
+- **Totale afbeeldingengrootte**: ongeveer 162 KB voor alle vijf samen (was ~177 KB - de "sterk"-
+  variant van de kassabon is kleiner dan de eerdere "licht"-variant).
+
+### Modelkeuze: Claude Sonnet 5.5
+
+Gelezen (officiële documentatie, Anthropic): [Models overview](https://platform.claude.com/docs/en/models/overview),
+[Claude Sonnet 5.5 overview](https://platform.claude.com/docs/en/models/sonnet-5-5/overview),
+[Vision](https://platform.claude.com/docs/en/build-with-claude/vision),
+[Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs),
+[Effort](https://platform.claude.com/docs/en/build-with-claude/effort).
+
+De huidige lijn (peildatum van dit onderzoek) is Fable 5.2 ($8/$40 per MTok, zwaarste
+redeneermodel), Opus 5.5 ($4/$20), **Sonnet 5.5 ($2/$10, "de beste combinatie van snelheid en
+intelligentie")** en Haiku 5.5 (vanaf $0,10/$0,50, voor classificatie/extractie/routing - het
+goedkoopste en kleinste model). Met Dave's criterium "algemeen, middenklasse, niet het kleinste en
+niet het duurste" was er maar één kandidaat die daarbij past: **Sonnet 5.5**, model-ID
+`claude-sonnet-5-5`. Geen andere kandidaten om voor te leggen - Opus 5.5 is duurder/zwaarder, Haiku
+5.5 is uitdrukkelijk het kleinste/goedkoopste model, en Fable 5.2 ("Mythos" is sowieso beperkt
+beschikbaar, alleen voor geverifieerde organisaties) is het zwaarste redeneermodel, niet "algemeen".
+
+Alle huidige modellen ondersteunen beeldherkenning (vision) native, inclusief Sonnet 5.5.
+
+### API-ontwerp, gebaseerd op de gelezen documentatie
+
+- **Aanroep**: gewone HTTPS POST naar `https://api.anthropic.com/v1/messages` met Node's ingebouwde
+  `fetch` (Node 24, geen SDK, geen nieuwe dependency). Headers: `x-api-key` (de sleutel),
+  `anthropic-version: 2026-10-21` (exact de headerwaarde uit de officiële voorbeelden),
+  `content-type: application/json`.
+- **Afbeelding**: als `image`-contentblok met `source.type: "base64"`, de juiste `media_type`
+  (`image/jpeg` of `image/png`) en de base64-data van het bestand op schijf. Geen Files API nodig
+  (één losse aanroep per document, geen hergebruik over meerdere beurten).
+- **Vaste uitvoerstructuur afgedwongen met "structured outputs"** (`output_config.format`,
+  `type: "json_schema"`): een JSON Schema dat letterlijk de structuur uit Fase 2a weerspiegelt - elk
+  veld (`leverancier`/`nummer`/`datum`/`vervaldatum`/`bedragExclBtw`/`btwBedrag`/`totaal`) is een
+  losse, optionele string; `regels` is verplicht en is een array van objecten met de optionele
+  subvelden `omschrijving`/`aantal`/`bedrag`/`besteldAantal`/`geleverdAantal`, `additionalProperties:
+  false` overal. Geen enkel veld is verplicht behalve `regels` zelf: "niet aanwezig" wordt dus
+  uitgedrukt door de sleutel gewoon weg te laten (precies zoals Fase 2a `document-compare.js` al
+  verwacht), niet door een expliciete `null`. Dit is letterlijk dezelfde JSON Schema voor alle vijf
+  documenten - geen per-sjabloon-variant, dus geen risico dat het schema zelf per ongeluk iets
+  documentspecifieks verraadt.
+- **De "ONLEESBAAR"-marker** is gewoon een losse, vrije stringwaarde binnen het schema (geen `enum`):
+  de documentatie waarschuwt dat `enum`-waarden soms met een afwijkende hoofdletter terugkomen, dus
+  een vrij tekstveld met een expliciete instructie in de prompt ("geef dan precies de tekst
+  "ONLEESBAAR" terug") is betrouwbaarder.
+- **De instructietekst is letterlijk gelijk voor alle vijf aanroepen** (briefing-eis), vastgelegd in
+  `INSTRUCTIE` in het script. Beschrijft alleen de structuur en de betekenis van een weggelaten
+  sleutel en van "ONLEESBAAR" - geen documentspecifieke aanwijzing, geen juiste waarde, geen
+  voorbeeld uit deze documenten.
+
+### Afwijking van de briefing-instructie "temperatuur nul", met reden
+
+Dave's opdracht vroeg om "zo deterministisch als de aanbieder toelaat (bijvoorbeeld temperatuur
+nul)". Uit de officiële Sonnet 5.5-pagina ("Good to know"): **"Setting `temperature`, `top_p`, or
+`top_k` returns a 400 error"** - dit model (een "adaptive thinking"-model) staat deze parameters
+helemaal niet toe, ook niet op 0. Er is geen `seed`-achtige parameter gedocumenteerd voor dit model.
+Het meest deterministische wat wel kan: geen van de drie parameters meesturen (verplicht, anders een
+directe 400-fout) en één vast, expliciet `effort`-niveau gebruiken in elke aanroep in plaats van de
+instelling impliciet aan een default over te laten. Gekozen: **`effort: "high"`** (de documentatie
+noemt dit zelf de standaard op de Claude API voor dit model, en raadt het aan tenzij de taak
+agentisch of latency-gevoelig is - geen van beide hier). Bewust niet `"low"` gekozen: dat zou de
+nauwkeurigheid op de doelbewust lastige documenten (2 t/m 5) kunnen drukken op een manier die niets
+zegt over het model zelf, maar wel over een krappe instelling - dat zou de eerlijkheid van de demo
+("dit is echte modeluitvoer") ondermijnen. `thinking` wordt niet expliciet ingesteld (adaptief, zoals
+standaard) - hetzelfde argument: een instelling als `between_tools` (vooraf nadenken uitschakelen)
+is bedoeld voor agentische tool-loops, niet voor een eenmalige beeld-naar-JSON-extractie, en zou het
+model kunnen laten gokken op precies de documenten die expres lastig te lezen zijn.
+
+### Overige instellingen
+
+- `max_tokens: 8192` - ruim boven wat de JSON-uitvoer zelf nodig heeft, zodat eventueel nadenken
+  (dat ook meetelt voor `max_tokens`) het antwoord niet kan laten afkappen (`stop_reason:
+  "max_tokens"` zou de JSON onvolledig maken - dat is geen "uitvoer onbruikbaar" door het model, maar
+  een configuratiefout van het script, en dat moet voorkomen worden).
+- Omgevingsvariabele: **`ANTHROPIC_API_KEY`** (dezelfde naam als in alle officiële voorbeelden).
+  Dave zet deze zelf in zijn eigen terminal; het script leest hem alleen op het moment van de echte
+  aanroep (niet in `--dry-run`), drukt hem nooit af (ook niet deels) en neemt hem nooit op in een
+  foutmelding of in het uitvoerbestand.
+- `.gitignore` gecontroleerd: dekt al generiek `.env`/`.env.*`. Er is geen aparte cache- of logmap
+  gecontroleerd nodig, omdat het script geen SDK/CLI van Anthropic installeert (alleen `fetch`) - die
+  zou zoiets kunnen aanmaken, een losse HTTP-aanroep niet.
+
+### Het script: `scripts/run-documentherkenning-model.mjs`
+
+Geen npm-script, nooit in `prebuild`/`build`/`postbuild`/`check`/`test` - alleen handmatig:
+`node scripts/run-documentherkenning-model.mjs` (echte run) of `node
+scripts/run-documentherkenning-model.mjs --dry-run` (proefstand).
+
+- **Harde weigeringen, voor beide modi**: een vuile werkmap (`git status --porcelain`) of een
+  controlegetal in de dataset dat niet meer overeenkomt met de afbeelding op schijf laat het script
+  direct stoppen met een foutmelding, vóór er ook maar iets met het model te maken heeft.
+- **Proefstand (`--dry-run`)**: bouwt exact hetzelfde verzoeklichaam als de echte aanroep (model,
+  instructie, schema, instellingen) voor alle vijf documenten, met de afbeeldingdata vervangen door
+  een korte placeholder (bestandsnaam, bytes, media-type) zodat de uitvoer leesbaar blijft. Leest
+  `ANTHROPIC_API_KEY` niet en doet geen netwerkverzoek.
+- **Opnieuw proberen (max. 3 pogingen)**: uitsluitend bij een netwerkfout/time-out (60 s) of een
+  herhaalbare HTTP-statuscode (408, 429, 500, 502, 503, 504). Een inhoudelijke tegenvaller (een
+  antwoord dat ontvangen is maar niet aan de structuur voldoet) wordt **niet** opnieuw geprobeerd:
+  dat wordt letterlijk vastgelegd, zodat `vergelijkDocument` (Fase 2a) het bij de vergelijking zelf
+  als "uitvoerBruikbaar: false" herkent.
+- **Wat wordt vastgelegd per document** (in `src/data/tools/documentherkenning-model-output.json`,
+  samen met de instructie/het schema/de instellingen eenmalig op het hoogste niveau, omdat die voor
+  alle vijf identiek zijn): de letterlijke, onbewerkte tekst die het model teruggaf
+  (`ruweUitvoerTekst`), een poging tot JSON-parse daarvan (`ruweUitvoerJson`, puur een parse, geen
+  inhoudelijke wijziging), het HTTP-statuscode, `usage` (token-aantallen), `stop_reason`, het aantal
+  pogingen, het controlegetal van de verstuurde afbeelding, en een tijdstempel. Een technische fout
+  na alle pogingen wordt vastgelegd in `technischeFout`, zonder `ruweUitvoerTekst`.
+- **Kosten**: na de run telt het script `usage.input_tokens`/`usage.output_tokens` van alle vijf
+  aanroepen op en rekent dat om tegen de gepubliceerde Sonnet 5.5-prijs ($2 / $10 per MTok) - dit
+  komt in het terminaloutput en wordt hieronder in dit logboek overgenomen zodra de echte run heeft
+  gedraaid.
+
+### Status
+
+De proefstand is nog niet gedraaid in deze sessie (volgt direct na deze log-update, zodra de
+werkmap met deze voorbereiding schoon is - een harde eis van het script zelf). De echte run wacht op
+Dave's bevestiging dat `ANTHROPIC_API_KEY` in zijn eigen terminal staat.

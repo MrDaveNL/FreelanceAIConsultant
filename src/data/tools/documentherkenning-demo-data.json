@@ -469,7 +469,7 @@
         "hoogte": 1272,
         "bytes": 36336,
         "sha256": "65332231912358821c266f70d8555b1b8f38e8030fb5e8049a71a6e5b2287d5e",
-        "voorlopig": true,
+        "voorlopig": false,
         "kandidaatNaam": "matig"
       }
     },
@@ -488,10 +488,10 @@
         "btw": "NL0000000000B03",
         "telefoon": "085-0000000",
         "rechthoek": {
-          "x": 302,
-          "y": 348,
+          "x": 294,
+          "y": 345,
           "breedte": 280,
-          "hoogte": 24
+          "hoogte": 32
         }
       },
       "klant": {
@@ -513,10 +513,10 @@
         "weergave": "17-11-2026",
         "nietAanwezig": false,
         "rechthoek": {
-          "x": 371,
+          "x": 365,
           "y": 419,
-          "breedte": 96,
-          "hoogte": 21
+          "breedte": 97,
+          "hoogte": 23
         }
       },
       "vervaldatum": {
@@ -531,10 +531,10 @@
             "weergave": "Afwasmiddel 1L",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 305,
-              "y": 457,
+              "x": 300,
+              "y": 455,
               "breedte": 210,
-              "hoogte": 25
+              "hoogte": 31
             }
           },
           "aantal": {
@@ -542,9 +542,9 @@
             "weergave": "1",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 519,
-              "y": 461,
-              "breedte": 6,
+              "x": 514,
+              "y": 459,
+              "breedte": 7,
               "hoogte": 11
             }
           },
@@ -553,10 +553,10 @@
             "weergave": "€ 3,10",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 527,
-              "y": 455,
+              "x": 522,
+              "y": 451,
               "breedte": 59,
-              "hoogte": 21
+              "hoogte": 22
             }
           }
         },
@@ -566,10 +566,10 @@
             "weergave": "Koffiefilters 1x4",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 306,
-              "y": 476,
+              "x": 301,
+              "y": 474,
               "breedte": 210,
-              "hoogte": 25
+              "hoogte": 31
             }
           },
           "aantal": {
@@ -577,9 +577,9 @@
             "weergave": "1",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 520,
-              "y": 480,
-              "breedte": 6,
+              "x": 515,
+              "y": 478,
+              "breedte": 7,
               "hoogte": 11
             }
           },
@@ -588,10 +588,10 @@
             "weergave": "€ 2,00",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 528,
-              "y": 474,
+              "x": 523,
+              "y": 470,
               "breedte": 59,
-              "hoogte": 21
+              "hoogte": 22
             }
           }
         },
@@ -601,10 +601,10 @@
             "weergave": "Koffie bonen 1kg",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 306,
-              "y": 495,
+              "x": 302,
+              "y": 493,
               "breedte": 210,
-              "hoogte": 25
+              "hoogte": 31
             }
           },
           "aantal": {
@@ -612,9 +612,9 @@
             "weergave": "3",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 520,
-              "y": 499,
-              "breedte": 6,
+              "x": 516,
+              "y": 497,
+              "breedte": 7,
               "hoogte": 11
             }
           },
@@ -623,10 +623,10 @@
             "weergave": "€ 34,50",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 528,
-              "y": 493,
+              "x": 524,
+              "y": 489,
               "breedte": 59,
-              "hoogte": 21
+              "hoogte": 22
             }
           }
         },
@@ -636,10 +636,10 @@
             "weergave": "Schoonmaakdoekjes navulling",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 307,
-              "y": 514,
+              "x": 304,
+              "y": 512,
               "breedte": 210,
-              "hoogte": 25
+              "hoogte": 31
             }
           },
           "aantal": {
@@ -647,9 +647,9 @@
             "weergave": "3",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 521,
-              "y": 518,
-              "breedte": 6,
+              "x": 517,
+              "y": 516,
+              "breedte": 7,
               "hoogte": 11
             }
           },
@@ -658,10 +658,10 @@
             "weergave": "€ 12,75",
             "nietAanwezig": false,
             "rechthoek": {
-              "x": 529,
-              "y": 512,
+              "x": 525,
+              "y": 508,
               "breedte": 59,
-              "hoogte": 21
+              "hoogte": 22
             }
           }
         }
@@ -671,10 +671,10 @@
         "weergave": "€ 52,35",
         "nietAanwezig": false,
         "rechthoek": {
-          "x": 544,
-          "y": 554,
-          "breedte": 44,
-          "hoogte": 13
+          "x": 541,
+          "y": 550,
+          "breedte": 45,
+          "hoogte": 14
         }
       },
       "btwBedrag": {
@@ -682,10 +682,10 @@
         "weergave": "€ 10,99",
         "nietAanwezig": false,
         "rechthoek": {
-          "x": 544,
-          "y": 569,
-          "breedte": 44,
-          "hoogte": 13
+          "x": 542,
+          "y": 565,
+          "breedte": 45,
+          "hoogte": 14
         }
       },
       "totaal": {
@@ -693,10 +693,10 @@
         "weergave": "€ 63,34",
         "nietAanwezig": false,
         "rechthoek": {
-          "x": 536,
-          "y": 591,
+          "x": 535,
+          "y": 587,
           "breedte": 53,
-          "hoogte": 15
+          "hoogte": 17
         }
       },
       "rekencontrole": {
@@ -709,10 +709,10 @@
         "formaat": "jpeg",
         "breedte": 900,
         "hoogte": 1272,
-        "bytes": 26684,
-        "sha256": "64f19ea448d6e2d07189577cdcc665b2de234ab2024f570b8819ed9f4c4c7ed3",
-        "voorlopig": true,
-        "kandidaatNaam": "licht"
+        "bytes": 21160,
+        "sha256": "1003cc72d524ccc1e31fa54841b32b87523258dcfd0096b864c1e3b8e080a7bd",
+        "voorlopig": false,
+        "kandidaatNaam": "sterk"
       }
     },
     {
