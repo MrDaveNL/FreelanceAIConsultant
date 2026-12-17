@@ -825,3 +825,156 @@ nothing to commit, working tree clean
 1. Definitieve keuze document 2 en 3 (varianten staan nog klaar, niets verwijderd).
 2. Modelkeuze - nog steeds aan Dave.
 3. Normalisatieregels nog niet in code gebouwd (Fase 2).
+
+## Fase 2a - Vergelijking en controles, zonder AI (afgerond, wacht op akkoord Dave)
+
+Dave's opdracht: het deel van Fase 2 bouwen dat geen model nodig heeft, zonder de modelaanroep te
+schrijven en zonder de document 2/3-varianten te verwijderen (dat blijft aan Dave, zie hierboven).
+Geen bestaand bestand gewijzigd. Nieuw:
+
+- `src/lib/document-compare.js` - normalisatie (datum/bedrag/aantal/tekst), `vergelijkVeld`,
+  `valideerStructuur`, `vergelijkDocument`, `berekenRekencontrole`, `telStatussen`. Pure functies,
+  geen Astro-/DOM-afhankelijkheid, zelfde patroon als `finance-dashboard-format.js`.
+- `scripts/document-compare.test.mjs` - 28 tests met verzonnen modeluitvoer, geladen tegen de
+  echte grondwaarheid uit `src/data/tools/documentherkenning-demo-data.json`.
+
+### De vaste structuur van de modeluitvoer (punt 3 van de opdracht)
+
+Providerneutraal vastgelegd, zodat Fase 2b (de echte aanroep) en dit vergelijkingsbestand onafhankelijk
+van elkaar tegen dezelfde afspraak kunnen bouwen:
+
+- Eén plat JSON-object per document, met dezelfde veldnamen als de grondwaarheid: `leverancier`,
+  `nummer`, `datum`, `vervaldatum`, `bedragExclBtw`, `btwBedrag`, `totaal`, en `regels` (altijd een
+  array, ook als hij leeg is).
+- Elke regel is zelf een plat object met de subvelden die bij het sjabloon van dat document horen:
+  `omschrijving` + `aantal` + `bedrag` voor een factuur of bon, `omschrijving` + `besteldAantal` +
+  `geleverdAantal` voor de pakbon (document 4, die sinds de Fase 1-correctie geen prijzen meer heeft).
+- Elke waarde (op beide niveaus) is een van drie dingen:
+  1. **een string** - de letterlijke, ongewijzigde tekst die het model heeft gelezen (bijv.
+     `"16-11-2026"`, `"€ 454,90"`, `"F-2026-00116"`). Geen eigen normalisatie door het model: dat
+     doet uitsluitend `vergelijkVeld`/`vergelijkDocument` aan deze kant.
+  2. **`null`** - het model geeft aan dat dit veld niet op het document voorkomt. Een ontbrekende
+     sleutel wordt hetzelfde behandeld als `null`, geen structuurfout.
+  3. **`"ONLEESBAAR"`** (de letterlijke, vaste tekst, geëxporteerd als `ONLEESBAAR`) - het veld staat
+     er wel, maar het model kan het niet goed lezen. Geen percentage, geen eigen inschatting van
+     zekerheid (briefing: "Een taalmodel weet niet betrouwbaar hoe zeker het is").
+- Alles wat op een van deze twee niveaus geen geldige waarde heeft - een getal, een geneste array of
+  object, `regels` dat geen array is, een regel die zelf geen plat object is, of een regelsubveld dat
+  niet in de vaste lijst voorkomt - maakt de **hele uitvoer van dat document** "onbruikbaar"
+  (`uitvoerBruikbaar: false`), zonder dat het script crasht. Dit is een bewuste keuze: een enkel
+  rare sleutel in een regel kan op een heel andere structuur duiden dan verwacht, dus het hele
+  document afkeuren is veiliger dan per veld gokken wat er bedoeld is.
+- Fase 2b (de echte aanroep) moet de instructie aan het model dus per document toespitsen op het
+  sjabloon (factuur/bon versus pakbon) zodat het de juiste regelsubvelden teruggeeft - dat is een
+  implementatiedetail van de prompt, niet van dit vergelijkingsbestand.
+
+### Vergelijkingslogica (punt 1), besluiten van Dave letterlijk toegepast
+
+- **Normalisatie:** `normaliseerDatum` naar `JJJJ-MM-DD` (accepteert `JJJJ-MM-DD`, `DD-MM-JJJJ`,
+  `DD/MM/JJJJ`, "D maand JJJJ" NL en "Month D, JJJJ" EN, en controleert dat de datum ook echt
+  bestaat); `normaliseerBedrag` naar een getal met twee decimalen (valutateken/"EUR"/duizendtaltekens
+  genegeerd, haakjes of een voorloop-min geven een negatief bedrag); `normaliseerAantal` naar een
+  geheel getal; `normaliseerTekst` trimt en maakt hoofdletterongevoelig, verder exact (geen vage
+  overeenkomst).
+- **De vier statussen**, in volgorde van voorrang: `ONLEESBAAR` → **onzeker** (ongeacht de
+  grondwaarheid); anders, als de grondwaarheid "niet aanwezig" is → **goed** als de uitvoer ook
+  afwezig is, anders **fout** (het model verzint een waarde - letterlijk Dave's instructie); anders,
+  als de uitvoer afwezig is → **gemist**; anders vergelijken na normalisatie → **goed** of **fout**.
+  Een modeltekst die niet als datum/bedrag te lezen is, telt als **fout**, nooit als **onzeker** -
+  dat was al zo vastgelegd in Fase 1 en is nu in code getest.
+- **Regels in volgorde vergeleken:** een regel die in de uitvoer geheel ontbreekt (de modeluitvoer
+  heeft minder regels dan de grondwaarheid) geeft elk subveld van die regel de status "gemist". Een
+  regel die de modeluitvoer extra teruggeeft (meer regels dan de grondwaarheid) wordt genegeerd - niet
+  gevraagd door de briefing en geen voor de hand liggende manier om hem aan een grondwaarheidsregel te
+  koppelen zonder zelf te gaan matchen op omschrijving. Opgemerkt voor Dave, niet geïmplementeerd.
+
+### Rekencontrole (punt 2)
+
+`berekenRekencontrole({ regelBedragen, bedragExclBtw, btwBedrag, totaal })` is bewust **los van de
+grondwaarheid**: hij werkt op elke set getallen (null toegestaan voor ontbrekend/onleesbaar), zodat
+dezelfde functie later (Fase 3) op de AI-uitvoer zelf kan draaien, onafhankelijk van wat er in de
+grondwaarheid staat. Twee checks (subtotaal = som van de regels; subtotaal + btw = totaal), elk
+`true`/`false`/`null` (onbekend als een van de benodigde waarden ontbreekt). Status: `klopt` als beide
+bekende checks slagen, `fout` als er minstens één bekende check faalt, `niet_van_toepassing` als er
+helemaal geen bedrag is om te controleren (bijv. de pakbon) of als geen van beide checks met de
+beschikbare waarden kon worden uitgevoerd. Een test bevestigt dat deze generieke functie, gevoed met
+de grondwaarheidscijfers van alle vijf documenten, exact dezelfde status geeft als het
+`rekencontrole`-veld dat de Fase 1-generator al had vastgelegd - een onafhankelijke kruiscontrole
+tussen Fase 1 en Fase 2a.
+
+### Telling (punt 5)
+
+`telStatussen(vergelijkResultaat)` telt, uit het resultaat van `vergelijkDocument`, hoeveel velden
+(top-niveau + alle regelsubvelden samen) `goed`/`fout`/`onzeker`/`gemist` zijn. Een document waarvan
+de uitvoer onbruikbaar is, telt nergens in mee (alle tellingen 0) - de demo moet dat geval apart tonen
+("uitvoer onbruikbaar"), niet als "0 fouten".
+
+### Tests (punt 4)
+
+28 nieuwe tests in `scripts/document-compare.test.mjs`, allemaal met verzonnen uitvoer, geladen tegen
+de echte grondwaarheid. Dekking van alle gevraagde scenario's, verdeeld over de vijf documenten (geen
+document kreeg twee keer exact hetzelfde scenario, op documentniveau):
+
+| Document | Scenario |
+| --- | --- |
+| 1. Digitale factuur | Alles goed (ook met een andere datumnotatie dan de grondwaarheid, om te bevestigen dat normalisatie echt werkt, niet toevallig gelijke tekst) |
+| 2. Gescande factuur | Eén veld fout (het totaal) |
+| 3. Kassabon | Eén veld onzeker (datum = ONLEESBAAR) én een verzonnen waarde bij een afwezig veld (bonnummer - de bon heeft er geen) |
+| 4. Pakbon | Eén regel volledig gemist (de derde regel ontbreekt in de uitvoer) |
+| 5. Factuur met fout | Uitvoer die niet aan de structuur voldoet (een losse string in plaats van JSON) → "uitvoer onbruikbaar", geen crash |
+
+Daarnaast losse unit-tests voor elke normalisatiefunctie (geldige en ongeldige notaties),
+`vergelijkVeld` met handmatige minimale invoer voor elke status, en `valideerStructuur` met een reeks
+geldige en ongeldige structuren (inclusief een onbekend regelsubveld en een getal op een
+tekst-/datum-/bedragveld).
+
+```
+$ node --test scripts/document-compare.test.mjs
+ℹ tests 28
+ℹ pass 28
+ℹ fail 0
+```
+
+```
+$ npm test
+ℹ tests 351
+ℹ pass 351
+ℹ fail 0
+```
+
+`npm run build` en `npm run check` zijn volledig groen gedraaid (182 pagina's x 3 breedtes, 0
+overflow; 134 RAG-blokken, 0 fouten; contentscan: geen verboden patronen). Geen nieuwe dependency,
+geen wijziging aan `package.json` (geen van deze bestanden hoeft in `prebuild`/`build`/`postbuild`/
+`check`/`test` opgenomen te worden - `document-compare.js` wordt pas vanuit de toolcomponent
+geïmporteerd in Fase 3, en de test zelf wordt al automatisch opgepakt door `node --test
+scripts/*.test.mjs`).
+
+### Wat ik zelf heb getest en wat niet
+
+- **Zelf getest:** alle 351 tests (inclusief de 28 nieuwe), `npm run build`, `npm run check`, en
+  handmatig nagerekend dat elke testfixture hierboven overeenkomt met de echte grondwaarheid in
+  `documentherkenning-demo-data.json` (geen van de "alles goed"/"fout"-waarden is verzonnen zonder
+  tegen het echte bestand te controleren).
+- **Niet getest, want nog geen onderwerp van deze fase:** de echte modelaanroep en of een echt model
+  zich ook daadwerkelijk aan deze vaste structuur houdt (Fase 2b) - dat is nu alleen een afspraak op
+  papier, nog niet tegen een echte API geverifieerd.
+
+### Git
+
+```
+$ git status
+On branch tool-ai-documentherkenning-demo
+Untracked files:
+	scripts/document-compare.test.mjs
+	src/lib/document-compare.js
+```
+(vóór de commit van deze fase; nieuwe bestanden, geen bestaand bestand gewijzigd)
+
+### Open punten voor Fase 2b (niet blokkerend voor deze fase)
+
+1. Definitieve keuze document 2 en 3 - nog steeds aan Dave, niets verwijderd.
+2. Modelkeuze (provider, model, env-variabelenaam) - nog steeds aan Dave.
+3. De prompt/instructietekst voor het model moet per document het juiste sjabloon (factuur/bon vs.
+   pakbon) aanspreken zodat de teruggegeven regelsubvelden kloppen - zie "De vaste structuur" hierboven.
+4. Extra regels in de modeluitvoer (meer dan de grondwaarheid) worden genegeerd, niet vergeleken -
+   besproken hierboven, niet geïmplementeerd. Melden als dit in de praktijk voorkomt.
