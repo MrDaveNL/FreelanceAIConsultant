@@ -62,7 +62,7 @@
     ],
     "additionalProperties": false
   },
-  "runDatum": "2026-12-17T21:18:12.213Z",
+  "runDatum": "2026-12-17T22:01:00.429Z",
   "documenten": [
     {
       "documentId": "factuur-01-digitaal",
@@ -334,6 +334,59 @@
             "omschrijving": "Pallet transportverpakking, 20 stuks",
             "aantal": "7",
             "bedrag": "€ 44,80"
+          }
+        ]
+      }
+    },
+    {
+      "documentId": "factuur-06-onleesbaar",
+      "afbeeldingControlegetal": "0a3b6f3637fdb58905c3c6ff259bf7840ad75cacbaf3e953ab2d10d5c416efde",
+      "timestamp": "2026-12-17T22:01:00.429Z",
+      "pogingen": 1,
+      "technischeFout": null,
+      "httpStatus": 200,
+      "httpFoutLichaam": null,
+      "usage": {
+        "input_tokens": 2899,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 247,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "stopReason": "end_turn",
+      "ruweUitvoerTekst": "{\"leverancier\":\"Beukendaal IT-Diensten B.V.\",\"nummer\":\"ONLEESBAAR\",\"datum\":\"15-11-2026\",\"vervaldatum\":\"15-12-2026\",\"bedragExclBtw\":\"ONLEESBAAR\",\"btwBedrag\":\"€ 83,62\",\"totaal\":\"€ 481,82\",\"regels\":[{\"omschrijving\":\"USB-C dockingstation\",\"aantal\":\"1\",\"bedrag\":\"€ 22,90\"},{\"omschrijving\":\"Monitorarm, enkel\",\"aantal\":\"2\",\"bedrag\":\"€ 32,80\"},{\"omschrijving\":\"Laptop standaard, 15 inch\",\"aantal\":\"5\",\"bedrag\":\"€ 342,50\"}]}",
+      "ruweUitvoerJson": {
+        "leverancier": "Beukendaal IT-Diensten B.V.",
+        "nummer": "ONLEESBAAR",
+        "datum": "15-11-2026",
+        "vervaldatum": "15-12-2026",
+        "bedragExclBtw": "ONLEESBAAR",
+        "btwBedrag": "€ 83,62",
+        "totaal": "€ 481,82",
+        "regels": [
+          {
+            "omschrijving": "USB-C dockingstation",
+            "aantal": "1",
+            "bedrag": "€ 22,90"
+          },
+          {
+            "omschrijving": "Monitorarm, enkel",
+            "aantal": "2",
+            "bedrag": "€ 32,80"
+          },
+          {
+            "omschrijving": "Laptop standaard, 15 inch",
+            "aantal": "5",
+            "bedrag": "€ 342,50"
           }
         ]
       }
