@@ -43,7 +43,7 @@ test('elke leverancier- en klantnaam komt letterlijk uit de goedgekeurde lijst i
 });
 
 test('geen van de namen bevat een persoonsnaam-achtig patroon (geen los voornaam+achternaam, alleen bedrijfsvormen)', () => {
-  const bedrijfswoorden = /\b(B\.V\.|Handelsonderneming|Groothandel|Technische|Bouwmaterialen|Logistiek|Kantoorsystemen|Dorpswinkel|De Maalderij)\b/;
+  const bedrijfswoorden = /\b(B\.V\.|Handelsonderneming|Groothandel|Technische|Bouwmaterialen|Logistiek|Kantoorsystemen|Dorpswinkel|De Maalderij|IT-Diensten)\b/;
   for (const naam of new Set([KLANT.naam, ...Object.values(LEVERANCIERS).map((l) => l.naam)])) {
     assert.ok(bedrijfswoorden.test(naam), `${naam} bevat geen herkenbaar bedrijfswoord`);
   }
@@ -71,22 +71,22 @@ test('telefoon: netnummer 085 met een volledig nul-abonneenummer (geen werkend n
   assert.equal(FICTIEF_PATROON.telefoon, '085-0000000');
 });
 
-test('IBAN: bankcode "DEMO" (bestaat niet als Nederlandse bankcode) en controlegetal "00", voor elk volgnummer 1 t/m 5', () => {
-  for (let volgnummer = 1; volgnummer <= 5; volgnummer += 1) {
+test('IBAN: bankcode "DEMO" (bestaat niet als Nederlandse bankcode) en controlegetal "00", voor elk volgnummer 1 t/m 6', () => {
+  for (let volgnummer = 1; volgnummer <= 6; volgnummer += 1) {
     assert.match(nummersVoorLeverancier(volgnummer).iban, /^NL00DEMO\d{10}$/);
   }
 });
 
 test('btw-nummer: herkenbaar als voorbeeld (alleen nullen op het volgnummer na), en wijkt bewust af van het btw-nummerpatroon dat scripts/check-tool-content.mjs bewaakt', () => {
-  for (let volgnummer = 1; volgnummer <= 5; volgnummer += 1) {
+  for (let volgnummer = 1; volgnummer <= 6; volgnummer += 1) {
     const btwNummer = nummersVoorLeverancier(volgnummer).btwNummer;
     assert.match(btwNummer, /^NL0{10}B\d{2}$/);
     assert.equal(/\bNL\d{9}B\d{2}\b/.test(btwNummer), false, 'dit btw-nummer mag het bestaande forbidden-pattern niet raken');
   }
 });
 
-test('KvK-nummer: alleen nullen op het volgnummer na (geen bestaand Nederlands KvK-nummer), voor elk volgnummer 1 t/m 5', () => {
-  for (let volgnummer = 1; volgnummer <= 5; volgnummer += 1) {
+test('KvK-nummer: alleen nullen op het volgnummer na (geen bestaand Nederlands KvK-nummer), voor elk volgnummer 1 t/m 6', () => {
+  for (let volgnummer = 1; volgnummer <= 6; volgnummer += 1) {
     assert.match(nummersVoorLeverancier(volgnummer).kvkNummer, /^0{7}\d$/);
   }
 });

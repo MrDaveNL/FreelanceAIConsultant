@@ -1169,6 +1169,225 @@
         "bytes": 30024,
         "sha256": "2ae4421a4fd13d7e939675f3b9fec3c93ebd35b5122169ecf2a2f6fc8ed84a93"
       }
+    },
+    {
+      "id": "factuur-06-onleesbaar",
+      "sjabloon": "factuur",
+      "leverancier": {
+        "naam": "Beukendaal IT-Diensten B.V.",
+        "adres": {
+          "straat": "Voorbeeldhof 21",
+          "postcode": "0000 AG",
+          "plaats": "Voorbeeldstad"
+        },
+        "iban": "NL00DEMO0000000006",
+        "kvk": "00000006",
+        "btw": "NL0000000000B06",
+        "telefoon": "085-0000000",
+        "rechthoek": {
+          "x": 120,
+          "y": 142,
+          "breedte": 268,
+          "hoogte": 23
+        }
+      },
+      "klant": {
+        "naam": "Kastanjehof Handelsonderneming B.V.",
+        "adres": {
+          "straat": "Voorbeeldlaan 1",
+          "postcode": "0000 AA",
+          "plaats": "Voorbeeldstad"
+        }
+      },
+      "btwPercentage": 21,
+      "nummer": {
+        "waarde": "F-2026-00353",
+        "weergave": "F-2026-00353",
+        "nietAanwezig": false,
+        "onleesbaarOpDocument": true,
+        "rechthoek": {
+          "x": 701,
+          "y": 180,
+          "breedte": 79,
+          "hoogte": 14
+        }
+      },
+      "datum": {
+        "waarde": "2026-11-15",
+        "weergave": "15-11-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 717,
+          "y": 196,
+          "breedte": 63,
+          "hoogte": 14
+        }
+      },
+      "vervaldatum": {
+        "waarde": "2026-12-15",
+        "weergave": "15-12-2026",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 716,
+          "y": 212,
+          "breedte": 64,
+          "hoogte": 14
+        }
+      },
+      "regels": [
+        {
+          "omschrijving": {
+            "waarde": "USB-C dockingstation",
+            "weergave": "USB-C dockingstation",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 373,
+              "breedte": 393,
+              "hoogte": 24
+            }
+          },
+          "aantal": {
+            "waarde": 1,
+            "weergave": "1",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 632,
+              "y": 378,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 22.9,
+            "weergave": "€ 22,90",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 641,
+              "y": 373,
+              "breedte": 139,
+              "hoogte": 24
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Monitorarm, enkel",
+            "weergave": "Monitorarm, enkel",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 397,
+              "breedte": 393,
+              "hoogte": 23
+            }
+          },
+          "aantal": {
+            "waarde": 2,
+            "weergave": "2",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 632,
+              "y": 401,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 32.8,
+            "weergave": "€ 32,80",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 641,
+              "y": 397,
+              "breedte": 139,
+              "hoogte": 23
+            }
+          }
+        },
+        {
+          "omschrijving": {
+            "waarde": "Laptop standaard, 15 inch",
+            "weergave": "Laptop standaard, 15 inch",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 120,
+              "y": 420,
+              "breedte": 393,
+              "hoogte": 23
+            }
+          },
+          "aantal": {
+            "waarde": 5,
+            "weergave": "5",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 632,
+              "y": 424,
+              "breedte": 7,
+              "hoogte": 14
+            }
+          },
+          "bedrag": {
+            "waarde": 342.5,
+            "weergave": "€ 342,50",
+            "nietAanwezig": false,
+            "rechthoek": {
+              "x": 641,
+              "y": 420,
+              "breedte": 139,
+              "hoogte": 23
+            }
+          }
+        }
+      ],
+      "bedragExclBtw": {
+        "waarde": 398.2,
+        "weergave": "€ 398,20",
+        "nietAanwezig": false,
+        "onleesbaarOpDocument": true,
+        "rechthoek": {
+          "x": 729,
+          "y": 464,
+          "breedte": 51,
+          "hoogte": 15
+        }
+      },
+      "btwBedrag": {
+        "waarde": 83.62,
+        "weergave": "€ 83,62",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 737,
+          "y": 485,
+          "breedte": 43,
+          "hoogte": 15
+        }
+      },
+      "totaal": {
+        "waarde": 481.82,
+        "weergave": "€ 481,82",
+        "nietAanwezig": false,
+        "rechthoek": {
+          "x": 722,
+          "y": 515,
+          "breedte": 58,
+          "hoogte": 17
+        }
+      },
+      "rekencontrole": {
+        "status": "niet_van_toepassing",
+        "subtotaalKlopt": null,
+        "eindtotaalKlopt": null
+      },
+      "afbeelding": {
+        "bestand": "public/images/documentherkenning/factuur-06-onleesbaar.png",
+        "formaat": "png",
+        "breedte": 900,
+        "hoogte": 1272,
+        "bytes": 33694,
+        "sha256": "0a3b6f3637fdb58905c3c6ff259bf7840ad75cacbaf3e953ab2d10d5c416efde"
+      }
     }
   ]
 }

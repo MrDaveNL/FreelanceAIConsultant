@@ -3,6 +3,9 @@
 // na scheefstand/vervorming - geen berekende positie), en tekent ter controle een kopie met de
 // rechthoeken eroverheen.
 //
+// Document 6 (vervolg op Fase 2b) is een schone, verder gewoon leesbare digitale factuur waarop een
+// vlek twee velden onleesbaar maakt - zie verwerkOnleesbaarDocument hieronder.
+//
 // Voor document 2 en 3 worden meerdere beschadigingsvarianten gegenereerd in
 // public/images/documentherkenning/varianten/ (plus planning/documentherkenning-kandidaten.json met
 // de meetgegevens per variant); dit script kiest zelf een voorlopige standaardvariant zodat de
@@ -154,6 +157,73 @@ async function verwerkEenvoudigDocument(id) {
   doc.afbeelding = info;
 }
 
+// Document 6 (vervolg op Fase 2b, besluit van Dave): een verder gewoon leesbare, schone digitale
+// factuur waarop een vlek de opgegeven velden zo bedekt dat ook een mens ze niet kan lezen. Meet
+// eerst normaal (dezelfde getBoundingClientRect-techniek als renderEnMeet), voegt de vlekken dan toe
+// op die gemeten posities (plus een kleine marge) en maakt pas daarna de schermafdruk - de echte
+// veldpositie in de dataset blijft dus de ongewijzigde, gemeten positie.
+const VLEK_MARGE = 6;
+
+async function renderEnMeetMetOnleesbareVelden(doc, onleesbareVeldnamen, bestandspad) {
+  const html = buildHtmlVoorDocument(doc, {});
+  await page.setContent(html, { waitUntil: 'load' });
+  const rects = await page.evaluate(() => {
+    const out = {};
+    document.querySelectorAll('[data-veld]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      out[el.getAttribute('data-veld')] = {
+        x: Math.round(r.x),
+        y: Math.round(r.y),
+        breedte: Math.round(r.width),
+        hoogte: Math.round(r.height),
+      };
+    });
+    return out;
+  });
+  await page.evaluate(({ veldnamen, marge }) => {
+    veldnamen.forEach((naam) => {
+      const el = document.querySelector(`[data-veld="${naam}"]`);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vlek = document.createElement('div');
+      vlek.setAttribute('aria-hidden', 'true');
+      Object.assign(vlek.style, {
+        position: 'absolute',
+        left: `${r.x - marge}px`,
+        top: `${r.y - marge}px`,
+        width: `${r.width + marge * 2}px`,
+        height: `${r.height + marge * 2}px`,
+        background:
+          'radial-gradient(ellipse at 35% 40%, rgba(20,15,10,0.97) 0%, rgba(20,15,10,0.94) 55%, rgba(20,15,10,0.80) 75%, rgba(20,15,10,0) 100%)',
+        borderRadius: '46% 54% 61% 39% / 52% 44% 56% 48%',
+        zIndex: '999',
+      });
+      document.body.appendChild(vlek);
+    });
+  }, { veldnamen: onleesbareVeldnamen, marge: VLEK_MARGE });
+  await page.screenshot({ path: bestandspad, type: 'png' });
+  const buffer = fs.readFileSync(bestandspad);
+  return {
+    rects,
+    info: {
+      bestand: bestandspad.replace(/\\/g, '/'),
+      formaat: 'png',
+      breedte: ARTBOARD.width,
+      hoogte: ARTBOARD.height,
+      bytes: buffer.length,
+      sha256: crypto.createHash('sha256').update(buffer).digest('hex'),
+    },
+  };
+}
+
+async function verwerkOnleesbaarDocument(id, onleesbareVeldnamen) {
+  const doc = byId[id];
+  const bestandspad = path.join(AFBEELDINGEN_DIR, `${id}.png`);
+  const { rects, info } = await renderEnMeetMetOnleesbareVelden(doc, onleesbareVeldnamen, bestandspad);
+  voegRechthoekenToe(doc, rects);
+  doc.afbeelding = info;
+}
+
 async function verwerkVariantDocument(id) {
   const doc = byId[id];
   const kandidaten = [];
@@ -181,6 +251,7 @@ kandidatenRapport.push(await verwerkVariantDocument('factuur-02-gescand'));
 kandidatenRapport.push(await verwerkVariantDocument('bon-03-kassabon'));
 await verwerkEenvoudigDocument('pakbon-04-handschrift');
 await verwerkEenvoudigDocument('factuur-05-fout');
+await verwerkOnleesbaarDocument('factuur-06-onleesbaar', ['nummer', 'bedragExclBtw']);
 
 fs.writeFileSync(DATA_PAD, `${JSON.stringify(data, null, 2)}\n`);
 console.log(`Bijgewerkt: ${DATA_PAD} (afbeeldingen + rechthoeken toegevoegd).`);

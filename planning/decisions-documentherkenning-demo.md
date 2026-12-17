@@ -1164,3 +1164,108 @@ Harde regel uit de briefing en uit Dave's instructie: wordt alles "goed" gelezen
 uitvoer niet aangepast en niet opnieuw gedraaid. Dat is hier het geval. Gemeld aan Dave voor overleg
 of de documenten (beeldkwaliteit, handschrift, scheefstand, onleesbare velden) zwaarder moeten om de
 demo iets te laten tonen. Fase 3 is niet gestart.
+
+## Vervolg op Fase 2b - document 6, een echt onleesbaar veld
+
+### Besluit van Dave: geen van de vijf documenten wordt verzwaard
+
+Alle vijf documenten en hun modeluitvoer blijven ongewijzigd (geen enkel document wordt zwaarder
+gemaakt, geen bestaande uitvoer wordt opnieuw gedraaid). Open beslissing 5 uit de briefing (overleg
+bij nul fouten) vervalt daarmee: niet verzwaren tot er fouten ontstaan. In plaats daarvan komt er een
+zesde document met een vooraf, voor de aanroep al vastgelegd juist antwoord: "onleesbaar". Dat toont
+een derde manier waarop de demo iets kan laten zien (naast "fout gelezen" en "gemist"), zonder de
+eerlijkheid van de eerste vijf documenten aan te tasten.
+
+### Document 6: `factuur-06-onleesbaar`
+
+Een verder heldere, digitale factuur (zelfde opmaak als document 1, geen scan-ruis of scheefstand) van
+een nieuwe fictieve leverancier, **Beukendaal IT-Diensten B.V.** (`src/lib/document-herkenning-config.js`,
+volgnummer 6, eigen IBAN/btw-/KvK-nummer via `nummersVoorLeverancier(6)`, eigen productpool: laptops,
+dockingstations, muizen, monitorarmen). Drie regels, rekenkundig kloppend (`genereerFactuur06` in
+`scripts/generate-documentherkenning-data.mjs`, aangeroepen na de bestaande vijf generatorfuncties in
+dezelfde rng-stroom, zodat die vijf letterlijk ongewijzigd blijven).
+
+Een vlek bedekt op de afbeelding het factuurnummer en het subtotaal (`bedragExclBtw`) zo dat ook een
+mens ze niet kan lezen (`planning/screenshots/documentherkenning/factuur-06-onleesbaar-rechthoeken.png`
+laat zien dat de rechthoeken van beide velden precies onder de vlek vallen). **Eigen beoordeling, met
+de afbeelding bekeken**: beide vlekken zijn volledig dekkend (een donkere, onregelmatige radiale
+gradient tot 97% dekking in het midden) - op geen van beide plekken is, ook niet ingezoomd, nog een
+letter of cijfer te onderscheiden. De rest van het document (leverancier, datum, vervaldatum,
+btw-bedrag, totaal, alle drie regels) is scherp en zonder enige vervorming leesbaar, zoals bij
+document 1. Beoordeling: de bedekking is geloofwaardig en de rest van het document is goed leesbaar.
+
+De dataset legt de juiste waarde van beide bedekte velden vast als **"onleesbaar"**, niet als de
+(bedekte) letterlijke tekst: een nieuwe vlag `onleesbaarOpDocument: true` op het veldobject, apart van
+`nietAanwezig` (dat betekent iets anders: het veld komt op dit documenttype niet voor). De werkelijke,
+onderliggende tekst/waarde blijft nog wel in de dataset staan (`waarde`/`weergave`) - alleen om de
+afbeelding te kunnen renderen en de btw/het totaal intern kloppend te houden - maar telt nergens mee
+als "de juiste waarde" voor de vergelijking; die is en blijft "onleesbaar". Dit is vóór enige
+modelaanroep vastgelegd (gecommit samen met de rest van dit werk, ruim voor de proefstand).
+
+De rekencontrole van de grondwaarheid zelf is voor dit document **"niet van toepassing"**: het
+benodigde bedrag (`bedragExclBtw`) is onleesbaar, dus niet te gebruiken, ook al is de onderliggende
+rekenkunde (voor een geloofwaardige afbeelding) intern wel degelijk kloppend.
+
+### Uitbreiding van de vergelijking (`src/lib/document-compare.js`)
+
+`vergelijkVeld` controleert eerst of het grondwaarheidsveld `onleesbaarOpDocument` is, vóór de
+bestaande regels. Drie statussen, met een `toelichting` (besluit van Dave):
+
+| Model geeft | Status | Toelichting |
+|---|---|---|
+| ONLEESBAAR | goed | "terecht als onleesbaar gemeld" |
+| een gegiste waarde | fout | "gegokt: dit is niet te lezen" |
+| afwezig (null) | fout | "als afwezig gemeld terwijl het er wel staat" |
+
+Dit is volledig generiek (werkt voor elk top- of regelveld, niet alleen voor document 6's twee
+velden) en breekt niets aan de bestaande logica: een normaal veld zonder deze vlag gedraagt zich
+precies als in Fase 2a. Getest met verzonnen uitvoer voor alle drie de gevallen
+(`scripts/document-compare.test.mjs`), plus een documentniveau-test per geval (alles goed/gegokt/als
+afwezig gemeld) en de drie bestaande unit-tests voor `vergelijkVeld` zelf.
+
+`berekenRekencontrole` zelf hoefde niet te veranderen: `null` betekende al "ontbrekend/onleesbaar" in
+zijn eigen contract. De kruiscontroletest die de grondwaarheid door `berekenRekencontrole` haalt en
+vergelijkt met het gecommitte `rekencontrole`-veld, geeft voor een `onleesbaarOpDocument`-bedrag nu
+bewust `null` mee (niet de intern bewaarde echte waarde) - zo zou ook een mens die zelf de
+rekencontrole op dit document uitvoert, het doen.
+
+### Het script: `--document <id>`
+
+`scripts/run-documentherkenning-model.mjs` ondersteunt nu `--document <id>` (of `--document=<id>`),
+in zowel de proefstand als de echte run, zodat een latere, losse aanroep alleen voor document 6 kan
+(zonder de documenten 1 t/m 5 opnieuw aan te roepen). De instructie, het model en de instellingen
+blijven letterlijk gelijk aan de eerste run (`INSTRUCTIE`, `MODEL`, `EFFORT`, `MAX_TOKENS` zijn niet
+gewijzigd) - een nieuwe harde controle (`controleerGelijkeInstellingen`) weigert het samenvoegen als
+een bestaand uitvoerbestand toch andere instellingen blijkt te gebruiken.
+
+Een echte run voegt het resultaat nu samen met een al bestaand uitvoerbestand (`samenvoegUitvoer`,
+een zuivere functie): elk document dat niet opnieuw is aangeroepen blijft letterlijk (zelfde object)
+ongewijzigd staan, alleen het opgegeven document wordt vervangen of toegevoegd. De controlegetallen
+van alle documenten in de dataset worden nog steeds gecontroleerd vóór elke run (ook bij
+`--document`), zodat een per ongeluk gewijzigde afbeelding van een van de andere vijf het script ook
+dan laat weigeren.
+
+**Getest** (`scripts/run-documentherkenning-model.test.mjs`, geen netwerk, geen sleutel): een losse
+`--document`-run tegen de echte, gecommitte `documentherkenning-model-output.json` (de vijf
+documenten uit de eerste run) bevestigt dat alle vijf bestaande entries - inclusief hun
+`afbeeldingControlegetal` - na het samenvoegen exact (zelfde object, `deepEqual`) ongewijzigd zijn, en
+dat document 6 correct wordt toegevoegd. Plus losse tests voor `parseDocumentArg` en
+`controleerGelijkeInstellingen`.
+
+Was nodig: het script riep `main()` voorheen onvoorwaardelijk aan onderaan het bestand (geen
+`import.meta.url`-wachter zoals de datagenerator al had) - daardoor voerde het importeren van de
+zuivere functies voor de nieuwe test het hele script ook meteen uit. Gecorrigeerd met dezelfde
+wachter die `generate-documentherkenning-data.mjs` al gebruikte.
+
+### Tests, build, checks
+
+`npm test`: 367/367 (was 351; +9 nieuwe document-compare-tests voor onleesbaarOpDocument/document 6,
++2 generator-tests voor document 6, +7 nieuwe tests voor het samenvoegen in
+run-documentherkenning-model.mjs). `npm run build`: 182 pagina's, 0 fouten, 134 RAG-blokken, 0
+concepten. `npm run check`: alle onderdelen groen, inclusief 182 pagina's x 3 breedtes (0 overflow) en
+de content-scan (0 verboden patronen).
+
+### Status
+
+Gecommit. Volgende stap: de proefstand voor document 6 draaien en tonen, daarna Dave's exacte
+opdracht geven voor de echte, losse run - zie verderop in dit logboek zodra die stap is uitgevoerd.

@@ -92,6 +92,11 @@ export const LEVERANCIERS = {
     adres: { straat: 'Voorbeeldsingel 9', postcode: '0000 AF', plaats: 'Voorbeeldstad' },
     volgnummer: 5,
   },
+  'factuur-06-onleesbaar': {
+    naam: 'Beukendaal IT-Diensten B.V.',
+    adres: { straat: 'Voorbeeldhof 21', postcode: '0000 AG', plaats: 'Voorbeeldstad' },
+    volgnummer: 6,
+  },
 };
 
 // Productpools per document, waaruit de generator (met de seed) een vast aantal regels kiest. Prijzen
@@ -126,6 +131,12 @@ export const PRODUCTPOOLS = {
     { omschrijving: 'Stretchfolie machinaal, rol', prijs: 14.75 },
     { omschrijving: 'Hoekbeschermers karton, 200 stuks', prijs: 8.9 },
     { omschrijving: 'Laadborden kunststof, per 5', prijs: 38.0 },
+  ],
+  'factuur-06-onleesbaar': [
+    { omschrijving: 'Laptop standaard, 15 inch', prijs: 68.5 },
+    { omschrijving: 'USB-C dockingstation', prijs: 22.9 },
+    { omschrijving: 'Draadloze muis, set van 3', prijs: 11.25 },
+    { omschrijving: 'Monitorarm, enkel', prijs: 16.4 },
   ],
 };
 

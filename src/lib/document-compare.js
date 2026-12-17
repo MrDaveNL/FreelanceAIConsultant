@@ -156,15 +156,33 @@ function normaliseerPerType(waarde, type) {
 }
 
 // Vergelijkt één veld. grondwaarheidVeld is het objectuit documentherkenning-demo-data.json
-// ({ weergave, nietAanwezig, ... }); aiWaarde is wat de modeluitvoer voor dit veld geeft (string,
-// null/undefined voor "komt niet voor in de uitvoer", of ONLEESBAAR).
+// ({ weergave, nietAanwezig, onleesbaarOpDocument?, ... }); aiWaarde is wat de modeluitvoer voor dit
+// veld geeft (string, null/undefined voor "komt niet voor in de uitvoer", of ONLEESBAAR).
 //
 // Regels (besluit van Dave): een veld dat op het document niet voorkomt en in de uitvoer ook als
 // afwezig terugkomt, is "goed". Verzint het model daar een waarde, dan is dat "fout". Een veld dat
 // wel op het document staat maar in de uitvoer ontbreekt, is "gemist". Een modeltekst die niet als
 // datum/bedrag/aantal te lezen is, telt als "fout", niet als "onzeker" - "onzeker" is uitsluitend
-// voor de letterlijke ONLEESBAAR-marker.
+// voor de letterlijke ONLEESBAAR-marker op een voor de rest wel leesbaar veld.
+//
+// onleesbaarOpDocument (document 6, vervolg op Fase 2b): het veld staat er wel, maar is op het
+// document zelf (een vlek/stempel) zo bedekt dat ook een mens het niet kan lezen. Hier is de juiste
+// waarde dus letterlijk "onleesbaar", niet de (bedekte) weergave in de grondwaarheid - drie statussen,
+// met een toelichting (besluit van Dave):
+// - het model meldt ONLEESBAAR: "goed", "terecht als onleesbaar gemeld".
+// - het model geeft toch een waarde (gegokt): "fout", "gegokt: dit is niet te lezen".
+// - het model laat het veld weg (meldt afwezig): "fout", "als afwezig gemeld terwijl het er wel staat".
 export function vergelijkVeld(grondwaarheidVeld, aiWaarde, type) {
+  if (grondwaarheidVeld.onleesbaarOpDocument) {
+    if (aiWaarde === ONLEESBAAR) {
+      return { status: 'goed', juisteWaarde: ONLEESBAAR, toelichting: 'terecht als onleesbaar gemeld' };
+    }
+    if (aiWaarde === null || aiWaarde === undefined) {
+      return { status: 'fout', juisteWaarde: ONLEESBAAR, toelichting: 'als afwezig gemeld terwijl het er wel staat' };
+    }
+    return { status: 'fout', juisteWaarde: ONLEESBAAR, toelichting: 'gegokt: dit is niet te lezen' };
+  }
+
   if (aiWaarde === ONLEESBAAR) {
     return { status: 'onzeker' };
   }

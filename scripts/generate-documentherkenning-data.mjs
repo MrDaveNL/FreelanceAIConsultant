@@ -52,6 +52,14 @@ function veld(waarde, weergave, extra = {}) {
 function nietAanwezig() {
   return { waarde: null, weergave: null, nietAanwezig: true };
 }
+// Markeert een al bestaand veldobject als onleesbaar op het document zelf (een vlek/stempel die ook
+// een mens niet kan lezen) - anders dan "niet aanwezig" (het veld komt op dit documenttype niet
+// voor). De juiste waarde voor vergelijkVeld wordt dan "onleesbaar", ongeacht de letterlijke
+// (bedekte) waarde/weergave die hier nog staat - die blijft alleen bewaard zodat de afbeelding het
+// echte, nu bedekte document kan renderen en de interne rekenkunde (btw/totaal) kloppend blijft.
+function metOnleesbaarOpDocument(veldObject) {
+  return { ...veldObject, onleesbaarOpDocument: true };
+}
 function leverancierVoorDocument(id) {
   const basis = LEVERANCIERS[id];
   // Elke leverancier krijgt een eigen IBAN/btw-/KvK-nummer via haar volgnummer (Dave's correctie op
@@ -258,17 +266,47 @@ function genereerFactuur05(rng) {
   return doc;
 }
 
+// Document 6: een geloofwaardige, verder goed leesbare factuur waarop een vlek/stempel het
+// factuurnummer en het subtotaal (bedragExclBtw) zo bedekt dat ook een mens ze niet kan lezen
+// (vervolg op Fase 2b, besluit van Dave: geen enkel veld in de eerste run was fout, dus geen van de
+// vijf documenten wordt verzwaard - in plaats daarvan komt er een zesde document met een vooraf
+// vastgelegd juist antwoord "onleesbaar"). bouwKloppendDocument rekent bedragExclBtw/btwBedrag/
+// totaal nog gewoon kloppend uit (voor een geloofwaardige, intern consistente afbeelding); de twee
+// bedekte velden krijgen daarna alsnog onleesbaarOpDocument, en de rekencontrole wordt "niet van
+// toepassing" (een benodigd bedrag is onleesbaar).
+function genereerFactuur06(rng) {
+  const nummer = `F-2026-${String(randInt(rng, 300, 399)).padStart(5, '0')}`;
+  const doc = bouwKloppendDocument({
+    id: 'factuur-06-onleesbaar',
+    sjabloon: 'factuur',
+    rng,
+    datumOffset: -3,
+    nummerFormaat: nummer,
+    heeftNummer: true,
+    heeftVervaldatum: true,
+    aantalRegels: 3,
+    minAantal: 1,
+    maxAantal: 7,
+  });
+  doc.nummer = metOnleesbaarOpDocument(doc.nummer);
+  doc.bedragExclBtw = metOnleesbaarOpDocument(doc.bedragExclBtw);
+  doc.rekencontrole = { status: 'niet_van_toepassing', subtotaalKlopt: null, eindtotaalKlopt: null };
+  return doc;
+}
+
 export function genereerDocumenten() {
   const rng = mulberry32(SEED);
   // Vaste volgorde: elke genereerfunctie trekt getallen uit dezelfde rng-stroom, dus de volgorde
   // van de aanroepen hieronder is zelf onderdeel van het determinisme-contract (niet wijzigen
-  // zonder de vastgelegde dataset opnieuw te genereren).
+  // zonder de vastgelegde dataset opnieuw te genereren). genereerFactuur06 staat bewust na de
+  // bestaande vijf: zo blijven hun getrokken getallen (en dus hun inhoud) ongewijzigd.
   return [
     genereerFactuur01(rng),
     genereerFactuur02(rng),
     genereerBon03(rng),
     genereerPakbon04(rng),
     genereerFactuur05(rng),
+    genereerFactuur06(rng),
   ];
 }
 

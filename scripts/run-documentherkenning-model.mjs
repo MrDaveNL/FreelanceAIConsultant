@@ -18,10 +18,17 @@
 //
 // --dry-run: bouwt exact dezelfde aanroepen als de echte run, maar stuurt niets en leest de sleutel
 // niet. De afbeeldingdata wordt vervangen door een korte placeholder zodat de uitvoer leesbaar blijft.
+//
+// --document <id>: draait (proefstand of echt) alleen dat ene document. Bij een echte run wordt het
+// resultaat samengevoegd met een al bestaand uitvoerbestand (samenvoegUitvoer): elk ander document
+// erin blijft byte-voor-byte ongewijzigd staan, alleen het opgegeven document wordt vervangen of
+// toegevoegd. Zo blijft bijvoorbeeld een latere, losse run voor document 6 de uitvoer van document
+// 1 t/m 5 onaangeroerd (zie scripts/run-documentherkenning-model.test.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 const DATA_PAD = 'src/data/tools/documentherkenning-demo-data.json';
 const UITVOER_PAD = 'src/data/tools/documentherkenning-model-output.json';
@@ -156,6 +163,59 @@ function wacht(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// Leest --document <id> of --document=<id> uit de argumentenlijst; null als die vlag ontbreekt.
+export function parseDocumentArg(argv) {
+  const metIs = argv.find((a) => a.startsWith('--document='));
+  if (metIs) return metIs.slice('--document='.length);
+  const i = argv.indexOf('--document');
+  if (i !== -1 && argv[i + 1]) return argv[i + 1];
+  return null;
+}
+
+// Harde eis: een bestaand uitvoerbestand moet dezelfde instructie, model en instellingen gebruiken
+// als deze run - anders zou een latere, losse run (bijv. alleen document 6) stilzwijgend
+// verschillende instellingen in één bestand mengen. basisVelden zijn de instellingen van DEZE run.
+export function controleerGelijkeInstellingen(bestaandeUitvoer, basisVelden) {
+  const afwijkingen = [];
+  if (bestaandeUitvoer.aanbieder !== basisVelden.aanbieder) afwijkingen.push('aanbieder');
+  if (bestaandeUitvoer.model !== basisVelden.model) afwijkingen.push('model');
+  if (bestaandeUitvoer.apiVersion !== basisVelden.apiVersion) afwijkingen.push('apiVersion');
+  if (bestaandeUitvoer.instructie !== basisVelden.instructie) afwijkingen.push('instructie');
+  if (JSON.stringify(bestaandeUitvoer.instellingen) !== JSON.stringify(basisVelden.instellingen)) afwijkingen.push('instellingen');
+  if (JSON.stringify(bestaandeUitvoer.uitvoerSchema) !== JSON.stringify(basisVelden.uitvoerSchema)) afwijkingen.push('uitvoerSchema');
+  if (afwijkingen.length > 0) {
+    throw new Error(`Het bestaande uitvoerbestand gebruikt andere instellingen dan deze run (${afwijkingen.join(', ')}). Niet samengevoegd - los dit eerst op.`);
+  }
+}
+
+// Voegt de resultaten van deze run samen met een al bestaand uitvoerbestand (of null als dat nog
+// niet bestaat): elk document dat NIET in nieuweResultaten zit, blijft exact (byte-voor-byte, zelfde
+// object) staan zoals het al was; elk document dat wel is (opnieuw) aangeroepen, wordt vervangen; een
+// nieuw document-id wordt toegevoegd. Zuivere functie, geen bestandstoegang - zie
+// scripts/run-documentherkenning-model.test.mjs voor de controle dat dit de vijf bestaande
+// documenten echt ongewijzigd laat.
+export function samenvoegUitvoer(bestaandeUitvoer, basisVelden, nieuweResultaten) {
+  const basisDocumenten = bestaandeUitvoer?.documenten ?? [];
+  const documenten = basisDocumenten.map(
+    (entry) => nieuweResultaten.find((r) => r.documentId === entry.documentId) ?? entry,
+  );
+  for (const nieuw of nieuweResultaten) {
+    if (!documenten.some((entry) => entry.documentId === nieuw.documentId)) {
+      documenten.push(nieuw);
+    }
+  }
+  return {
+    aanbieder: basisVelden.aanbieder,
+    model: basisVelden.model,
+    apiVersion: basisVelden.apiVersion,
+    instellingen: basisVelden.instellingen,
+    instructie: basisVelden.instructie,
+    uitvoerSchema: basisVelden.uitvoerSchema,
+    runDatum: new Date().toISOString(),
+    documenten,
+  };
+}
+
 async function roepModelAan(document, apiKey) {
   const afbeeldingPad = document.afbeelding.bestand;
   const base64Data = fs.readFileSync(afbeeldingPad).toString('base64');
@@ -255,6 +315,20 @@ async function voerEchteRunUit(documenten) {
     throw new Error(`Omgevingsvariabele ${ENV_VAR_NAAM} ontbreekt. Zet de sleutel in je eigen terminal en probeer opnieuw.`);
   }
 
+  const basisVelden = {
+    aanbieder: AANBIEDER,
+    model: MODEL,
+    apiVersion: API_VERSION,
+    instellingen: { effort: EFFORT, maxTokens: MAX_TOKENS },
+    instructie: INSTRUCTIE,
+    uitvoerSchema: AI_UITVOER_SCHEMA,
+  };
+  let bestaandeUitvoer = null;
+  if (fs.existsSync(UITVOER_PAD)) {
+    bestaandeUitvoer = JSON.parse(fs.readFileSync(UITVOER_PAD, 'utf8'));
+    controleerGelijkeInstellingen(bestaandeUitvoer, basisVelden);
+  }
+
   const resultaten = [];
   for (const doc of documenten) {
     console.log(`Aanroep voor ${doc.id}...`);
@@ -288,16 +362,7 @@ async function voerEchteRunUit(documenten) {
     console.log(`  -> ${samenvatting}`);
   }
 
-  const uitvoer = {
-    aanbieder: AANBIEDER,
-    model: MODEL,
-    apiVersion: API_VERSION,
-    instellingen: { effort: EFFORT, maxTokens: MAX_TOKENS },
-    instructie: INSTRUCTIE,
-    uitvoerSchema: AI_UITVOER_SCHEMA,
-    runDatum: new Date().toISOString(),
-    documenten: resultaten,
-  };
+  const uitvoer = samenvoegUitvoer(bestaandeUitvoer, basisVelden, resultaten);
   fs.writeFileSync(UITVOER_PAD, `${JSON.stringify(uitvoer, null, 2)}\n`);
   console.log(`\nGeschreven: ${UITVOER_PAD}`);
 
@@ -309,21 +374,38 @@ async function voerEchteRunUit(documenten) {
 }
 
 async function main() {
-  const dryRun = process.argv.includes('--dry-run');
+  const argv = process.argv.slice(2);
+  const dryRun = argv.includes('--dry-run');
+  const documentId = parseDocumentArg(argv);
 
   controleerWerkmapSchoon();
   const data = JSON.parse(fs.readFileSync(DATA_PAD, 'utf8'));
+  // Controlegetallen van ALLE documenten, ook als --document er maar een selecteert: dat bevestigt
+  // meteen dat de niet-geselecteerde documenten (bijv. 1 t/m 5) nog exact de afbeelding op schijf
+  // hebben die de dataset verwacht, voordat er iets aangeroepen wordt.
   controleerControlegetallen(data.documenten);
 
+  let documenten = data.documenten;
+  if (documentId) {
+    documenten = data.documenten.filter((d) => d.id === documentId);
+    if (documenten.length === 0) {
+      throw new Error(`Onbekend document-id: ${documentId}`);
+    }
+  }
+
   if (dryRun) {
-    toonProefstand(data.documenten);
+    toonProefstand(documenten);
     return;
   }
 
-  await voerEchteRunUit(data.documenten);
+  await voerEchteRunUit(documenten);
 }
 
-main().catch((err) => {
-  console.error(`Fout: ${err.message}`);
-  process.exitCode = 1;
-});
+// Alleen uitvoeren als dit bestand rechtstreeks is aangeroepen (node scripts/run-documentherkenning-model.mjs),
+// niet als scripts/run-documentherkenning-model.test.mjs de zuivere functies hierboven importeert.
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(`Fout: ${err.message}`);
+    process.exitCode = 1;
+  });
+}

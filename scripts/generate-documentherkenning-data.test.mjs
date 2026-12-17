@@ -53,10 +53,10 @@ test('het gecommitte bestand bevat (los van afbeelding/rechthoeken) dezelfde gro
 
 const documenten = genereerDocumenten();
 
-test('er zijn precies vijf documenten, in de vaste volgorde van de briefing', () => {
+test('er zijn precies zes documenten, in de vaste volgorde van de briefing (document 6 is de latere toevoeging na Fase 2b)', () => {
   assert.deepEqual(
     documenten.map((d) => d.id),
-    ['factuur-01-digitaal', 'factuur-02-gescand', 'bon-03-kassabon', 'pakbon-04-handschrift', 'factuur-05-fout'],
+    ['factuur-01-digitaal', 'factuur-02-gescand', 'bon-03-kassabon', 'pakbon-04-handschrift', 'factuur-05-fout', 'factuur-06-onleesbaar'],
   );
 });
 
@@ -143,4 +143,35 @@ test('document 5: de juiste waarde van "totaal" is wat er gedrukt staat (het fou
   const correcteSom = Number((doc.bedragExclBtw.waarde + doc.btwBedrag.waarde).toFixed(2));
   assert.notEqual(doc.totaal.waarde, correcteSom);
   assert.equal(doc.totaal.weergave, `€ ${doc.totaal.waarde.toFixed(2).replace('.', ',')}`);
+});
+
+// Document 6 (toegevoegd na Fase 2b, besluit van Dave: geen van de vijf documenten wordt verzwaard;
+// in plaats daarvan een zesde document met een vooraf vastgelegd juist antwoord "onleesbaar").
+test('document 6: nummer en bedragExclBtw zijn onleesbaarOpDocument, de rest is gewoon leesbaar', () => {
+  const doc = documenten.find((d) => d.id === 'factuur-06-onleesbaar');
+  assert.equal(doc.nummer.onleesbaarOpDocument, true);
+  assert.equal(doc.nummer.nietAanwezig, false, 'onleesbaar is iets anders dan niet aanwezig');
+  assert.equal(doc.bedragExclBtw.onleesbaarOpDocument, true);
+  assert.equal(doc.bedragExclBtw.nietAanwezig, false);
+  for (const naam of ['datum', 'vervaldatum', 'btwBedrag', 'totaal']) {
+    assert.equal(doc[naam].onleesbaarOpDocument, undefined, `${naam} hoort gewoon leesbaar te zijn`);
+    assert.equal(doc[naam].nietAanwezig, false);
+  }
+  for (const regel of doc.regels) {
+    for (const veld of Object.values(regel)) {
+      assert.equal(veld.onleesbaarOpDocument, undefined, 'geen enkel regelveld is onleesbaar op document 6');
+    }
+  }
+});
+
+test('document 6: de rekencontrole is "niet van toepassing" (het benodigde bedragExclBtw is onleesbaar), ook al is de onderliggende rekenkunde zelf intern kloppend', () => {
+  const doc = documenten.find((d) => d.id === 'factuur-06-onleesbaar');
+  assert.equal(doc.rekencontrole.status, 'niet_van_toepassing');
+  assert.equal(doc.rekencontrole.subtotaalKlopt, null);
+  assert.equal(doc.rekencontrole.eindtotaalKlopt, null);
+  // De onderliggende getallen zijn wel degelijk consistent (voor een geloofwaardige afbeelding) -
+  // alleen de blootgestelde "juiste waarde" voor de vergelijking is "onleesbaar", niet fout.
+  const som = doc.regels.reduce((s, r) => s + r.bedrag.waarde, 0);
+  assert.ok(Math.abs(som - doc.bedragExclBtw.waarde) < 0.005);
+  assert.ok(Math.abs(doc.bedragExclBtw.waarde + doc.btwBedrag.waarde - doc.totaal.waarde) < 0.005);
 });

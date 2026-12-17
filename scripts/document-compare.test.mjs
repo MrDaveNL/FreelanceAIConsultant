@@ -91,6 +91,29 @@ test('vergelijkVeld: de ONLEESBAAR-marker is altijd "onzeker", ongeacht het type
   assert.equal(vergelijkVeld({ weergave: '16-11-2026', nietAanwezig: false }, ONLEESBAAR, 'datum').status, 'onzeker');
 });
 
+// --- vergelijkVeld: onleesbaarOpDocument (document 6) -----------------------
+
+test('vergelijkVeld: onleesbaarOpDocument + het model meldt zelf ONLEESBAAR, is "goed" (niet "onzeker")', () => {
+  const veld = { weergave: 'F-2026-00312', nietAanwezig: false, onleesbaarOpDocument: true };
+  const resultaat = vergelijkVeld(veld, ONLEESBAAR, 'tekst');
+  assert.equal(resultaat.status, 'goed');
+  assert.equal(resultaat.toelichting, 'terecht als onleesbaar gemeld');
+});
+
+test('vergelijkVeld: onleesbaarOpDocument + het model gokt een waarde, is "fout"', () => {
+  const veld = { weergave: '€ 123,45', nietAanwezig: false, onleesbaarOpDocument: true };
+  const resultaat = vergelijkVeld(veld, '€ 99,00', 'bedrag');
+  assert.equal(resultaat.status, 'fout');
+  assert.equal(resultaat.toelichting, 'gegokt: dit is niet te lezen');
+});
+
+test('vergelijkVeld: onleesbaarOpDocument + het model meldt het veld afwezig, is "fout" (het veld staat er wel)', () => {
+  const veld = { weergave: 'F-2026-00312', nietAanwezig: false, onleesbaarOpDocument: true };
+  assert.equal(vergelijkVeld(veld, null, 'tekst').status, 'fout');
+  assert.equal(vergelijkVeld(veld, null, 'tekst').toelichting, 'als afwezig gemeld terwijl het er wel staat');
+  assert.equal(vergelijkVeld(veld, undefined, 'tekst').status, 'fout');
+});
+
 test('vergelijkVeld: een veld dat wel op het document staat maar in de uitvoer ontbreekt, is "gemist"', () => {
   const veld = { weergave: 'F-2026-00116', nietAanwezig: false };
   assert.equal(vergelijkVeld(veld, null, 'tekst').status, 'gemist');
@@ -251,6 +274,81 @@ test('document 5 (uitvoer onbruikbaar): een document dat niet aan de vaste struc
   assert.deepEqual(telStatussen(resultaat), { goed: 0, fout: 0, onzeker: 0, gemist: 0 });
 });
 
+test('document 6 (onleesbare velden, alles verder goed): het model meldt nummer en bedragExclBtw terecht als ONLEESBAAR', () => {
+  const d = doc('factuur-06-onleesbaar');
+  const uitvoer = {
+    leverancier: 'Beukendaal IT-Diensten B.V.',
+    nummer: ONLEESBAAR,
+    datum: '15-11-2026',
+    vervaldatum: '15-12-2026',
+    bedragExclBtw: ONLEESBAAR,
+    btwBedrag: '€ 83,62',
+    totaal: '€ 481,82',
+    regels: [
+      { omschrijving: 'USB-C dockingstation', aantal: '1', bedrag: '€ 22,90' },
+      { omschrijving: 'Monitorarm, enkel', aantal: '2', bedrag: '€ 32,80' },
+      { omschrijving: 'Laptop standaard, 15 inch', aantal: '5', bedrag: '€ 342,50' },
+    ],
+  };
+  const resultaat = vergelijkDocument(d, uitvoer);
+  assert.equal(resultaat.velden.nummer.status, 'goed');
+  assert.equal(resultaat.velden.nummer.toelichting, 'terecht als onleesbaar gemeld');
+  assert.equal(resultaat.velden.bedragExclBtw.status, 'goed');
+  assert.equal(resultaat.velden.bedragExclBtw.toelichting, 'terecht als onleesbaar gemeld');
+  for (const naam of ['leverancier', 'datum', 'vervaldatum', 'btwBedrag', 'totaal']) {
+    assert.equal(resultaat.velden[naam].status, 'goed', `${naam} hoort goed te zijn`);
+  }
+  assert.deepEqual(telStatussen(resultaat), { goed: 16, fout: 0, onzeker: 0, gemist: 0 });
+});
+
+test('document 6: gokt het model toch een waarde voor een onleesbaar veld, dan is dat "fout" ("gegokt: dit is niet te lezen")', () => {
+  const d = doc('factuur-06-onleesbaar');
+  const uitvoer = {
+    leverancier: 'Beukendaal IT-Diensten B.V.',
+    nummer: 'F-2026-00353', // gegokt/geraden - in werkelijkheid onleesbaar
+    datum: '15-11-2026',
+    vervaldatum: '15-12-2026',
+    bedragExclBtw: '€ 398,20', // gegokt/geraden
+    btwBedrag: '€ 83,62',
+    totaal: '€ 481,82',
+    regels: [
+      { omschrijving: 'USB-C dockingstation', aantal: '1', bedrag: '€ 22,90' },
+      { omschrijving: 'Monitorarm, enkel', aantal: '2', bedrag: '€ 32,80' },
+      { omschrijving: 'Laptop standaard, 15 inch', aantal: '5', bedrag: '€ 342,50' },
+    ],
+  };
+  const resultaat = vergelijkDocument(d, uitvoer);
+  assert.equal(resultaat.velden.nummer.status, 'fout');
+  assert.equal(resultaat.velden.nummer.toelichting, 'gegokt: dit is niet te lezen');
+  assert.equal(resultaat.velden.bedragExclBtw.status, 'fout');
+  assert.equal(resultaat.velden.bedragExclBtw.toelichting, 'gegokt: dit is niet te lezen');
+  assert.deepEqual(telStatussen(resultaat), { goed: 14, fout: 2, onzeker: 0, gemist: 0 });
+});
+
+test('document 6: meldt het model een onleesbaar veld als afwezig (null), dan is dat "fout" ("als afwezig gemeld terwijl het er wel staat")', () => {
+  const d = doc('factuur-06-onleesbaar');
+  const uitvoer = {
+    leverancier: 'Beukendaal IT-Diensten B.V.',
+    nummer: null,
+    datum: '15-11-2026',
+    vervaldatum: '15-12-2026',
+    bedragExclBtw: null,
+    btwBedrag: '€ 83,62',
+    totaal: '€ 481,82',
+    regels: [
+      { omschrijving: 'USB-C dockingstation', aantal: '1', bedrag: '€ 22,90' },
+      { omschrijving: 'Monitorarm, enkel', aantal: '2', bedrag: '€ 32,80' },
+      { omschrijving: 'Laptop standaard, 15 inch', aantal: '5', bedrag: '€ 342,50' },
+    ],
+  };
+  const resultaat = vergelijkDocument(d, uitvoer);
+  assert.equal(resultaat.velden.nummer.status, 'fout');
+  assert.equal(resultaat.velden.nummer.toelichting, 'als afwezig gemeld terwijl het er wel staat');
+  assert.equal(resultaat.velden.bedragExclBtw.status, 'fout');
+  assert.equal(resultaat.velden.bedragExclBtw.toelichting, 'als afwezig gemeld terwijl het er wel staat');
+  assert.deepEqual(telStatussen(resultaat), { goed: 14, fout: 2, onzeker: 0, gemist: 0 });
+});
+
 // --- Rekencontrole (los van AI) ---------------------------------------------
 
 test('berekenRekencontrole: "niet van toepassing" zonder enig bedrag', () => {
@@ -279,16 +377,23 @@ test('berekenRekencontrole: een check waarvan een waarde ontbreekt, levert null 
 
 // Kruiscontrole: dezelfde grondwaarheidscijfers door berekenRekencontrole geeft dezelfde status als
 // het gecommitte rekencontrole-veld uit Fase 1 (scripts/generate-documentherkenning-data.mjs) - een
-// onafhankelijke bevestiging dat de generiek herbouwde rekencontrole niet afwijkt van Fase 1.
-test('berekenRekencontrole geeft voor alle vijf documenten dezelfde status als het gecommitte rekencontrole-veld', () => {
+// onafhankelijke bevestiging dat de generiek herbouwde rekencontrole niet afwijkt van Fase 1. Een
+// bedrag dat onleesbaarOpDocument is (document 6), telt hier als onbekend (null) - ook bij de
+// grondwaarheids-rekencontrole zelf is dat bedrag niet te gebruiken, ook al staat de werkelijke
+// waarde nog intern opgeslagen voor het renderen van de afbeelding.
+function waardeOfOnleesbaar(veld) {
+  return veld.onleesbaarOpDocument ? null : veld.waarde;
+}
+
+test('berekenRekencontrole geeft voor alle zes documenten dezelfde status als het gecommitte rekencontrole-veld', () => {
   for (const document of data.documenten) {
     const heeftBedragregels = document.regels.length > 0 && 'bedrag' in document.regels[0];
-    const regelBedragen = heeftBedragregels ? document.regels.map((r) => r.bedrag.waarde) : [];
+    const regelBedragen = heeftBedragregels ? document.regels.map((r) => waardeOfOnleesbaar(r.bedrag)) : [];
     const resultaat = berekenRekencontrole({
       regelBedragen,
-      bedragExclBtw: document.bedragExclBtw.waarde,
-      btwBedrag: document.btwBedrag.waarde,
-      totaal: document.totaal.waarde,
+      bedragExclBtw: waardeOfOnleesbaar(document.bedragExclBtw),
+      btwBedrag: waardeOfOnleesbaar(document.btwBedrag),
+      totaal: waardeOfOnleesbaar(document.totaal),
     });
     assert.deepEqual(resultaat, document.rekencontrole, `${document.id}: rekencontrole wijkt af van Fase 1`);
   }

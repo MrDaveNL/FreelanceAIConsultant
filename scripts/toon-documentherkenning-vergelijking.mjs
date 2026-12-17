@@ -65,10 +65,12 @@ for (const doc of data.documenten) {
   for (const [key, label] of Object.entries(TOP_VELD_LABELS)) {
     const juist = key === 'leverancier'
       ? doc.leverancier.naam
-      : (doc[key].nietAanwezig ? '(niet aanwezig)' : doc[key].weergave);
+      : (doc[key].onleesbaarOpDocument ? '(onleesbaar)' : (doc[key].nietAanwezig ? '(niet aanwezig)' : doc[key].weergave));
     const gelezenRaw = entry.ruweUitvoerJson[key];
     const gelezen = gelezenRaw === undefined ? '(afwezig)' : gelezenRaw;
-    toonRij(label, juist, gelezen, resultaat.velden[key].status);
+    const veldResultaat = resultaat.velden[key];
+    const status = veldResultaat.toelichting ? `${veldResultaat.status} (${veldResultaat.toelichting})` : veldResultaat.status;
+    toonRij(label, juist, gelezen, status);
   }
 
   doc.regels.forEach((regel, i) => {
