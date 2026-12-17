@@ -103,5 +103,8 @@ console.log('\n=== Totaal over alle documenten ===');
 console.log(`goed=${totaalTelling.goed}, fout=${totaalTelling.fout}, onzeker=${totaalTelling.onzeker}, gemist=${totaalTelling.gemist}`);
 console.log(`Documenten met onbruikbare uitvoer: ${documentenOnbruikbaar}`);
 if (allesGoedOveral && documentenOnbruikbaar === 0) {
-  console.log('\nLET OP: alle velden op alle documenten zijn "goed". Volgens de briefing (open beslissing 5) is dat een stopmoment: de documenten zijn kennelijk te makkelijk en de demo toont dan niets. Niet zelf oplossen - overleg met Dave.');
+  // Open beslissing 5 uit de briefing is vervallen (besluit van Dave na Fase 2b): documenten worden
+  // niet verzwaard tot er fouten ontstaan, dus dit is geen stopmoment meer - alleen een feitelijke
+  // constatering.
+  console.log('\nAlle velden op alle documenten zijn "goed" (uitvoer niet aangepast of opnieuw gedraaid).');
 }

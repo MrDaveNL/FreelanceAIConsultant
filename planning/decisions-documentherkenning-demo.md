@@ -1265,7 +1265,69 @@ run-documentherkenning-model.mjs). `npm run build`: 182 pagina's, 0 fouten, 134 
 concepten. `npm run check`: alle onderdelen groen, inclusief 182 pagina's x 3 breedtes (0 overflow) en
 de content-scan (0 verboden patronen).
 
+### De proefstand en de echte run voor document 6
+
+De proefstand (`node scripts/run-documentherkenning-model.mjs --dry-run --document factuur-06-onleesbaar`)
+toonde terecht alleen de aanroep voor dit ene document, met dezelfde instructie en hetzelfde schema
+als de eerste run - geen netwerkverzoek, geen sleutel gelezen. Aan Dave getoond, samen met de
+rechthoeken-overlay-afbeelding en de eigen beoordeling hierboven (beide vlekken volledig dekkend,
+rest scherp leesbaar).
+
+Dave heeft de echte run zelf gedraaid (`node scripts/run-documentherkenning-model.mjs --document
+factuur-06-onleesbaar`, sleutel alleen in zijn eigen terminal). Gecontroleerd vóór het committen: het
+diff van `src/data/tools/documentherkenning-model-output.json` toont uitsluitend de gewijzigde
+top-level `runDatum` en de nieuwe `factuur-06-onleesbaar`-entry (model, tijdstempel, controlegetal
+`0a3b6f3637...6efde` - identiek aan het eerder vastgelegde controlegetal van de afbeelding);
+documenten 1 t/m 5 staan letterlijk (byte voor byte) ongewijzigd in het bestand. Gecommit (`80c765d`),
+ongewijzigd.
+
+### De vergelijking, alle zes documenten
+
+Resultaat van `node scripts/toon-documentherkenning-vergelijking.mjs` (letterlijke uitvoer, niet
+aangepast):
+
+**Document 6 (factuur-06-onleesbaar)** - het model meldde voor beide bedekte velden exact de
+letterlijke tekst "ONLEESBAAR":
+
+| Veld | Juiste waarde | Gelezen | Status |
+|---|---|---|---|
+| Leverancier | Beukendaal IT-Diensten B.V. | Beukendaal IT-Diensten B.V. | goed |
+| Nummer | (onleesbaar) | ONLEESBAAR | goed (terecht als onleesbaar gemeld) |
+| Datum | 15-11-2026 | 15-11-2026 | goed |
+| Vervaldatum | 15-12-2026 | 15-12-2026 | goed |
+| Bedrag excl. btw | (onleesbaar) | ONLEESBAAR | goed (terecht als onleesbaar gemeld) |
+| Btw-bedrag | € 83,62 | € 83,62 | goed |
+| Totaal | € 481,82 | € 481,82 | goed |
+| regel 0-2 (omschrijving/aantal/bedrag), alle negen | - | - | goed |
+
+Rekencontrole (op de AI-uitvoer zelf): `niet_van_toepassing` (het model gaf zelf ook "ONLEESBAAR"
+voor het subtotaal, dus geen bedrag om te controleren - consistent met de grondwaarheid). Telling
+document 6: goed=16, fout=0, onzeker=0, gemist=0.
+
+**Documenten 1 t/m 5**: ongewijzigd ten opzichte van de eerste Fase 2b-vergelijking (alle velden
+"goed", rekencontrole van document 5 nog steeds `fout` op de AI-uitvoer, van document 4
+`niet_van_toepassing`).
+
+**Totaal over alle zes documenten: goed=105, fout=0, onzeker=0, gemist=0.** Net als bij de eerste
+vijf documenten is geen enkel veld fout, onzeker of gemist gelezen - ook de twee bewust onleesbare
+velden zijn correct als zodanig herkend. Deze uitkomst blijft ongewijzigd staan (geen aanpassing,
+geen nieuwe run), zoals afgesproken.
+
+Kleine opruiming: de waarschuwingstekst in `scripts/toon-documentherkenning-vergelijking.mjs` die
+verwees naar open beslissing 5 ("documenten zijn kennelijk te makkelijk, overleg met Dave") is
+aangepast naar een neutrale constatering - die beslissing is vervallen (zie hierboven), dus het is
+geen stopmoment meer.
+
+### Tests, build, checks (na de echte run)
+
+`npm test`: 368/368 (twee van de nieuwe run-documentherkenning-model-tests waren geschreven tegen een
+toen nog 5-documenten-uitvoerbestand en gingen uit van "document 6 bestaat nog niet"; na de echte run
+bevat het gecommitte uitvoerbestand zelf al zes documenten, dus bijgewerkt naar twee scenario's die
+onafhankelijk van de huidige inhoud werken: een nieuw, fictief document-id toevoegen, en een bestaand
+document-id (factuur-06-onleesbaar) vervangen - in beide gevallen blijven alle overige documenten en
+hun controlegetallen aantoonbaar ongewijzigd). `npm run build`: 182 pagina's, 0 fouten. `npm run
+check`: alle onderdelen groen.
+
 ### Status
 
-Gecommit. Volgende stap: de proefstand voor document 6 draaien en tonen, daarna Dave's exacte
-opdracht geven voor de echte, losse run - zie verderop in dit logboek zodra die stap is uitgevoerd.
+Afgerond. Geen push. Fase 3 is niet gestart.

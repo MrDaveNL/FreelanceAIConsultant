@@ -82,10 +82,11 @@ test('samenvoegUitvoer: het opnieuw aanroepen van een al bestaand document verva
   assert.equal(resultaat.documenten[1], bestaandeDocumenten[1], 'het niet-aangeroepen document moet hetzelfde object blijven');
 });
 
-// Kruiscontrole met de echte, gecommitte modeluitvoer (Fase 2b, vijf documenten): simuleert precies
-// wat Dave vroeg - een losse run voor alleen document 6, en bevestigt dat de vijf al bestaande
-// documenten (en hun controlegetallen) na het samenvoegen letterlijk ongewijzigd zijn.
-test('samenvoegUitvoer op de echte, gecommitte modeluitvoer: een losse documentId-6-run laat de vijf bestaande documenten en hun controlegetallen ongewijzigd', () => {
+// Kruiscontrole met de echte, gecommitte modeluitvoer (nu zes documenten: de oorspronkelijke vijf
+// uit Fase 2b plus de latere, losse run voor document 6). Twee scenario's die samen precies dekken
+// wat Dave vroeg: een nieuw document toevoegen zonder de rest aan te raken, en een al bestaand
+// document opnieuw aanroepen zonder de ANDERE documenten aan te raken.
+test('samenvoegUitvoer op de echte, gecommitte modeluitvoer: een nieuw document-id wordt toegevoegd, alle bestaande documenten (en hun controlegetallen) blijven ongewijzigd', () => {
   const echteUitvoer = JSON.parse(readFileSync('src/data/tools/documentherkenning-model-output.json', 'utf8'));
   const basisVeldenEcht = {
     aanbieder: echteUitvoer.aanbieder,
@@ -97,12 +98,12 @@ test('samenvoegUitvoer op de echte, gecommitte modeluitvoer: een losse documentI
   };
   assert.doesNotThrow(() => controleerGelijkeInstellingen(echteUitvoer, basisVeldenEcht));
 
-  const nieuwDoc6 = {
-    documentId: 'factuur-06-onleesbaar',
+  const nieuwDocument = {
+    documentId: 'factuur-99-fictief-voor-deze-test',
     afbeeldingControlegetal: 'fictief-voor-deze-test',
-    ruweUitvoerTekst: '{"leverancier":"Beukendaal IT-Diensten B.V."}',
+    ruweUitvoerTekst: '{"leverancier":"Fictief"}',
   };
-  const resultaat = samenvoegUitvoer(echteUitvoer, basisVeldenEcht, [nieuwDoc6]);
+  const resultaat = samenvoegUitvoer(echteUitvoer, basisVeldenEcht, [nieuwDocument]);
 
   assert.equal(resultaat.documenten.length, echteUitvoer.documenten.length + 1);
   for (const oorspronkelijk of echteUitvoer.documenten) {
@@ -110,6 +111,32 @@ test('samenvoegUitvoer op de echte, gecommitte modeluitvoer: een losse documentI
     assert.deepEqual(terug, oorspronkelijk, `${oorspronkelijk.documentId} is gewijzigd door het samenvoegen`);
     assert.equal(terug.afbeeldingControlegetal, oorspronkelijk.afbeeldingControlegetal, `${oorspronkelijk.documentId}: controlegetal wijzigde`);
   }
-  const doc6 = resultaat.documenten.find((d) => d.documentId === 'factuur-06-onleesbaar');
-  assert.deepEqual(doc6, nieuwDoc6);
+  assert.deepEqual(resultaat.documenten.find((d) => d.documentId === nieuwDocument.documentId), nieuwDocument);
+});
+
+test('samenvoegUitvoer op de echte, gecommitte modeluitvoer: een losse documentId-6-run vervangt alleen document 6, de andere vijf (en hun controlegetallen) blijven ongewijzigd', () => {
+  const echteUitvoer = JSON.parse(readFileSync('src/data/tools/documentherkenning-model-output.json', 'utf8'));
+  const basisVeldenEcht = {
+    aanbieder: echteUitvoer.aanbieder,
+    model: echteUitvoer.model,
+    apiVersion: echteUitvoer.apiVersion,
+    instellingen: echteUitvoer.instellingen,
+    instructie: echteUitvoer.instructie,
+    uitvoerSchema: echteUitvoer.uitvoerSchema,
+  };
+  const nieuweDoc6Poging = {
+    documentId: 'factuur-06-onleesbaar',
+    afbeeldingControlegetal: 'fictief-voor-deze-test',
+    ruweUitvoerTekst: '{"leverancier":"Beukendaal IT-Diensten B.V."}',
+  };
+  const resultaat = samenvoegUitvoer(echteUitvoer, basisVeldenEcht, [nieuweDoc6Poging]);
+
+  assert.equal(resultaat.documenten.length, echteUitvoer.documenten.length, 'het aantal documenten verandert niet - alleen vervangen, niet toegevoegd');
+  for (const oorspronkelijk of echteUitvoer.documenten) {
+    if (oorspronkelijk.documentId === 'factuur-06-onleesbaar') continue;
+    const terug = resultaat.documenten.find((d) => d.documentId === oorspronkelijk.documentId);
+    assert.deepEqual(terug, oorspronkelijk, `${oorspronkelijk.documentId} is gewijzigd door het samenvoegen`);
+    assert.equal(terug.afbeeldingControlegetal, oorspronkelijk.afbeeldingControlegetal, `${oorspronkelijk.documentId}: controlegetal wijzigde`);
+  }
+  assert.deepEqual(resultaat.documenten.find((d) => d.documentId === 'factuur-06-onleesbaar'), nieuweDoc6Poging);
 });
