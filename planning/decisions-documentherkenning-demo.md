@@ -1117,8 +1117,50 @@ scripts/run-documentherkenning-model.mjs --dry-run` (proefstand).
   komt in het terminaloutput en wordt hieronder in dit logboek overgenomen zodra de echte run heeft
   gedraaid.
 
-### Status
+### De proefstand
 
-De proefstand is nog niet gedraaid in deze sessie (volgt direct na deze log-update, zodra de
-werkmap met deze voorbereiding schoon is - een harde eis van het script zelf). De echte run wacht op
-Dave's bevestiging dat `ANTHROPIC_API_KEY` in zijn eigen terminal staat.
+Gedraaid met `node scripts/run-documentherkenning-model.mjs --dry-run`: geen netwerkverzoek, geen
+sleutel gelezen. Toonde voor alle vijf documenten exact dezelfde instructie en hetzelfde JSON Schema,
+met alleen de afbeelding (als placeholder, geen echte data) verschillend. Aan Dave getoond vóór de
+echte run.
+
+### De echte run
+
+Dave heeft de run zelf in een apart PowerShell-venster gedraaid (`ANTHROPIC_API_KEY` alleen in zijn
+eigen terminal, nooit in deze sessie): `node scripts/run-documentherkenning-model.mjs`. Alle vijf
+aanroepen slaagden in één poging, `stop_reason: "end_turn"`, `httpStatus: 200`. Vastgelegd,
+ongewijzigd, in `src/data/tools/documentherkenning-model-output.json` (commit `c12fb1d`): per
+document de ruwe modeltekst (`ruweUitvoerTekst`), een JSON-parse daarvan (`ruweUitvoerJson`),
+`usage`, `stopReason`, `pogingen: 1`, het controlegetal van de verstuurde afbeelding en een
+tijdstempel.
+
+**Tokens en kosten**: 14.495 input-tokens + 1.554 output-tokens in totaal over de vijf aanroepen
+(2.899 input per aanroep - de instructie plus afbeelding - en respectievelijk 297/263/258/435/301
+output; `pakbon-04-handschrift` gebruikte daarvan 242 denk-tokens, de enige van de vijf met
+`thinking_tokens > 0`). Tegen de gepubliceerde Sonnet 5.5-prijs ($2 / $10 per MTok): (14.495 / 1.000.000
+x $2) + (1.554 / 1.000.000 x $10) = $0,029 + $0,016 = **ongeveer $0,045 voor de hele run**.
+
+### De vergelijking
+
+Gedraaid met het nieuwe, eenmalige rapportagescript `scripts/toon-documentherkenning-vergelijking.mjs`
+(geen npm-script, leest alleen, doet geen aanroep): per document elk veld met de juiste waarde, de
+gelezen waarde en de status (via `vergelijkDocument`/`document-compare.js` uit Fase 2a), de
+rekencontrole op de AI-uitvoer zelf, en de telling.
+
+**Uitkomst: alle 89 velden over alle vijf documenten kregen de status "goed". Nul fout, nul onzeker,
+nul gemist, geen enkel document "uitvoer onbruikbaar".** Inclusief de bewust lastige gevallen: het
+model liet `nummer` en `vervaldatum` terecht weg bij de kassabon (niet aanwezig op het document, geen
+verzonnen waarde), las de gecorrigeerde handgeschreven pakbonaantallen (6/3, 4/4, 7/7) correct in
+plaats van de doorgestreepte gedrukte waarden, en nam bij `factuur-05-fout` de onjuiste, gedrukte
+`totaal` (€ 206,62) letterlijk over - precies de "juiste waarde" volgens de grondwaarheid, want die
+beschrijft wat er staat, niet wat correct zou moeten zijn. De eigen rekencontrole op die AI-uitvoer
+(los van de veldvergelijking) herkende dat document wel degelijk als rekenkundig inconsistent
+(`status: "fout"`, `eindtotaalKlopt: false`) - dat mechanisme werkt dus zoals bedoeld, onafhankelijk
+van of het model de tekst goed heeft gelezen.
+
+### Stop - geen enkele fout gevonden
+
+Harde regel uit de briefing en uit Dave's instructie: wordt alles "goed" gelezen, dan wordt de
+uitvoer niet aangepast en niet opnieuw gedraaid. Dat is hier het geval. Gemeld aan Dave voor overleg
+of de documenten (beeldkwaliteit, handschrift, scheefstand, onleesbare velden) zwaarder moeten om de
+demo iets te laten tonen. Fase 3 is niet gestart.
