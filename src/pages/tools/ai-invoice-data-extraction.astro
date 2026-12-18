@@ -1,0 +1,15 @@
+---
+// AI invoice data extraction demo (EN, root). planning/briefing-03-ai-documentherkenning-demo.md,
+// Fase 3. Eigen .astro-pagina buiten de 'pages'-contentcollectie, zelfde opzet als
+// src/pages/tools/ai-finance-dashboard.astro. Voorlopige teksten (src/data/tools/
+// documentherkenning-demo.en.js): meta, FAQ, RAG-blok, structured data en interne links volgen in
+// Fase 4, tracking in Fase 5 - zie planning/decisions-documentherkenning-demo.md.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import DocumentHerkenning from '../../components/DocumentHerkenning.astro';
+import { content } from '../../data/tools/documentherkenning-demo.en.js';
+---
+<BaseLayout title={content.meta.title} description={content.meta.description}>
+  <PageHero locale="en" compact eyebrow={content.hero.eyebrow} title={content.hero.title} body={content.hero.intro} />
+  <DocumentHerkenning locale="en" content={content} />
+</BaseLayout>
