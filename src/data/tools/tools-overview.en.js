@@ -32,5 +32,13 @@ export const content = {
       label: 'demo',
       routeId: 'tool-finance-dashboard-demo',
     },
+    // AI documentherkenning demo (planning/briefing-03-ai-documentherkenning-demo.md, Fase 3): geen
+    // aantal in deze zin, zodat een volgend document de tekst niet breekt.
+    {
+      naam: 'AI invoice data extraction',
+      zin: 'See a demo with fictional invoices and receipts of what an AI model reads correctly, including the fields it cannot read well.',
+      label: 'demo',
+      routeId: 'tool-documentherkenning-demo',
+    },
   ],
 };
