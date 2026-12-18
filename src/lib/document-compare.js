@@ -174,13 +174,18 @@ function normaliseerPerType(waarde, type) {
 // - het model laat het veld weg (meldt afwezig): "fout", "als afwezig gemeld terwijl het er wel staat".
 export function vergelijkVeld(grondwaarheidVeld, aiWaarde, type) {
   if (grondwaarheidVeld.onleesbaarOpDocument) {
+    // 'toelichtingSleutel': stabiele, taalonafhankelijke sleutel naast de (Nederlandse) 'toelichting'
+    // hierboven - de pagina (Fase 3, src/lib/documentherkenning-view.js) vertaalt op deze sleutel in
+    // plaats van op de letterlijke Nederlandse tekst, zodat de Engelse pagina geen Nederlands woord
+    // toont. Bestaande tests op 'toelichting' blijven ongewijzigd werken (losse property, geen
+    // deepEqual op het hele object).
     if (aiWaarde === ONLEESBAAR) {
-      return { status: 'goed', juisteWaarde: ONLEESBAAR, toelichting: 'terecht als onleesbaar gemeld' };
+      return { status: 'goed', juisteWaarde: ONLEESBAAR, toelichting: 'terecht als onleesbaar gemeld', toelichtingSleutel: 'onleesbaarGemeld' };
     }
     if (aiWaarde === null || aiWaarde === undefined) {
-      return { status: 'fout', juisteWaarde: ONLEESBAAR, toelichting: 'als afwezig gemeld terwijl het er wel staat' };
+      return { status: 'fout', juisteWaarde: ONLEESBAAR, toelichting: 'als afwezig gemeld terwijl het er wel staat', toelichtingSleutel: 'alsAfwezigGemeld' };
     }
-    return { status: 'fout', juisteWaarde: ONLEESBAAR, toelichting: 'gegokt: dit is niet te lezen' };
+    return { status: 'fout', juisteWaarde: ONLEESBAAR, toelichting: 'gegokt: dit is niet te lezen', toelichtingSleutel: 'gegokt' };
   }
 
   if (aiWaarde === ONLEESBAAR) {

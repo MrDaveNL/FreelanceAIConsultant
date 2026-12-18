@@ -1,0 +1,375 @@
+---
+// AI documentherkenning demo: het werkscherm (planning/briefing-03-ai-documentherkenning-demo.md,
+// Fase 3). Links het document als afbeelding met inzoomen, rechts een tabel met per veld wat AI
+// heeft gelezen en de status; daaronder de uitkomst van de rekencontrole zonder AI en de ruwe
+// uitvoer van het model. Onder het werkscherm een statische samenvatting per document. Alle
+// rekenlogica en weergavelogica komt uit src/lib/document-compare.js en
+// src/lib/documentherkenning-view.js (pure functies, ook los bruikbaar vanuit het script-blok
+// hieronder) - dit component bevat alleen markup, DOM-koppeling en weergave, zelfde opzet als
+// FinanceDashboard.astro. Vanilla JS, geen framework, geen externe verzoeken. Geen bezoekersinvoer
+// en geen status in de URL: de gekozen documentkeuze staat alleen in het geheugen van de pagina
+// (briefing, harde regel 9 en de "Gedrag"-paragraaf).
+//
+// Geen tracking in deze fase (Fase 5 van de briefing) en geen definitieve content, structured data
+// of RAG-blok (Fase 4) - zie het beslislog voor die afbakening.
+import dataset from '../data/tools/documentherkenning-demo-data.json';
+import modelOutput from '../data/tools/documentherkenning-model-output.json';
+import {
+  bouwDocumentRijen,
+  bouwRijenHtml,
+  bouwRechthoekenHtml,
+  bouwRekencontroleOpUitvoer,
+  bouwRekencontroleTekst,
+  bouwFoutenZin,
+  bouwSamenvattingPerDocument,
+  altTekstVoorDocument,
+  afbeeldingPad,
+  formatRunDatum,
+} from '../lib/documentherkenning-view.js';
+
+const { locale = 'nl', content } = Astro.props;
+
+const modelPerId = new Map(modelOutput.documenten.map((d) => [d.documentId, d]));
+const eersteDocument = dataset.documenten[0];
+const eersteModelDoc = modelPerId.get(eersteDocument.id);
+const eersteAiUitvoer = eersteModelDoc.ruweUitvoerJson;
+
+const eersteRijen = bouwDocumentRijen(eersteDocument, eersteAiUitvoer, content);
+const eersteRekencontrole = bouwRekencontroleOpUitvoer(eersteAiUitvoer);
+const eersteRekencontroleTekst = bouwRekencontroleTekst(eersteRekencontrole.status, content);
+
+const meldingTekst = content.melding.tekstSjabloon
+  .replace('{datum}', formatRunDatum(modelOutput.runDatum, locale))
+  .replace('{model}', modelOutput.model);
+
+const samenvatting = bouwSamenvattingPerDocument(dataset, modelOutput, content);
+const totaalZin = bouwFoutenZin(samenvatting.totaal, content);
+
+// Alles wat het client-script nodig heeft om bij een andere documentkeuze dezelfde weergave
+// opnieuw te bouwen: de dataset, de modeluitvoer (per document, niet de hele array - een Map komt
+// niet door JSON.stringify) en de content-sjablonen. Geen eigen bezoekersinvoer.
+const payload = {
+  dataset,
+  modelOutputPerId: Object.fromEntries(modelPerId),
+  content,
+  locale,
+};
+---
+<section class="dh" data-dh-root data-payload={JSON.stringify(payload)}>
+  <div class="container">
+    <div class="dh-melding" role="note">
+      <p class="dh-melding-titel">{content.melding.titel}</p>
+      <p>{meldingTekst}</p>
+      {content.taalNotitie && <p>{content.taalNotitie}</p>}
+    </div>
+
+    <noscript>
+      <p class="legal-note">{content.noscript}</p>
+    </noscript>
+
+    <div class="dh-keuze" role="group" aria-label={content.keuze.groepAria}>
+      {dataset.documenten.map((document, i) => (
+        <button
+          type="button"
+          class="dh-keuze-knop"
+          data-dh-doc-knop
+          data-doc-id={document.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          <span class="dh-keuze-naam">{content.keuze.perDocument[document.id]?.naam ?? document.id}</span>
+          <span class="dh-keuze-lastig">{content.keuze.perDocument[document.id]?.lastig ?? ''}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="dh-werkscherm">
+      <div class="dh-beeld-kolom">
+        <div class="dh-beeld-wrap" data-dh-beeld-wrap>
+          <img
+            data-dh-img
+            src={afbeeldingPad(eersteDocument)}
+            alt={altTekstVoorDocument(eersteDocument.id, content)}
+            width={eersteDocument.afbeelding.breedte}
+            height={eersteDocument.afbeelding.hoogte}
+            decoding="async"
+          />
+          <div class="dh-rechthoeken" data-dh-rechthoeken set:html={bouwRechthoekenHtml(eersteRijen.rijen)} />
+        </div>
+        <button type="button" class="btn btn--ghost dh-zoom-knop" data-dh-zoom-knop>{content.zoom.knopLabel}</button>
+        <p class="dh-markering-uitleg">{content.markeringUitleg}</p>
+      </div>
+
+      <div class="dh-tabel-kolom">
+        <div class="dh-rekencontrole" data-dh-rekencontrole role="status">
+          <p data-dh-rekencontrole-tekst>{eersteRekencontroleTekst.tekst}</p>
+          {eersteRekencontroleTekst.mensBeslist && <p class="dh-mens-beslist" data-dh-mens-beslist>{eersteRekencontroleTekst.mensBeslist}</p>}
+        </div>
+
+        <div class="dh-tabel-scroll">
+          <table data-dh-tabel>
+            <thead>
+              <tr>
+                <th scope="col">{content.tabelKoppen.veld}</th>
+                <th scope="col">{content.tabelKoppen.gelezen}</th>
+                <th scope="col">{content.tabelKoppen.status}</th>
+              </tr>
+            </thead>
+            <tbody data-dh-tabel-body set:html={bouwRijenHtml(eersteRijen.rijen, content)} />
+          </table>
+        </div>
+        <p class="dh-tabel-hint">{content.tabelScrollHint}</p>
+
+        <details class="dh-ruwe-uitvoer">
+          <summary>{content.ruweUitvoer.schakelLabel}</summary>
+          <pre data-dh-ruwe-json>{eersteModelDoc.ruweUitvoerTekst}</pre>
+        </details>
+      </div>
+    </div>
+
+    <dialog class="dh-dialoog" data-dh-dialoog aria-label={content.zoom.dialoogAriaSjabloon.replace('{naam}', content.keuze.perDocument[eersteDocument.id]?.naam ?? eersteDocument.id)}>
+      <button type="button" class="btn btn--ghost dh-dialoog-sluiten" data-dh-dialoog-sluiten>{content.zoom.sluitenLabel}</button>
+      <div class="dh-dialoog-beeld-wrap">
+        <img data-dh-dialoog-img src={afbeeldingPad(eersteDocument)} alt={altTekstVoorDocument(eersteDocument.id, content)} decoding="async" />
+        <div class="dh-rechthoeken" data-dh-dialoog-rechthoeken set:html={bouwRechthoekenHtml(eersteRijen.rijen)} />
+      </div>
+    </dialog>
+  </div>
+</section>
+
+<section class="section-sm dh-samenvatting">
+  <div class="container">
+    <h2 class="h2">{content.samenvatting.titel}</h2>
+    <p data-dh-totaal-zin>{totaalZin}</p>
+    <div class="dh-tabel-scroll">
+      <table class="dh-samenvatting-tabel">
+        <thead>
+          <tr>
+            <th scope="col">{content.samenvatting.koppen.document}</th>
+            <th scope="col">{content.samenvatting.koppen.goed}</th>
+            <th scope="col">{content.samenvatting.koppen.fout}</th>
+            <th scope="col">{content.samenvatting.koppen.onzeker}</th>
+            <th scope="col">{content.samenvatting.koppen.gemist}</th>
+            <th scope="col">{content.samenvatting.koppen.controle}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {samenvatting.perDocument.map((rij) => (
+            <tr>
+              <th scope="row">{rij.naam}</th>
+              <td>{rij.telling.goed}</td>
+              <td>{rij.telling.fout}</td>
+              <td>{rij.telling.onzeker}</td>
+              <td>{rij.telling.gemist}</td>
+              <td>{content.rekencontrole.statusLabelKort[rij.rekencontroleStatus]}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">{content.samenvatting.totaalRijLabel}</th>
+            <td>{samenvatting.totaal.goed}</td>
+            <td>{samenvatting.totaal.fout}</td>
+            <td>{samenvatting.totaal.onzeker}</td>
+            <td>{samenvatting.totaal.gemist}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="dh-tabel-hint">{content.tabelScrollHint}</p>
+  </div>
+</section>
+
+<script>
+  import {
+    bouwDocumentRijen,
+    bouwRijenHtml,
+    bouwRechthoekenHtml,
+    bouwRekencontroleOpUitvoer,
+    bouwRekencontroleTekst,
+    altTekstVoorDocument,
+    afbeeldingPad,
+  } from '../lib/documentherkenning-view.js';
+
+  document.querySelectorAll('[data-dh-root]').forEach((root) => {
+    const { dataset: dhDataset, modelOutputPerId, content } = JSON.parse(root.getAttribute('data-payload'));
+
+    const keuzeKnoppen = [...root.querySelectorAll('[data-dh-doc-knop]')];
+    const img = root.querySelector('[data-dh-img]');
+    const rechthoekenEl = root.querySelector('[data-dh-rechthoeken]');
+    const rekencontroleTekstEl = root.querySelector('[data-dh-rekencontrole-tekst]');
+    const rekencontroleWrap = root.querySelector('[data-dh-rekencontrole]');
+    const tabelBody = root.querySelector('[data-dh-tabel-body]');
+    const ruweJsonEl = root.querySelector('[data-dh-ruwe-json]');
+
+    const dialoog = root.querySelector('[data-dh-dialoog]');
+    const dialoogImg = root.querySelector('[data-dh-dialoog-img]');
+    const dialoogRechthoekenEl = root.querySelector('[data-dh-dialoog-rechthoeken]');
+    const dialoogSluitKnop = root.querySelector('[data-dh-dialoog-sluiten]');
+    const zoomKnop = root.querySelector('[data-dh-zoom-knop]');
+
+    let huidigeIndex = 0;
+
+    function zetActieveRij(sleutel) {
+      tabelBody.querySelectorAll('[data-dh-rij]').forEach((rij) => {
+        const actief = rij.getAttribute('data-veld') === sleutel;
+        if (rij.hasAttribute('aria-pressed')) rij.setAttribute('aria-pressed', String(actief));
+        rij.classList.toggle('dh-rij--actief', actief);
+      });
+      [rechthoekenEl, dialoogRechthoekenEl].forEach((wrap) => {
+        if (!wrap) return;
+        wrap.querySelectorAll('[data-dh-rect]').forEach((rect) => {
+          rect.classList.toggle('dh-rect--actief', rect.getAttribute('data-veld') === sleutel);
+        });
+      });
+    }
+
+    function render(index) {
+      huidigeIndex = index;
+      const document_ = dhDataset.documenten[index];
+      const modelDoc = modelOutputPerId[document_.id];
+      const aiUitvoer = modelDoc.ruweUitvoerJson;
+      const { uitvoerBruikbaar, rijen } = bouwDocumentRijen(document_, aiUitvoer, content);
+
+      img.src = afbeeldingPad(document_);
+      img.alt = altTekstVoorDocument(document_.id, content);
+      img.width = document_.afbeelding.breedte;
+      img.height = document_.afbeelding.hoogte;
+      rechthoekenEl.innerHTML = bouwRechthoekenHtml(rijen);
+
+      if (dialoogImg) {
+        dialoogImg.src = img.src;
+        dialoogImg.alt = img.alt;
+        dialoogRechthoekenEl.innerHTML = bouwRechthoekenHtml(rijen);
+        dialoog.setAttribute('aria-label', content.zoom.dialoogAriaSjabloon.replace('{naam}', content.keuze.perDocument[document_.id]?.naam ?? document_.id));
+        if (dialoog.open) dialoog.close();
+      }
+
+      if (uitvoerBruikbaar) {
+        tabelBody.innerHTML = bouwRijenHtml(rijen, content);
+        const rekencontrole = bouwRekencontroleOpUitvoer(aiUitvoer);
+        const { tekst, mensBeslist } = bouwRekencontroleTekst(rekencontrole.status, content);
+        rekencontroleTekstEl.textContent = tekst;
+        let mensBeslistEl = rekencontroleWrap.querySelector('[data-dh-mens-beslist]');
+        if (mensBeslist) {
+          if (!mensBeslistEl) {
+            mensBeslistEl = document.createElement('p');
+            mensBeslistEl.className = 'dh-mens-beslist';
+            mensBeslistEl.setAttribute('data-dh-mens-beslist', '');
+            rekencontroleWrap.appendChild(mensBeslistEl);
+          }
+          mensBeslistEl.textContent = mensBeslist;
+        } else if (mensBeslistEl) {
+          mensBeslistEl.remove();
+        }
+      } else {
+        tabelBody.innerHTML = '';
+        rekencontroleTekstEl.textContent = content.ruweUitvoer.onbruikbaarTekst;
+      }
+
+      ruweJsonEl.textContent = modelDoc.ruweUitvoerTekst;
+
+      keuzeKnoppen.forEach((knop) => {
+        knop.setAttribute('aria-pressed', String(knop.getAttribute('data-doc-id') === document_.id));
+      });
+    }
+
+    keuzeKnoppen.forEach((knop) => {
+      knop.addEventListener('click', () => {
+        const index = dhDataset.documenten.findIndex((d) => d.id === knop.getAttribute('data-doc-id'));
+        if (index === -1 || index === huidigeIndex) return;
+        render(index);
+      });
+    });
+
+    root.addEventListener('click', (e) => {
+      const rij = e.target.closest('[data-dh-rij]');
+      if (rij && rij.hasAttribute('tabindex')) { zetActieveRij(rij.getAttribute('data-veld')); return; }
+      const rect = e.target.closest('[data-dh-rect]');
+      if (rect) zetActieveRij(rect.getAttribute('data-veld'));
+    });
+
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const rij = e.target.closest('[data-dh-rij]');
+      if (!rij || !rij.hasAttribute('tabindex')) return;
+      e.preventDefault();
+      zetActieveRij(rij.getAttribute('data-veld'));
+    });
+
+    if (zoomKnop && dialoog && typeof dialoog.showModal === 'function') {
+      zoomKnop.addEventListener('click', () => dialoog.showModal());
+      dialoogSluitKnop?.addEventListener('click', () => dialoog.close());
+      dialoog.addEventListener('click', (e) => { if (e.target === dialoog) dialoog.close(); });
+    } else if (zoomKnop) {
+      zoomKnop.hidden = true;
+    }
+  });
+</script>
+
+<style>
+.dh{padding:24px 0 50px}
+.dh-melding{background:var(--mustard);border-radius:var(--radius);padding:12px 18px;margin-bottom:16px;max-width:860px}
+.dh-melding-titel{font-weight:800;margin:0 0 4px;color:var(--burgundy)}
+.dh-melding p{margin:0}
+.dh-melding p + p{margin-top:6px}
+
+.dh-keuze{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.dh-keuze-knop{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--burgundy);border-radius:14px;padding:8px 14px;background:transparent;color:var(--burgundy);cursor:pointer;max-width:220px}
+.dh-keuze-knop[aria-pressed="true"]{background:var(--burgundy);color:var(--white)}
+.dh-keuze-naam{font-weight:800;font-size:.86rem}
+.dh-keuze-lastig{font-size:.74rem;opacity:.85}
+
+.dh-werkscherm{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
+.dh-beeld-kolom,.dh-tabel-kolom{min-width:0}
+
+.dh-beeld-wrap{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--white)}
+.dh-beeld-wrap img{display:block;width:100%;height:auto}
+.dh-rechthoeken{position:absolute;inset:0}
+:global(.dh-rect){position:absolute;border:2px solid rgba(74,31,42,.55);border-radius:3px;cursor:pointer;background:rgba(243,196,62,.08)}
+:global(.dh-rect:hover),:global(.dh-rect:focus-visible){background:rgba(243,196,62,.3)}
+:global(.dh-rect--actief){border-color:var(--burgundy);background:rgba(243,196,62,.45);box-shadow:0 0 0 2px var(--mustard)}
+
+.dh-zoom-knop{margin-top:10px}
+.dh-markering-uitleg{font-size:.78rem;color:var(--muted);margin:8px 0 0}
+
+.dh-rekencontrole{padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,250,241,.75);margin-bottom:12px}
+.dh-rekencontrole p{margin:0;font-size:.88rem}
+.dh-rekencontrole p + p{margin-top:4px}
+.dh-mens-beslist{font-weight:700;color:var(--burgundy)}
+
+.dh-tabel-scroll{overflow-x:auto}
+.dh-tabel-hint{margin:4px 0 0;font-size:.72rem;color:var(--muted)}
+@media(min-width:1024px){.dh-tabel-hint{display:none}}
+:global([data-dh-tabel]){border-collapse:collapse;width:100%;font-size:.84rem}
+:global([data-dh-tabel] th),:global([data-dh-tabel] td){text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+:global([data-dh-tabel] thead th){color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.03em}
+:global([data-dh-tabel] tbody th){font-weight:700}
+:global([data-dh-tabel] tr[data-dh-rij][tabindex]){cursor:pointer}
+:global([data-dh-tabel] tr[data-dh-rij][tabindex]:hover),:global([data-dh-tabel] tr[data-dh-rij][tabindex]:focus-visible){background:var(--sand)}
+:global(.dh-rij--actief){background:var(--mustard) !important}
+:global([data-dh-tabel] tr[data-dh-rij][tabindex]:focus-visible){outline:2px solid var(--burgundy);outline-offset:-2px}
+:global(.dh-status){font-weight:700}
+:global(.dh-status--goed),:global(.dh-status--onleesbaarGemeld){color:#2f6f6a}
+:global(.dh-status--fout){color:#9c2b2b}
+:global(.dh-status--onzeker),:global(.dh-status--gemist){color:#8a6d1f}
+:global(.dh-juiste-waarde),:global(.dh-toelichting){display:block;font-weight:500;color:var(--muted);font-size:.8rem;white-space:normal}
+
+.dh-ruwe-uitvoer{margin-top:14px}
+.dh-ruwe-uitvoer summary{cursor:pointer;font-weight:700;color:var(--burgundy);font-size:.86rem}
+.dh-ruwe-uitvoer pre{margin-top:8px;padding:10px 12px;background:rgba(74,31,42,.05);border-radius:10px;font-size:.76rem;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+
+.dh-dialoog{border:none;border-radius:var(--radius);padding:16px;max-width:94vw;max-height:92vh;background:var(--white)}
+.dh-dialoog::backdrop{background:rgba(26,16,12,.72)}
+.dh-dialoog-sluiten{margin-bottom:10px}
+.dh-dialoog-beeld-wrap{position:relative;max-height:80vh;overflow:auto}
+.dh-dialoog-beeld-wrap img{display:block;width:100%;height:auto;max-width:900px}
+
+.dh-samenvatting-tabel{border-collapse:collapse;width:100%;font-size:.84rem}
+.dh-samenvatting-tabel th,.dh-samenvatting-tabel td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dh-samenvatting-tabel tfoot th,.dh-samenvatting-tabel tfoot td{font-weight:800;border-top:2px solid var(--burgundy)}
+
+@media(min-width:1024px){
+  .dh-werkscherm{grid-template-columns:1fr 1fr}
+}
+</style>
