@@ -1331,3 +1331,112 @@ check`: alle onderdelen groen.
 ### Status
 
 Afgerond. Geen push. Fase 3 is niet gestart.
+
+## Fase 3 - Demo en pagina's (afgerond)
+
+Akkoord van Dave op Fase 2b en document 6, met de volgende beslissingen vooraf: aantal documenten
+nergens hardcoded (uittellen uit de data), model en rundatum zichtbaar op de pagina (expliciete
+uitzondering op de softwaremerken-regel, uit het uitvoerbestand), URL en H1 zoals in de briefing
+(NL `/nl/tools/factuurherkenning-met-ai`, EN `/tools/ai-invoice-data-extraction`, voorlopige teksten),
+afbeeldingen blijven in `public/images/documentherkenning/`.
+
+### Opbouw van het werkscherm
+
+Eén nieuw component, `src/components/DocumentHerkenning.astro`, en een nieuwe pure view-laag
+`src/lib/documentherkenning-view.js` (bouwt rijen/HTML-fragmenten/samenvattingen uit
+`document-compare.js` plus de dataset en het model-uitvoerbestand; 18 eigen tests in
+`scripts/documentherkenning-view.test.mjs`). Zelfde architectuurpatroon als `FinanceDashboard.astro`:
+`data-payload`-JSON voor client-side her-renderen bij documentwissel, HTML-string-bouwers die zowel
+server-side (`set:html`) als client-side (`.innerHTML`) werken, event-delegatie op de root-sectie,
+eigen lokale `escapeHtml` (geen hergebruik van `svg-chart.js`, zelfde bewuste scheiding tussen tools
+als bij het finance dashboard).
+
+Keuzes die niet letterlijk in de briefing stonden maar nodig waren om de eisen te halen:
+- **`onleesbaarGemeld` als eigen, zichtbaar andere status.** Een terecht als onleesbaar gemeld veld
+  blijft in `document-compare.js` gewoon `status: 'goed'` (geen wijziging aan de bestaande
+  vergelijkingslogica nodig), maar krijgt een nieuwe `toelichtingSleutel` (`'onleesbaarGemeld'` /
+  `'alsAfwezigGemeld'` / `'gegokt'`) naast de bestaande Nederlandse `toelichting`-tekst. De
+  weergavelaag (`weergaveStatus()` in `documentherkenning-view.js`) leidt daaruit een apart
+  weergavestatus `onleesbaarGemeld` af, met eigen label/pictogram - zo is "terecht als onleesbaar
+  gemeld" zichtbaar anders dan een gewoon goed veld, zonder de Nederlandse tekst te hoeven vertalen
+  op de Engelse pagina (die vertaalt op de stabiele sleutel).
+- **Rekencontrole op de AI-uitvoer, niet op de grondwaarheid.** Herhaalt exact de berekening die
+  `scripts/toon-documentherkenning-vergelijking.mjs` al deed (zelfde `heeftBedragRegels`-detectie),
+  zodat de pagina laat zien wat de controle zonder AI *op wat het model teruggaf* oplevert - dat is
+  wat de briefing bedoelt met "een vaste set controles zonder AI op de uitvoer", niet de
+  grondwaarheid-rekencontrole uit Fase 1.
+- **Geen-JS-garantie beperkt tot document 1 met tabel en melding.** De documentkeuze en de
+  inzoom-dialoog zijn JS-afhankelijk (zelfde als de maand/scenario-knoppen van het finance
+  dashboard). De ruwe-uitvoer-schakelaar gebruikt bewust een systeemeigen `<details>/<summary>`,
+  die zonder JavaScript werkt.
+- **Systeemeigen `<dialog>` voor inzoomen.** `showModal()`/`.close()`, toetsenbord- en
+  focus-afhandeling gratis mee, geen externe afhankelijkheid. De `<dialog>` staat *binnen* de
+  root-sectie (niet ernaast) en alle bijbehorende queries gebruiken `root.querySelector`, zodat het
+  component meerdere keren op een pagina zou kunnen voorkomen zonder te botsen (zelfde voorzichtigheid
+  als `FinanceDashboard.astro`, al wordt het nu maar één keer per pagina gebruikt).
+
+### Taal
+
+Twee contentbestanden, `documentherkenning-demo.nl.js` en `.en.js`, zelfde sleutels, alle
+interface-tekst taalafhankelijk (labels, statussen, sjablonen). De documenten zelf blijven
+Nederlands; de Engelse pagina noemt dat expliciet (`taalNotitie`). Getest met een blacklist-scan
+van alle NL-interfacewoorden tegen de gebouwde inhoud van `content.en.js` (met twee correcties: `{gemist}`
+en soortgelijke sjabloonplaatshouders worden uit de tekst gestript vóór de scan, en het woord
+"document" staat *niet* op de blacklist omdat het toevallig in beide talen hetzelfde gespeld wordt).
+
+### Twee problemen gevonden via de schermafbeeldingen, beide opgelost
+
+1. **Horizontale overflow op 360 px (CSS-grid `min-width:auto`-val, twee plekken).** Zowel
+   `.dh-beeld-kolom`/`.dh-tabel-kolom` (de twee kolommen van `.dh-werkscherm`) als - onverwacht - het
+   **bestaande, gedeelde** `PageHero.astro` (`.copy`, de tekstkolom naast de portretfoto) hadden geen
+   `min-width:0`. Bij een grid-kolom is de standaard minimumbreedte "auto" (de breedte van de langste
+   niet-afbreekbare inhoud), niet 0 - `overflow-wrap:break-word` op `.h1` voorkomt wél dat de tekst zelf
+   buiten haar vak loopt, maar telt niet mee in die minimumbreedte-berekening. Het lange
+   Nederlandse samengestelde woord "Factuurherkenning" in de H1 duwde zo de hele hero-grid 11-13 px
+   buiten het 360 px-viewport, iets wat bij de twee bestaande tools nooit gebeurde omdat hun H1's geen
+   even lang los woord bevatten. Opgelost met `min-width:0` op beide plekken (zie diff
+   `PageHero.astro` hieronder) - een zuiver defensieve toevoeging die niets verandert zolang er geen
+   overflow dreigt, dus geen ander zichtbaar effect op de 180+ bestaande pagina's die dit component
+   delen. Geverifieerd met `node planning/check-overflow.mjs` over de hele site: 184 pagina's x 3
+   breedtes, 0 met overflow (was voor de fix: 2 pagina's met overflow, precies de twee nieuwe).
+2. **Onleesbare, woord-voor-woord afgebroken status-tekst op 360 px.** De vergelijkingstabel liet
+   cel-tekst standaard afbreken, wat op de smalste status-kolom losse woorden als "Terecht" "als"
+   "onleesbaar" "gemeld" elk op hun eigen regel zette. Opgelost door (net als bij de bestaande
+   finance-dashboard-tabel) alle tabelcellen `white-space:nowrap` te geven - de tabel wordt dan zo
+   breed als nodig en scrollt horizontaal (`.dh-tabel-scroll{overflow-x:auto}`, al aanwezig), met een
+   nieuwe, korte hint-tekst (`content.tabelScrollHint`, alleen zichtbaar onder 1024 px) die dat
+   duidelijk maakt. De langere toelichting-/juiste-waarde-zinnen onder de status blijven wél
+   gewoon afbreken (`white-space:normal` expliciet op die twee classes).
+
+### Het werkscherm en "ongeveer één schermhoogte"
+
+Gemeten op 1440 x 900: de melding (102 px) + documentkeuzerij (162 px) + het twee-koloms
+beeld/tabel-vak (924 px) samen zijn ongeveer 1189 px, iets meer dan één scherm. Het beeld/tabel-vak
+zelf (924 px) komt wel vrijwel exact overeen met 900 px. Dit is bewust niet verder dichtgeknepen:
+de documentkeuzerij bevat zes korte kaarten die op 1440 px over twee regels vallen (bij één regel
+dwingen zou de "wat maakt dit lastig"-tekst te veel afbreken), en zowel de melding als de
+documentkeuze bevatten tekst die niet korter kan zonder inhoud te verliezen. Het is bovendien
+consistent met de twee bestaande tools: ook die beginnen pas na de volledige, gedeelde
+hero/logo-carousel van de site (niet meegeteld hierboven), dus "ongeveer één scherm" is hier
+beoordeeld op het eigen werkscherm van de demo, niet op de hele pagina vanaf de top.
+
+### Schermafbeeldingen
+
+`planning/screenshots/documentherkenning/`, voor documenten 1 (digitale factuur), 4 (pakbon met
+correctie), 5 (factuur met fout) en 6 (factuur met vlek), op 360/768/1024/1440 px (16 bestanden).
+Bekeken: 360 px (chooser-knoppen stapelen, tabel scrollt opzij met zichtbare hint, rekencontrole- en
+samenvattingstabellen compact maar leesbaar), 768 px (één kolom, document boven tabel, pakbon toont
+`Besteld aantal`/`Geleverd aantal` in plaats van `Bedrag`), 1024/1440 px (twee kolommen, markering op
+het document, "Terecht als onleesbaar gemeld" zichtbaar anders gekleurd/gelabeld dan "Goed", document
+5 toont de "mens beslist hier"-zin bij de mislukte rekencontrole). Geen van de vier bekeken
+documenten liet iets onverwachts zien na de twee fixes hierboven.
+
+### Tests, build, checks
+
+`npm test`: 386/386 (18 nieuwe tests in `documentherkenning-view.test.mjs`). `npm run build`: 184
+pagina's, 0 fouten. `npm run check`: alle onderdelen groen, inclusief `node planning/check-overflow.mjs`
+(184 pagina's x 3 breedtes, 0 overflow) en `scripts/check-tool-content.mjs` (0 verboden patronen).
+
+### Status
+
+Afgerond. Geen push. Fase 4 is niet gestart.
