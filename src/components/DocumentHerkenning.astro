@@ -60,7 +60,6 @@ const payload = {
     <div class="dh-melding" role="note">
       <p class="dh-melding-titel">{content.melding.titel}</p>
       <p>{meldingTekst}</p>
-      {content.taalNotitie && <p>{content.taalNotitie}</p>}
     </div>
 
     <noscript>
@@ -96,6 +95,7 @@ const payload = {
           />
           <div class="dh-rechthoeken" data-dh-rechthoeken set:html={bouwRechthoekenHtml(eersteRijen.rijen)} />
         </div>
+        {content.taalNotitie && <p class="dh-markering-uitleg">{content.taalNotitie}</p>}
         <button type="button" class="btn btn--ghost dh-zoom-knop" data-dh-zoom-knop>{content.zoom.knopLabel}</button>
         <p class="dh-markering-uitleg">{content.markeringUitleg}</p>
       </div>
