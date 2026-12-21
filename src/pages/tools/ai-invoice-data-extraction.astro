@@ -1,15 +1,101 @@
 ---
 // AI invoice data extraction demo (EN, root). planning/briefing-03-ai-documentherkenning-demo.md,
-// Fase 3. Eigen .astro-pagina buiten de 'pages'-contentcollectie, zelfde opzet als
-// src/pages/tools/ai-finance-dashboard.astro. Voorlopige teksten (src/data/tools/
-// documentherkenning-demo.en.js): meta, FAQ, RAG-blok, structured data en interne links volgen in
-// Fase 4, tracking in Fase 5 - zie planning/decisions-documentherkenning-demo.md.
+// Fase 4. Eigen .astro-pagina buiten de 'pages'-contentcollectie, zelfde opzet als
+// src/pages/tools/ai-finance-dashboard.astro: BaseLayout + PageHero + toolcomponent + CTA +
+// uitlegsectie + Accordion-FAQ + meerLezen + RagBlok. Definitieve teksten (meta, FAQ, RAG-blok,
+// structured data, interne links) staan nu in src/data/tools/documentherkenning-demo.en.js en
+// hieronder - zie planning/decisions-documentherkenning-demo.md. Tracking volgt in Fase 5: geen
+// dataLayer-script op deze pagina, in tegenstelling tot het precedent (ai-finance-dashboard.astro),
+// dat al door Fase 5 heen is.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import DocumentHerkenning from '../../components/DocumentHerkenning.astro';
+import Accordion from '../../components/Accordion.astro';
+import CTA from '../../components/CTA.astro';
+import RagBlok from '../../components/RagBlok.astro';
+import { site } from '../../data/site.js';
+import { routeById } from '../../data/routes';
+import { buildFaqPageSchema, buildBreadcrumbList } from '../../lib/schema.js';
 import { content } from '../../data/tools/documentherkenning-demo.en.js';
+
+const PAGE_PATH = '/tools/ai-invoice-data-extraction';
+
+const contactEntry = routeById('contact');
+const contactHref = contactEntry?.live.en ? contactEntry.paths.en : `mailto:${site.email}`;
+const fractionalAiLeadEntry = routeById('svc-fractional-ai-lead');
+const fractionalAiLeadHref = fractionalAiLeadEntry?.live.en ? fractionalAiLeadEntry.paths.en : contactHref;
+
+// Interne links naar de twee andere tools en relevante inzichten (zie
+// planning/decisions-documentherkenning-demo.md, Fase 4, voor de onderbouwing per link).
+// routeById voorkomt een getypte, dode link.
+const meerLezenHrefs = {
+  'finance-dashboard-demo': routeById('tool-finance-dashboard-demo')?.paths.en,
+  'roi-calculator': routeById('tool-ai-roi-calculator')?.paths.en,
+  datafundament: routeById('art-het-datafundament-onder-ai')?.paths.en,
+  governance: routeById('art-ai-governance-zonder-bureaucratie')?.paths.en,
+  'ai-agents': routeById('art-ai-agents-wat-ze-wel-en-niet-kunnen')?.paths.en,
+};
+
+// Structured data: breadcrumb, dezelfde WebApplication-node als de andere twee tools (geen
+// offers/prijs/rating, zie beslislog) en de FAQ van de pagina.
+const graph = [
+  buildBreadcrumbList([{ href: '/', label: 'Home' }, { href: PAGE_PATH, label: 'AI invoice data extraction' }], site.url),
+  {
+    '@type': 'WebApplication',
+    name: content.hero.title,
+    url: `${site.url}${PAGE_PATH}`,
+    description: content.meta.description,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (web browser)',
+  },
+];
+const faqSchema = buildFaqPageSchema(content.faq.items.map(([q, a]) => ({ q, a })));
+if (faqSchema) graph.push(faqSchema);
+const schema = { '@context': 'https://schema.org', '@graph': graph };
 ---
-<BaseLayout title={content.meta.title} description={content.meta.description}>
+<BaseLayout title={content.meta.title} description={content.meta.description} schema={schema}>
   <PageHero locale="en" compact eyebrow={content.hero.eyebrow} title={content.hero.title} body={content.hero.intro} />
   <DocumentHerkenning locale="en" content={content} />
+
+  <CTA locale="en" eyebrow={content.cta.eyebrow} title={content.cta.title} body={content.cta.body} ctaLabel={content.cta.label} ctaHref={fractionalAiLeadHref} note={content.cta.note} />
+  <section class="section-sm">
+    <div class="container center">
+      <p>{content.cta.contactPrompt} <a class="btn btn--ghost" href={contactHref}>{content.cta.contactLabel} →</a></p>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container legal-prose">
+      <h2 class="h2">{content.uitleg.titel}</h2>
+      {content.uitleg.paragrafen.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container">
+      <h2 class="h2">{content.faq.titel}</h2>
+      <Accordion items={content.faq.items} name="documentherkenning-faq" />
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container legal-prose">
+      <h2 class="h2">{content.meerLezen.titel}</h2>
+      <p>{content.meerLezen.intro}</p>
+      <ul class="checks">
+        {content.meerLezen.items.map((item) => (
+          <li>
+            {meerLezenHrefs[item.id] && <a href={meerLezenHrefs[item.id]}>{item.anchor}</a>} {item.zin}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <RagBlok pagina={PAGE_PATH} />
 </BaseLayout>
+<style is:global>
+@media print {
+  .site-header, .footer, .skip-link { display: none !important; }
+}
+</style>

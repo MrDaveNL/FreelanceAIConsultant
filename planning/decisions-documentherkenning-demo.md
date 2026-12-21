@@ -1536,3 +1536,132 @@ breedtes, 0 overflow (de nieuwe, bredere melding zonder `max-width` geeft dus ge
 ### Status
 
 Herstelronde afgerond, geen push. Fase 4 (Content en SEO) volgt hierna in dezelfde sessie.
+
+## Fase 4 - Content en SEO
+
+Zoektermen, URL, H1, meta en de meeste eerlijkheidsregels lagen al vast in de briefing (zie
+"Content, SEO en tracking" hierboven) en zijn ongewijzigd overgenomen uit het voorstel van Dave
+(16 dec 2026, Ahrefs-peildatum). Deze fase voegt toe: de `Keywords:`-commentaarblokken boven elk
+contentbestand, de uitlegsectie, de FAQ, "meer lezen", de CTA, de RAG-blokken, structured data en
+de twee linkvoorstel-/review-bestanden. `tools-overview.nl.js`/`.en.js` (de derde kaart) stonden
+al op definitieve kwaliteit sinds Fase 3 en zijn ongewijzigd.
+
+### Content (`src/data/tools/documentherkenning-demo.nl.js` / `.en.js`)
+
+Toegevoegd: `uitleg` (drie alinea's: wat je ziet en waarom de uitvoer eerlijk is, wat er in een
+echte situatie bij komt kijken - mens-controle, koppeling met de administratie, persoonsgegevens,
+andere opmaak/grotere aantallen, geen garantie - en wat een Fractional AI Lead daarin doet),
+`faq` (zeven vragen: de vijf verplichte uit de briefing plus "wat blijft mensenwerk" en een
+zevende over tracking/opslag, zie hieronder), `meerLezen` (vijf items: de finance dashboard demo,
+de AI ROI calculator en drie inzichten) en `cta` (gericht op Fractional AI Lead, niet op de AI
+Strategy Sprint die de finance dashboard demo gebruikt - de briefing noemt deze demo zelf al een
+opstap naar Fractional AI Lead). Letterlijke tekst: zie
+`planning/review-teksten-documentherkenning-demo.md`.
+
+**Privacy/tracking-tekst in de FAQ, niet in de melding.** De briefing-instructie ("de privacytekst
+beschrijft wat de tracking uit Fase 5 gaat doen") is bij de finance dashboard demo in de
+demo-melding zelf verwerkt. Hier is daarvoor gekozen voor een los FAQ-item ("Wordt er iets van een
+document gevolgd of opgeslagen?") in plaats van een vierde regel in de melding: die melding is in
+de herstelronde net compact gemaakt (zie hierboven), en een extra regel zou dat deels ongedaan
+maken. De tekst zelf volgt hetzelfde voorwaardelijke patroon ("geef je toestemming, dan kan de
+site meten...") en belooft dus niets dat Fase 5 nog moet waarmaken.
+
+**Zoektermen in de lopende tekst** (niet geforceerd, verspreid over uitleg/FAQ): NL - hoofdterm
+"factuurherkenning" al in H1/meta/intro; "facturen automatisch verwerken" en "AI-documentverwerking"
+in de uitleg; "facturen scannen" in de uitleg en FAQ; "tekstherkenning" en "OCR facturen" in de
+FAQ-vraag over het verschil met gewone tekstherkenning. EN - "invoice data extraction" al in
+H1/meta/intro; "AI invoice processing" en "AI document processing" in de uitleg; "invoice OCR" in
+de uitleg en de FAQ; "AI data extraction" in de FAQ-vraag over fouten maken.
+
+### Nieuwe test: geen vast aantal documenten of velden
+
+`scripts/documentherkenning-view.test.mjs`: een regex over alle string-waarden van `content.nl.js`
+en `content.en.js` (zelfde `alleStringWaarden`-helper als de bestaande NL-woordenlijst-test) die
+faalt op een telwoord of cijfer vlak voor "document(en)"/"veld(en)"/"field(s)". Eerste versie
+gebruikte "een" als NL-telwoord en gaf meteen een valse treffer op elke "een document"/"een veld"
+(het onbepaalde lidwoord), opgelost door "één" (met trema, de bestaande conventie in dit bestand
+voor het telwoord 1, zie "één keer gedraaid" in de melding) te gebruiken en "een" weg te laten.
+Ook \b vóór "één" bleek onbetrouwbaar (de é is geen `\w`-teken) - opgelost met een expliciete
+grenscontrole op niet-letter/cijfer in plaats van `\b`. 19/19 tests in dit bestand groen,
+inclusief deze nieuwe en de bestaande NL-woordenlijst-test (die nu ook de nieuwe content dekt).
+
+### RAG-blokken
+
+`src/data/rag/blokken/tools-documentherkenning-demo.ts` / `-en.ts`, geregistreerd in
+`src/data/rag/index.ts` (import + aan de `bronnen`-array toegevoegd, het bestaande,
+gedocumenteerde uitbreidingspunt - "Nieuw blok toevoegen = bestand maken in blokken/ en hier
+importeren", geen akkoord-vraag nodig voor deze shared-maar-additieve registratie). Type
+'kennisbank', zelfde opzet als de finance dashboard demo. Twee schema-regels kostten een
+correctie: het antwoord moet 2 tot 3 zinnen zijn (eerste versie had er 4, ingekort) en elke
+vervolgvraag-antwoord moet het onderwerp met naam noemen zonder een zin te herhalen die al
+letterlijk op de pagina staat (eerste versie herhaalde "Deze site is statisch en roept vanaf de
+pagina geen AI-model aan" woordelijk uit de FAQ - herschreven met andere bewoording en de naam
+van de demo erin). Letterlijke tekst: zie `planning/review-teksten-documentherkenning-demo.md`.
+
+### Paginabestanden
+
+`src/pages/nl/tools/factuurherkenning-met-ai.astro` en
+`src/pages/tools/ai-invoice-data-extraction.astro`: van alleen Hero + DocumentHerkenning naar
+hetzelfde volledige patroon als de finance dashboard demo (CTA, contact-regel, uitlegsectie,
+Accordion-FAQ, meerLezen met `routeById`-links, RagBlok, print-stijl). Twee verschillen met dat
+precedent, bewust:
+- **Geen dataLayer-tracking-script.** De finance dashboard demo-pagina bevat al een
+  `<script>` dat een dataLayer-event pusht bij een klik op de ROI-calculator-link (die demo heeft
+  Fase 5 al doorlopen). Deze pagina's hebben dat script niet: tracking is hier nog Fase 5.
+- **CTA-doel Fractional AI Lead, niet AI Strategy Sprint** (zie hierboven).
+
+Structured data: `buildBreadcrumbList` + een `WebApplication`-node (geen offers/prijs/rating,
+zelfde patroon als de andere twee tools) + `buildFaqPageSchema` over de zeven FAQ-items. Interne
+links via `routeById`: `tool-finance-dashboard-demo`, `tool-ai-roi-calculator`,
+`art-het-datafundament-onder-ai`, `art-ai-governance-zonder-bureaucratie`,
+`art-ai-agents-wat-ze-wel-en-niet-kunnen` (laatste drie: zelfde route-id voor NL en EN, de
+`counterpart`-koppeling in de artikel-frontmatter vult `paths.en` al - een eerste versie van de
+EN-pagina gebruikte per ongeluk `art-en-...`-id's, die alleen bestaan voor EN-only-artikelen
+zonder NL-tegenhanger; gecorrigeerd naar dezelfde id's als de NL-pagina, `.paths.en`).
+`svc-fractional-ai-lead` voor de CTA-knop.
+
+### Interne links naar de demo: voorstel, niet uitgevoerd
+
+`planning/voorstel-interne-links-documentherkenning-demo.md`: vier voorstellen (finance dashboard
+demo bij Factuurverwerking, AI ROI calculator, dienstenpagina Fractional AI Lead, het inzicht
+"AI-agents: wat ze wel en niet kunnen"), elk met pagina, exacte zin NL/EN, ankertekst NL/EN en
+reden - zelfde opzet als het precedent voor de finance dashboard demo. Niets hiervan is
+doorgevoerd.
+
+### Build, tests, checks
+
+`npm run build`: 184 pagina's, 0 fouten, RAG-bron 136 blokken, 0 pagina's met RAG-fouten (na de
+twee schema-correcties hierboven). `npm test`: 387/387 groen (386/386 bij de Fase 3-meting, plus
+de ene nieuwe test op vaste aantallen uit deze fase). `npm run check`: alle onderdelen groen,
+inclusief `node planning/check-overflow.mjs` (184 pagina's x 3 breedtes, 0 overflow) en
+`scripts/check-tool-content.mjs` op zowel de brontekst als de gebouwde HTML van beide pagina's
+(0 verboden patronen: geen em/en dash, geen "20 jaar"/"20 years", geen "gids", geen btw-nummer).
+Handmatig gecontroleerd (niet geautomatiseerd): geen percentages of marktcijfers in de nieuwe
+tekst, geen klantnamen of echte bedrijfsnamen buiten de naam van het model, geen prijzen van Dave.
+
+### git diff --stat (deze branch t.o.v. `tool-ai-finance-dashboard-demo`, exclusief
+`planning/screenshots/`)
+
+43 bestanden gewijzigd, 8257 toevoegingen, 2 verwijderingen (de twee verwijderingen zijn de
+`PageHero.astro`-regel uit Fase 3). Alle bestanden die vóór deze sessie al bestonden
+(`documentherkenning-demo-data.json`, `documentherkenning-model-output.json`,
+`document-compare.js`, `document-herkenning-config.js`, `documentherkenning-view.js`, de
+generator-/modelrun-/vergelijkingsscripts, de bijbehorende tests, `routes.ts`,
+`tools-overview.nl.js`/`.en.js`, de zes documentafbeeldingen) zijn in deze sessie niet opnieuw
+gewijzigd - alleen `DocumentHerkenning.astro`, `documentherkenning-demo.nl.js`/`.en.js`,
+`documentherkenning-view.test.mjs`, `rag/index.ts` en de twee paginabestanden zijn deze sessie
+aangeraakt, zie de eerdere secties hierboven voor wat daarin veranderde en waarom.
+
+### Wat is getest en wat niet
+
+Getest: build, alle 387 tests, alle `npm run check`-onderdelen, de contentscan op bron en
+gebouwde HTML, de nieuwe test op vaste aantallen, handmatige visuele controle van de uitleg-/
+FAQ-/meerLezen-/CTA-secties op 1024 px (screenshot bekeken, niet gecommit). Niet getest: een
+schermlezer (volgt in Fase 5, samen met de handmatige toetsenbord-/schermlezerlijst uit de
+briefing), de daadwerkelijke werking van de voorgestelde interne links (ze zijn bewust niet
+doorgevoerd).
+
+### Status
+
+Fase 4 afgerond, geen push. `main` is in deze sessie niet gewijzigd, dus `cms` hoeft niet
+bijgewerkt te worden. Fase 5 (Tracking en eindcontrole) is niet gestart.

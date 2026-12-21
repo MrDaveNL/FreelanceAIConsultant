@@ -229,3 +229,31 @@ test('geen Nederlands interfacewoord op de Engelse pagina (content.en.js)', () =
     assert.equal(treffer, undefined, `Nederlands woord "${woord}" gevonden in content.en.js: "${treffer}"`);
   }
 });
+
+// Fase 4, briefing-instructie ("geen aantallen in lopende tekst die bij een wijziging niet meer
+// kloppen"; Dave's briefing-03-pasted-content: "geen tekst een vast aantal documenten of velden
+// noemt"). Een getal dat de bezoeker ziet komt altijd uit de dataset via een '{sleutel}'-sjabloon
+// (zie bouwFoutenZin/bouwSamenvattingPerDocument hierboven), nooit als los getal in content.nl.js
+// of content.en.js. Dit test op beide: een telwoord (NL "twee" t/m "twaalf", of "één" met trema
+// voor het telwoord 1 - de gewone verbogen vorm "een" is bewust uitgesloten, dat is ook het
+// onbepaalde lidwoord en geeft anders valse treffers op elke "een document"/"een veld"; EN "one" t/m
+// "twelve") of een cijfer, vlak voor "document(en)"/"veld(en)"/"field(s)".
+const GETAL_WOORDEN = [
+  'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf',
+  'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+];
+// Geen \b vóór het telwoord: dat werkt niet betrouwbaar vóór "één" (de é is geen \w-teken, dus \b
+// detecteert daar geen grenswissel). In plaats daarvan: start van de tekst, of een teken dat geen
+// letter/cijfer is, ervoor.
+const VAST_AANTAL_PATROON = new RegExp(
+  `(^|[^\\p{L}\\d])(\\d+|${GETAL_WOORDEN.join('|')})\\s+(document(en)?|documents?|veld(en)?|fields?)\\b`,
+  'iu',
+);
+
+test('geen tekst in content.nl.js of content.en.js noemt een vast aantal documenten of velden', () => {
+  for (const [naam, content] of [['content.nl.js', contentNl], ['content.en.js', contentEn]]) {
+    const waarden = alleStringWaarden(content).map((tekst) => tekst.replace(/\{[a-zA-Z]+\}/g, ''));
+    const treffer = waarden.find((tekst) => VAST_AANTAL_PATROON.test(tekst));
+    assert.equal(treffer, undefined, `vast aantal gevonden in ${naam}: "${treffer}"`);
+  }
+});
