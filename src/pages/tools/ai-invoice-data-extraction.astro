@@ -17,8 +17,21 @@ import { site } from '../../data/site.js';
 import { routeById } from '../../data/routes';
 import { buildFaqPageSchema, buildBreadcrumbList } from '../../lib/schema.js';
 import { content } from '../../data/tools/documentherkenning-demo.en.js';
+import dataset from '../../data/tools/documentherkenning-demo-data.json';
+import modelOutput from '../../data/tools/documentherkenning-model-output.json';
+import { bouwSamenvattingPerDocument } from '../../lib/documentherkenning-view.js';
 
 const PAGE_PATH = '/tools/ai-invoice-data-extraction';
+
+// First explanation paragraph names the counts of the recorded run (correct/incorrect/uncertain/
+// missing), never a fixed number - same template approach as content.melding.tekstSjabloon in
+// DocumentHerkenning.astro.
+const { totaal } = bouwSamenvattingPerDocument(dataset, modelOutput, content);
+const uitlegParagrafen = content.uitleg.paragrafen.map((paragraaf) => paragraaf
+  .replace('{totaalGoed}', String(totaal.goed))
+  .replace('{totaalFout}', String(totaal.fout))
+  .replace('{totaalOnzeker}', String(totaal.onzeker))
+  .replace('{totaalGemist}', String(totaal.gemist)));
 
 const contactEntry = routeById('contact');
 const contactHref = contactEntry?.live.en ? contactEntry.paths.en : `mailto:${site.email}`;
@@ -67,7 +80,7 @@ const schema = { '@context': 'https://schema.org', '@graph': graph };
   <section class="section-sm">
     <div class="container legal-prose">
       <h2 class="h2">{content.uitleg.titel}</h2>
-      {content.uitleg.paragrafen.map((p) => <p>{p}</p>)}
+      {uitlegParagrafen.map((p) => <p>{p}</p>)}
     </div>
   </section>
 

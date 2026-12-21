@@ -36,7 +36,7 @@ export const content = {
     // aantal in deze zin, zodat een volgend document de tekst niet breekt.
     {
       naam: 'AI invoice data extraction',
-      zin: 'See a demo with fictional invoices and receipts of what an AI model reads correctly, including the fields it cannot read well.',
+      zin: 'See a demo with fictional invoices and receipts: what an AI model reads per field, including handwriting and unreadable fields.',
       label: 'demo',
       routeId: 'tool-documentherkenning-demo',
     },

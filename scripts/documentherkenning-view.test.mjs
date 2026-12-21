@@ -21,8 +21,11 @@ import {
   bouwRijenHtml,
   bouwRechthoekenHtml,
 } from '../src/lib/documentherkenning-view.js';
+import { vergelijkDocument, telStatussen } from '../src/lib/document-compare.js';
 import { content as contentNl } from '../src/data/tools/documentherkenning-demo.nl.js';
 import { content as contentEn } from '../src/data/tools/documentherkenning-demo.en.js';
+import ragNl from '../src/data/rag/blokken/tools-documentherkenning-demo.ts';
+import ragEn from '../src/data/rag/blokken/tools-documentherkenning-demo-en.ts';
 
 const dataset = JSON.parse(readFileSync('src/data/tools/documentherkenning-demo-data.json', 'utf8'));
 const modelOutput = JSON.parse(readFileSync('src/data/tools/documentherkenning-model-output.json', 'utf8'));
@@ -255,5 +258,49 @@ test('geen tekst in content.nl.js of content.en.js noemt een vast aantal documen
     const waarden = alleStringWaarden(content).map((tekst) => tekst.replace(/\{[a-zA-Z]+\}/g, ''));
     const treffer = waarden.find((tekst) => VAST_AANTAL_PATROON.test(tekst));
     assert.equal(treffer, undefined, `vast aantal gevonden in ${naam}: "${treffer}"`);
+  }
+});
+
+// Tekstcorrecties na Fase 4 (Dave, 21 dec 2026, hoofdpunt): geen tekst mag beloven dat de demo
+// laat zien "waar het misgaat" of dat een veld fout/onzeker is, als de vastgelegde run daar geen
+// voorbeeld van toont. Deze test rekent de echte tellingen na (los van bouwSamenvattingPerDocument,
+// dat content.nl.js al importeert - hier met de kale document-compare.js-functies, zodat de test
+// ook aanslaat als content.nl.js zelf ooit zo'n belofte-zin terugkrijgt) en slaat alleen aan zolang
+// die tellingen nul zijn: komt er ooit een echte fout/onzeker/gemist veld in de vastgelegde run,
+// dan mogen deze zinnen weer wel, en faalt de test dus terecht niet meer.
+function telFoutenInEchteRun() {
+  const totaal = { fout: 0, onzeker: 0, gemist: 0 };
+  for (const document of dataset.documenten) {
+    const aiUitvoer = modelPerId.get(document.id)?.ruweUitvoerJson;
+    const telling = telStatussen(vergelijkDocument(document, aiUitvoer));
+    totaal.fout += telling.fout;
+    totaal.onzeker += telling.onzeker;
+    totaal.gemist += telling.gemist;
+  }
+  return totaal;
+}
+
+const BELOFTE_PATRONEN = [
+  /waar het misgaat/i,
+  /where it goes wrong/i,
+  /fout of onzeker op hetzelfde document/i,
+  /incorrectly or uncertainly, on the same\s+document/i,
+];
+
+test('geen tekst belooft een fout/onzeker veld zolang de vastgelegde run er geen heeft', () => {
+  const totaal = telFoutenInEchteRun();
+  assert.equal(totaal.fout + totaal.onzeker + totaal.gemist, 0, 'de vastgelegde run heeft ineens wel fouten - deze test mag dan anders, niet verwijderd worden');
+
+  const bronnen = [
+    ['content.nl.js', alleStringWaarden(contentNl)],
+    ['content.en.js', alleStringWaarden(contentEn)],
+    ['rag/blokken/tools-documentherkenning-demo.ts', alleStringWaarden(ragNl)],
+    ['rag/blokken/tools-documentherkenning-demo-en.ts', alleStringWaarden(ragEn)],
+  ];
+  for (const [naam, waarden] of bronnen) {
+    for (const patroon of BELOFTE_PATRONEN) {
+      const treffer = waarden.find((tekst) => patroon.test(tekst));
+      assert.equal(treffer, undefined, `belofte van een fout/onzeker veld gevonden in ${naam}: "${treffer}" (patroon ${patroon})`);
+    }
   }
 });

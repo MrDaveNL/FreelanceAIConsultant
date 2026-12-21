@@ -1665,3 +1665,117 @@ doorgevoerd).
 
 Fase 4 afgerond, geen push. `main` is in deze sessie niet gewijzigd, dus `cms` hoeft niet
 bijgewerkt te worden. Fase 5 (Tracking en eindcontrole) is niet gestart.
+
+## Tekstcorrecties na Fase 4 (Dave, 21 dec 2026)
+
+Hoofdpunt van Dave: op meerdere plekken beloofde de tekst dat de demo laat zien "waar het misgaat"
+of dat een veld fout of onzeker is, terwijl de vastgelegde run (105 velden, allemaal "goed", 0
+fout, 0 onzeker, 0 gemist - zie `bouwSamenvattingPerDocument`) daar geen enkel voorbeeld van toont.
+Geen tekst mag iets beloven wat de pagina niet toont; alles over de uitkomst moet uit de data komen
+via een sjabloon en in beide gevallen kloppen (met en zonder fouten in een latere run).
+
+### "Een keer gedraaid" klopte niet met hoe de runs zijn gedaan
+
+Gecontroleerd (punt 10 van Dave's lijst): `scripts/run-documentherkenning-model.mjs` loopt `for
+(const doc of documenten)` en roept het model per document aan, ook binnen de eerste batch van vijf
+documenten - er is dus nooit één aanroep geweest die alle documenten in één keer deed. Daarnaast is
+de top-level `runDatum` in `documentherkenning-model-output.json` ooit overschreven: de eerste vijf
+documenten zijn vastgelegd op `2026-12-17T21:18:12.213Z` (commit `c12fb1d`), document 6 apart op
+`2026-12-17T22:01:00.429Z` (commit `80c765d`, losse `--document-run`) - zelfde model
+(`claude-sonnet-5-5`), zelfde kalenderdag, dus de weergegeven datum (alleen de dag telt,
+`formatRunDatum`) klopt nog steeds voor alle zes documenten, maar "één keer gedraaid" (gesuggereerd:
+één aanroep voor alles) niet. Overal vervangen door "elk document is één keer door het model
+gehaald" / "each document was run through the model once" - in de melding, de uitlegsectie, de FAQ
+en beide RAG-blokken, niet alleen op de ene plek die Dave noemde, om dezelfde onjuistheid niet op
+een andere plek te laten staan.
+
+### Nieuwe eerste uitlegalinea: de echte tellingen, uit de data
+
+Nieuwe eerste paragraaf in `content.uitleg.paragrafen` (beide talen) met vier nieuwe
+sjabloontokens (`{totaalGoed}`, `{totaalFout}`, `{totaalOnzeker}`, `{totaalGemist}`), gevuld in
+`src/pages/nl/tools/factuurherkenning-met-ai.astro` en
+`src/pages/tools/ai-invoice-data-extraction.astro` met `bouwSamenvattingPerDocument(dataset,
+modelOutput, content).totaal` - dezelfde functie die de "Samenvatting per document"-tabel al
+vulde, nu ook gebruikt voor de nieuwe alinea. De oude eerste alinea herhaalde de intro: die
+herhaling is geschrapt, de rest van die alinea is nu de tweede paragraaf. De zin over de factuur
+met een fout ("alle velden correct gelezen en toch klopt het totaal niet") komt letterlijk van
+Dave; die documentfout zit vast in de brondata (de factuur is met opzet zo gemaakt) en staat los
+van wat het model in een toekomstige run leest.
+
+### Overige puntsgewijze correcties
+
+Meta description, hero-intro, de "lastig"-tekst van document 1, de derde kaart op de
+overzichtspagina en de uitleg-paragraaf over een echte situatie zijn aangepast naar Dave's exacte
+tekst (punten 1, 2, 6, 9, 11). FAQ "Wat blijft mensenwerk?" en de privacyvraag zijn herschreven
+(punten 4 en 7, laatste ook van vraag veranderd: "Wat wordt er gemeten als ik deze demo gebruik?").
+De FAQ over tekstherkenning verliest de losse term "OCR facturen" (punt 5). EN: "who keeps which
+check"/"who keeps the checks" wordt "who checks what" (punt 12); de CTA-knop krijgt het lidwoord
+dat het bestaande precedent (financieel dashboard demo, "Bekijk de AI Strategy Sprint") al gebruikt
+voor een CTA-knop naar een specifieke dienstpagina: "Bekijk de Fractional AI Lead" / "See the
+Fractional AI Lead" (de alinea's die "Fractional AI Lead" als rol beschrijven, zoals "Een
+Fractional AI Lead helpt bepalen...", gebruiken bewust het onbepaalde lidwoord, zelfde patroon als
+"Een AI Strategy Sprint zet..." bij het precedent).
+
+### Naamgeving: geen "factuurherkenning demo" op de pagina (punt 8)
+
+"Factuurherkenning demo"/"de factuurherkenning demo" was de interne werknaam van dit project
+(gebruikt in bestandsnamen, briefingtitels en het beslislog), niet de naam die een bezoeker ziet.
+Vervangen door "deze demo" of "de demo van factuurherkenning met AI" in alle content- en
+RAG-bestanden. In het RAG-blok is ook `onderwerp` aangepast (van "factuurherkenning demo" naar
+"demo van factuurherkenning met AI"), met `vraagkop` en beide `vervolgvragen`-antwoorden
+bijgewerkt zodat ze het nieuwe onderwerp nog steeds voluit noemen (schemaregel). De bronregel was
+"AI documentherkenning demo van {{afzender}}" (de werknaam, inclusief het woord
+"documentherkenning" dat verder nergens op de pagina staat) en is "Demo van factuurherkenning met
+AI, van {{afzender}}" geworden. Bestandsnamen, mapnamen en interne codecommentaar (bijvoorbeeld
+"AI documentherkenning demo" bovenaan content.nl.js) zijn ongewijzigd: die zijn nooit zichtbaar
+voor een bezoeker. De EN-naamgeving ("AI invoice data extraction demo") was al de werkelijke
+paginanaam, niet een interne werknaam, en blijft ongewijzigd (punt 8 was uitdrukkelijk NL-only).
+
+### Nieuwe test: geen belofte van een fout/onzeker veld zolang de data er geen heeft
+
+`scripts/documentherkenning-view.test.mjs`: nieuwe test `'geen tekst belooft een fout/onzeker veld
+zolang de vastgelegde run er geen heeft'`. Rekent de tellingen opnieuw na met de kale
+`document-compare.js`-functies (`vergelijkDocument`/`telStatussen`), los van
+`bouwSamenvattingPerDocument` dat `content.nl.js` al importeert - zo slaat de test ook aan als
+`content.nl.js` zelf ooit een belofte-zin terugkrijgt. Zolang `fout + onzeker + gemist === 0`,
+faalt de test op vier patronen ("waar het misgaat", "where it goes wrong", "fout of onzeker op
+hetzelfde document", de EN-variant daarvan) in `content.nl.js`, `content.en.js` en beide
+RAG-blokbestanden. Komt er ooit een echte fout in een nieuwe modelrun, dan vervalt de voorwaarde
+en faalt de test terecht niet meer op deze zinnen (een `assert` in de test zelf bewaakt dat de
+tellingen nog 0 zijn, zodat een toekomstige fout opvalt in plaats van de test stil anders te laten
+werken). 20/20 tests in dit bestand groen (was 19, de eerdere test op vaste aantallen blijft
+staan).
+
+### Linkvoorstel: 4 voorstellen in plaats van 3, een geschrapt (punten 14-16)
+
+`planning/voorstel-interne-links-documentherkenning-demo.md` bijgewerkt: voorstellen 1-4 (finance
+dashboard demo, AI ROI calculator, beide NL/EN) verliezen "inclusief waar het misgaat"/"including
+where it goes wrong", vervangen door "ook bij handschrift of een onleesbaar veld"/"including with
+handwriting or an unreadable field". Het voorstel vanaf het inzicht "AI-agents: wat ze wel en niet
+kunnen" is volledig geschrapt (punt 15): de voorgestelde zin beweerde dat de demo "het ene veld
+goed en het andere fout of onzeker, op hetzelfde document" laat zien, wat de vastgelegde run niet
+toont. Het voorstel vanaf de dienstenpagina Fractional AI Lead blijft (punt 16), met de aangepaste
+naamgeving uit punt 8. Het bestand telt nu 3 voorstellen in plaats van 4.
+
+### Build, tests, checks (na de tekstcorrecties)
+
+`npm run build`: 184 pagina's, 0 fouten, RAG-bron 136 blokken, 0 pagina's met fouten. `npm test`:
+388/388 groen (387/387 bij de vorige meting, plus de ene nieuwe test hierboven). `npm run check`:
+alle onderdelen groen, inclusief `check-overflow.mjs` (184 pagina's x 3 breedtes, 0 overflow, ook
+na de langere eerste uitlegalinea) en `check-tool-content.mjs` (0 verboden patronen). Handmatig
+gecontroleerd in de gebouwde HTML van beide pagina's: `{{afzender}}` komt nergens letterlijk voor
+(lost op naar "Dave Willemstein"), "factuurherkenning demo" komt nergens voor op de NL-pagina, en
+de nieuwe eerste uitlegalinea toont de echte tellingen ("105 velden goed, 0 fout, 0 onzeker en 0
+gemist" NL, "105 fields correctly... 0 incorrect, 0 uncertain... 0 missing" EN). De
+screenshots in `planning/screenshots/documentherkenning/` zijn opnieuw gemaakt (dezelfde vier
+documenten x vier breedtes) omdat de langere eerste uitlegalinea de pagina verlengt; visueel
+gecontroleerd op 1440 px (factuur-05-fout): geen overlap, geen afgekapte tekst, CTA-knop toont
+"SEE THE FRACTIONAL AI LEAD" met lidwoord. `planning/review-teksten-documentherkenning-demo.md` en
+`planning/voorstel-interne-links-documentherkenning-demo.md` zijn bijgewerkt naar de gecorrigeerde
+teksten; een los Node-scriptje heeft bevestigd dat elke bijgewerkte string uit de contentbestanden
+letterlijk in het reviewbestand voorkomt.
+
+### Status
+
+Tekstcorrecties afgerond, geen push. `main` is in deze sessie niet gewijzigd, dus `cms` hoeft niet
+bijgewerkt te worden. Fase 5 is niet gestart.

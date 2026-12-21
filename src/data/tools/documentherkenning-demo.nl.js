@@ -15,20 +15,28 @@
 // Niet gebruikt als zoekterm (bewust): "scan en herken" (bestaande functienaam in
 // boekhoudsoftware), "computer vision" (te breed/concurrerend voor deze pagina).
 //
-// Meta title (40 tekens) en meta description (143 tekens): zie meta hieronder, geen aantal erin.
+// Meta title (40 tekens) en meta description (141 tekens): zie meta hieronder, geen aantal erin.
+//
+// Tekstcorrecties na Fase 4 (Dave, 21 dec 2026): geen tekst mag beloven dat een veld fout of
+// onzeker is als de vastgelegde run daar geen voorbeeld van toont (de huidige run heeft 0 fout, 0
+// onzeker, 0 gemist - zie samenvatting.totaal). "Eén run van een AI-model"/"een keer gedraaid" is
+// vervangen door "elk document is één keer door het model gehaald": het modelrun-script roept het
+// model per document aan (zie scripts/run-documentherkenning-model.mjs), niet één keer voor alle
+// documenten samen - zie het beslislog voor de vergelijking van de twee runDatum-tijdstempels
+// (documenten 1-5 en document 6, beide op dezelfde kalenderdag).
 export const content = {
   meta: {
     title: 'Factuurherkenning met AI: bekijk de demo',
-    description: 'Zie hoe een AI-model fictieve facturen en bonnen leest: per veld de gelezen waarde, de status en waar het misgaat, inclusief onleesbare velden.',
+    description: 'Bekijk hoe een AI-model fictieve facturen en bonnen leest: per veld de gelezen waarde en de status, ook bij handschrift en onleesbare velden.',
   },
   hero: {
     eyebrow: 'Demo',
     title: 'Factuurherkenning met AI: bekijk de demo',
-    intro: 'Kies een voorbeelddocument en bekijk naast de afbeelding wat een AI-model per veld heeft gelezen, inclusief de velden die het niet goed kan lezen.',
+    intro: 'Kies een voorbeelddocument en bekijk naast de afbeelding wat een AI-model per veld heeft gelezen, en wat het doet met handschrift, een vlek of een factuur die niet klopt.',
   },
   melding: {
     titel: 'Wat je hier ziet',
-    tekstSjabloon: 'De documenten zijn fictief, bedacht voor deze demo. De uitvoer van AI is echt: één keer gedraaid op {datum}, met {model}.',
+    tekstSjabloon: 'De documenten zijn fictief, bedacht voor deze demo. De uitvoer van AI is echt: elk document is één keer door het model gehaald, op {datum}, met {model}.',
   },
   noscript: 'Deze demo heeft JavaScript nodig om tussen documenten te wisselen en een veld in het document te markeren. Hieronder staat het eerste document met zijn tabel.',
   markeringUitleg: 'De markering toont waar het veld op het document staat. Dat is niet hetzelfde als waar het model naar keek, want dat weten we niet.',
@@ -36,7 +44,7 @@ export const content = {
     groepAria: 'Kies een voorbeelddocument',
     scrollHint: 'Veeg opzij om alle documenten te zien.',
     perDocument: {
-      'factuur-01-digitaal': { naam: 'Digitale factuur', lastig: 'Niets, een strak opgemaakt digitaal document' },
+      'factuur-01-digitaal': { naam: 'Digitale factuur', lastig: 'Niets lastigs: een strak opgemaakt digitaal document' },
       'factuur-02-gescand': { naam: 'Gescande factuur', lastig: 'Scheef, korrelig en met een lage resolutie gescand' },
       'bon-03-kassabon': { naam: 'Kassabon', lastig: 'Gekreukt, met schaduw en een smal lettertype' },
       'pakbon-04-handschrift': { naam: 'Pakbon met correctie', lastig: 'Een handgeschreven correctie over de gedrukte tekst' },
@@ -105,8 +113,9 @@ export const content = {
   uitleg: {
     titel: 'Wat deze demo laat zien, en wat erbij komt kijken',
     paragrafen: [
-      'Deze demo laat zien hoe factuurherkenning met AI werkt: je kiest een voorbeelddocument en ziet ernaast wat een AI-model per veld heeft gelezen, inclusief de velden die het niet goed kan lezen. De documenten zijn fictief, bedacht voor deze demo en schoner en eenvoudiger dan veel echte post. De uitvoer van AI is wel echt en onbewerkt: één run van een AI-model, met het model en de datum in de melding hierboven, zonder dat er achteraf iets aan is gecorrigeerd. Een nieuwe run op dezelfde documenten kan op onderdelen anders uitvallen, en deze proef zegt niets over hoe goed hetzelfde model werkt op jouw eigen facturen, bonnen of pakbonnen.',
-      'In een echte situatie, waarin facturen automatisch verwerken verder gaat dan deze proef, komt er meer bij kijken. Een mens controleert in de praktijk nog een deel van de uitkomsten, vooral bij een afwijking of een laag leesbaarheidsniveau. De uitvoer van AI-documentverwerking moet gekoppeld worden aan de bestaande boekhouding of het facturatiesysteem, in plaats van op zichzelf te staan. En omdat facturen en bonnen persoonsgegevens kunnen bevatten, zoals een naam of adres, hoort de omgang daarmee vooraf geregeld te zijn. Andere opmaak dan in deze voorbeelden, of grotere aantallen documenten tegelijk, kunnen het resultaat van facturen scannen met AI weer anders maken dan wat je hier ziet. Deze demo geeft dan ook geen garantie en geen benchmark voor jouw situatie.',
+      'In deze proef las het model in totaal {totaalGoed} velden goed, {totaalFout} fout, {totaalOnzeker} onzeker en {totaalGemist} gemist, over alle voorbeelddocumenten samen. Het leest wat er op een document staat, ook een handgeschreven correctie over gedrukte tekst, zoals bij de pakbon met correctie, en meldt waar een veld in deze run niet te lezen was in plaats van een waarde te verzinnen. Goed lezen is overigens niet hetzelfde als een goed document: op de factuur met een fout zijn alle velden correct gelezen en toch klopt het totaal niet. De rekencontrole zonder AI vindt dat, en een mens beslist wat daarmee gebeurt.',
+      'De documenten zijn fictief, bedacht voor deze demo en schoner en eenvoudiger dan veel echte post. De uitvoer van AI is wel echt en onbewerkt: elk document is één keer door het model gehaald, met het model en de datum in de melding hierboven, zonder dat er achteraf iets aan is gecorrigeerd. Een nieuwe run op dezelfde documenten kan op onderdelen anders uitvallen, en deze proef zegt niets over hoe goed hetzelfde model werkt op jouw eigen facturen, bonnen of pakbonnen.',
+      'In een echte situatie, waarin facturen automatisch verwerken verder gaat dan deze proef, komt er meer bij kijken. Een mens controleert in de praktijk nog een deel van de uitkomsten, vooral bij een afwijking of een slecht leesbaar document. De uitvoer van AI-documentverwerking moet gekoppeld worden aan de bestaande boekhouding of het facturatiesysteem, in plaats van op zichzelf te staan. En omdat facturen en bonnen persoonsgegevens kunnen bevatten, zoals een naam of adres, hoort de omgang daarmee vooraf geregeld te zijn. Andere opmaak dan in deze voorbeelden, of grotere aantallen documenten tegelijk, kunnen de uitkomst anders maken dan wat je hier ziet. Deze demo geeft dan ook geen garantie en geen benchmark voor jouw situatie.',
       'Een Fractional AI Lead helpt bepalen of, en hoe, factuurherkenning met AI in jouw organisatie past: welke documentstromen zich ervoor lenen, wat dat vraagt van de koppeling met bestaande systemen, en wie welke controle houdt zodra AI een deel van het lezen overneemt.',
     ],
   },
@@ -115,7 +124,7 @@ export const content = {
     items: [
       [
         'Is dit echte AI-uitvoer?',
-        'Ja. De uitvoer die je per document ziet komt rechtstreeks uit één run van een AI-model met beeldherkenning, op de datum die in de melding boven de demo staat. Niemand heeft de uitvoer achteraf gecorrigeerd of mooier gemaakt, ook niet bij een fout of onzeker veld.',
+        'Ja. De uitvoer die je per document ziet komt rechtstreeks van een AI-model met beeldherkenning, dat elk document één keer heeft gelezen op de datum die in de melding boven de demo staat. Niemand heeft de uitvoer achteraf gecorrigeerd of mooier gemaakt.',
       ],
       [
         'Betekent dit dat AI geen fouten maakt?',
@@ -131,15 +140,15 @@ export const content = {
       ],
       [
         'Wat is het verschil met gewone tekstherkenning?',
-        'Klassieke tekstherkenning (OCR) zet letters op een beeld om in tekst, zonder te begrijpen wat een factuurnummer, een datum of een totaalbedrag is. Een AI-model met beeldherkenning, zoals in deze demo, herkent ook welk veld iets is en kan een regel aan een bedrag koppelen. Dat maakt facturen scannen met AI iets anders dan OCR facturen zonder die laag van begrip, al blijft ook AI daarbij afhankelijk van hoe leesbaar een document is.',
+        'Klassieke tekstherkenning (OCR) zet letters op een beeld om in tekst, zonder te begrijpen wat een factuurnummer, een datum of een totaalbedrag is. Een AI-model met beeldherkenning, zoals in deze demo, herkent ook welk veld iets is en kan een regel aan een bedrag koppelen. Daarmee doet een AI-model meer dan alleen tekst herkennen, al blijft ook AI afhankelijk van hoe leesbaar een document is.',
       ],
       [
         'Wat blijft mensenwerk?',
-        'Beoordelen of een onzeker of fout veld klopt, zoals bij het document met de niet kloppende rekensom hierboven. AI signaleert en leest voor, een mens beslist of de uitkomst bruikbaar is, vooral bij een document dat van de norm afwijkt.',
+        'Beslissen wat er gebeurt met een document dat niet klopt of niet te lezen is. Op de factuur met een fout las het model alles correct, maar tellen de bedragen niet op: de controle signaleert dat, een mens bepaalt of de factuur terug moet. Hetzelfde geldt voor een veld dat onleesbaar is. AI leest en signaleert, een mens beslist.',
       ],
       [
-        'Wordt er iets van een document gevolgd of opgeslagen?',
-        'Nee. Deze demo vraagt geen invoer en slaat niets van een document op. Geef je toestemming voor statistieken, dan kan de site meten welk voorbeelddocument of welk veld je bekijkt, nooit de inhoud van een document zelf.',
+        'Wat wordt er gemeten als ik deze demo gebruik?',
+        'De demo vraagt geen invoer en slaat niets van een document op. Geef je toestemming voor statistieken, dan meet de site welk voorbeelddocument en welk veld je bekijkt, nooit de inhoud van een document.',
       ],
     ],
   },
@@ -178,7 +187,7 @@ export const content = {
     eyebrow: 'Volgende stap',
     title: 'Wil je weten of factuurherkenning met AI ook voor jouw organisatie werkt?',
     body: 'Een Fractional AI Lead helpt bepalen welke documentstromen zich lenen voor AI-documentverwerking, wat dat vraagt van je bestaande systemen, en wie de controle houdt.',
-    label: 'Bekijk Fractional AI Lead',
+    label: 'Bekijk de Fractional AI Lead',
     note: 'Vrijblijvend',
     contactPrompt: 'Liever eerst even sparren?',
     contactLabel: 'Neem contact op',

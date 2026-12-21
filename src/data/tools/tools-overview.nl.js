@@ -36,7 +36,7 @@ export const content = {
     // aantal in deze zin, zodat een volgend document de tekst niet breekt.
     {
       naam: 'Factuurherkenning met AI',
-      zin: 'Bekijk een demo met fictieve facturen en bonnen van wat een AI-model goed leest, inclusief de velden die het niet goed kan lezen.',
+      zin: 'Bekijk een demo met fictieve facturen en bonnen: wat een AI-model per veld leest, ook bij handschrift en onleesbare velden.',
       label: 'demo',
       routeId: 'tool-documentherkenning-demo',
     },
