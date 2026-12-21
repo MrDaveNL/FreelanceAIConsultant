@@ -1440,3 +1440,99 @@ pagina's, 0 fouten. `npm run check`: alle onderdelen groen, inclusief `node plan
 ### Status
 
 Afgerond. Geen push. Fase 4 is niet gestart.
+
+## Herstelronde na Fase 3 (drie herstelpunten van Dave, voor Fase 4)
+
+Dave zette zelf twee schermafbeeldingen in `planning/screenshots/documentherkenning/handmatig/`
+(`Screenshot desktop.png`, 1682x1166 px, en `Screenshot mobile.png`, 695x1093 px, een uitsnede lager
+op de pagina, niet vanaf de top) en vroeg om drie punten: 1) die screenshots beoordelen, 2) de
+PageHero-wijziging uit Fase 3 opnieuw tonen en bewijzen dat bestaande pagina's niet zijn veranderd,
+3) de documentkeuze compacter maken. Niet gecommit (zie hieronder).
+
+### 1. Beoordeling van Dave's screenshots
+
+Beide screenshots tonen de staat van vóór deze herstelronde (zes documentkaarten met naam + "wat
+maakt dit lastig" op twee regels op 1440 px). Geen afgekapte, overlappende of onleesbare tekst en
+geen element buiten beeld gevonden - wel precies het probleem dat in Fase 3 al bewust was
+geaccepteerd (zie hierboven, "Het werkscherm en 'ongeveer één schermhoogte'"): de documentkeuzerij
+plus de melding duwen het document en de tabel zo ver naar beneden dat ze niet zonder scrollen in
+beeld staan. Op het mobielscherm staat onder "Line 2 - Qua..." een donkere pil met pictogrammen -
+dat is een systeemeigen tekstselectiebalk van het mobiele besturingssysteem (ontstaan doordat er
+tekst was geselecteerd toen de screenshot werd gemaakakt), geen onderdeel van de pagina. Geen van
+Dave's screenshots toonde een echte fout buiten de compactheid - dat is met punt 3 opgelost, zie
+hieronder. Er was geen keuze over indeling of smaak te melden los van punt 3.
+
+### 2. PageHero.astro, nogmaals bekeken
+
+Diff ongewijzigd (zie Fase 3 hierboven: één regel, `min-width:0` toegevoegd aan `.copy` binnen
+`.hero-grid`). Geverifieerd met screenshots vóór/na op 360 en 1440 px van de homepage (NL/EN), de
+dienstenpagina Fractional AI Lead (NL/EN) en het inzicht "AI-governance zonder bureaucratie"
+(NL/EN): alle zes paren pixelgelijk. Dat is het verwachte resultaat: `min-width:0` wijzigt het
+gerenderde resultaat alleen wanneer de inhoud van `.copy` anders zou overlopen (zoals het lange
+Nederlandse woord "Factuurherkenning" deed, zie Fase 3), en geen van deze zes pagina's heeft zulke
+inhoud. Aanvullend opnieuw gedraaid: `node planning/check-overflow.mjs` over de volledige site (184
+pagina's x 3 breedtes) geeft 0 overflow, zelfde uitkomst als bij de Fase 3-verificatie. Geen
+wijziging nodig; geen nieuwe commit voor dit punt.
+
+### 3. Documentkeuze compacter
+
+`src/components/DocumentHerkenning.astro`: `.dh-keuze` van een grid met zes kaarten (naam + "wat
+maakt dit lastig" per kaart, 162-183 px hoog, valt op 1440 px over twee regels) naar één
+horizontale rij compacte pil-knoppen (alleen de naam). De "wat maakt dit lastig"-tekst staat nu één
+keer, als een enkele regel onder de rij, en toont alleen de tekst van het **gekozen** document (de
+tweede optie uit Dave's vraag, niet "eronder bij elke knop" - compacter en geen herhaling). Nieuwe
+content-sleutel `keuze.scrollHint` ("Veeg opzij om alle documenten te zien." / "Swipe sideways to
+see every document.") hergebruikt de bestaande `.dh-tabel-hint`-stijl (zichtbaar onder 1024 px,
+zelfde patroon als de tabel-scrollhint). Op 360-768 px scrollt de rij horizontaal
+(`overflow-x:auto`); vanaf 1024 px staat hij altijd op één regel (geen wrap meer nodig, de pillen
+zijn smal genoeg). `aria-describedby` op de knoppengroep koppelt de rij aan de "wat maakt dit
+lastig"-regel voor schermlezers. Client-script (`render()`) werkt de regel bij zodra een ander
+document wordt gekozen.
+
+Om het eigen doel van dit punt te halen ("melding plus documentkeuze samen onder 160 px op 1440
+breed") is ook de opmaak van de melding zelf iets verdicht: padding `12px 18px` → `10px 16px`,
+margin-bottom `16px` → `8px`, de `max-width:860px` van de melding is losgelaten (hij volgt nu de
+volle breedte van de documentkeuzerij eronder, zodat de NL-zin op één regel past in plaats van
+twee) - dit is een bewuste extra ingreep, niet alleen "documentkeuze", gedaan omdat het gestelde
+doel zonder die ingreep niet haalbaar was. Gemeten op 1440 px (`.dh-melding`-top tot
+`.dh-werkscherm`-top, Playwright `boundingBox()`, na een schone rebuild):
+
+| | vóór deze herstelronde | ná |
+| --- | --- | --- |
+| NL | 298 px | 151 px (onder de 160 px) |
+| EN | 349 px | 179 px |
+
+NL haalt de 160 px nu. EN blijft er net boven: de Engelse melding heeft, in tegenstelling tot de
+NL-versie, een derde regel (`content.taalNotitie`, "The example documents themselves are in
+Dutch...") die niet korter kan zonder informatie te verliezen en die de NL-pagina niet heeft. Verder
+inkorten zou de melding of de documentkeuze qua inhoud raken (bijvoorbeeld de taalnotitie ergens
+anders plaatsen, of de lettergrootte van het hele blok verkleinen) - dat is een keuze over indeling,
+niet uitgevoerd zonder akkoord. Voorstel: de taalnotitie op de EN-pagina op dezelfde regel als de
+hoofdzin laten doorlopen (één paragraaf in plaats van twee), of een kleinere lettergrootte voor het
+hele meldingsblok. Beide zijn kleine, omkeerbare CSS-wijzigingen als Dave dit verder wil doordrukken.
+
+Nieuw script `scripts/screenshot-documentherkenning-demo.mjs` (zelfde precedent als
+`scripts/screenshot-finance-dashboard.mjs`: eigen HTTP-server over `dist/`, Playwright, handmatig
+gedraaid, geen npm-script) vervangt de vier bestaande screenshotbestanden per document
+(1 digitale factuur, 4 pakbon met correctie, 5 factuur met fout, 6 factuur met vlek) op
+360/768/1024/1440 px met de nieuwe, compacte documentkeuze. Bekeken: op alle vier breedtes staat de
+rij nu op één regel (ook op 1024 px, waar eerder nog gewrapt werd), het document en de tabel komen
+duidelijk hoger op de pagina te staan, geen afgekapte of overlappende tekst.
+
+Tests: `node --test scripts/documentherkenning-view.test.mjs scripts/document-compare.test.mjs
+scripts/documentherkenning-rects.test.mjs scripts/check-documentherkenning-names.test.mjs
+scripts/generate-documentherkenning-data.test.mjs` - 85/85 groen, inclusief de bestaande test die
+`content.en.js` scant op Nederlandse interfacewoorden (dekt ook de nieuwe `scrollHint`-sleutel).
+`npm run build`: 184 pagina's, 0 fouten. `node planning/check-overflow.mjs`: 184 pagina's x 3
+breedtes, 0 overflow (de nieuwe, bredere melding zonder `max-width` geeft dus geen nieuwe overflow).
+
+### Wat niet is uitgevoerd
+
+- Geen wijziging aan punt 1 (geen echte fout gevonden los van punt 3) en geen wijziging aan
+  PageHero.astro voor punt 2 (diff was al correct, alleen opnieuw geverifieerd).
+- De twee voorstellen hierboven om EN ook onder de 160 px te krijgen: niet uitgevoerd, wacht op
+  akkoord.
+
+### Status
+
+Herstelronde afgerond, geen push. Fase 4 (Content en SEO) volgt hierna in dezelfde sessie.

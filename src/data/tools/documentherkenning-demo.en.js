@@ -25,6 +25,7 @@ export const content = {
   taalNotitie: 'The example documents themselves are in Dutch. The labels and explanation on this page are in English.',
   keuze: {
     groepAria: 'Choose an example document',
+    scrollHint: 'Swipe sideways to see every document.',
     perDocument: {
       'factuur-01-digitaal': { naam: 'Digital invoice', lastig: 'Nothing, a cleanly formatted digital document' },
       'factuur-02-gescand': { naam: 'Scanned invoice', lastig: 'Scanned crooked, grainy and at a low resolution' },

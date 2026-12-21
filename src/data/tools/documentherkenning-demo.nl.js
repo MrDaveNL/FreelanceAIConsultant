@@ -24,6 +24,7 @@ export const content = {
   markeringUitleg: 'De markering toont waar het veld op het document staat. Dat is niet hetzelfde als waar het model naar keek, want dat weten we niet.',
   keuze: {
     groepAria: 'Kies een voorbeelddocument',
+    scrollHint: 'Veeg opzij om alle documenten te zien.',
     perDocument: {
       'factuur-01-digitaal': { naam: 'Digitale factuur', lastig: 'Niets, een strak opgemaakt digitaal document' },
       'factuur-02-gescand': { naam: 'Gescande factuur', lastig: 'Scheef, korrelig en met een lage resolutie gescand' },
