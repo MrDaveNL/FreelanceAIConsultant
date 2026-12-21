@@ -1779,3 +1779,295 @@ letterlijk in het reviewbestand voorkomt.
 
 Tekstcorrecties afgerond, geen push. `main` is in deze sessie niet gewijzigd, dus `cms` hoeft niet
 bijgewerkt te worden. Fase 5 is niet gestart.
+
+## Fase 5 - Tracking en eindcontrole
+
+### Herstelpunt vooraf: taalnotitie EN-pagina als onderschrift, hoogtemeting
+
+Eigen commit (`be529ec`), vóór de rest van deze fase. De regel dat de voorbeelddocumenten
+Nederlands zijn (`content.taalNotitie`, alleen gevuld in `content.en.js`) stond als derde alinea
+in de EN-demomelding (`DocumentHerkenning.astro`, de `.dh-melding`-div), boven het werkscherm. Dat
+maakte de Engelse melding structureel hoger dan de Nederlandse. Verplaatst naar een onderschrift
+direct onder de documentafbeelding, in dezelfde stijl als de bestaande markeringsuitleg
+(`.dh-markering-uitleg`), vóór de zoomknop.
+
+Gemeten op 1440 px breed (`.dh-melding`-top tot `.dh-werkscherm`-top, Playwright
+`getBoundingClientRect`, na een schone rebuild, eigen eenmalig script, niet gecommit):
+
+| | vóór dit herstelpunt | ná |
+| --- | --- | --- |
+| NL | 175,4 px | 175,4 px (ongewijzigd, had geen taalnotitie) |
+| EN | 203,4 px | 175,4 px (gelijk aan NL) |
+
+Het eigen doel van dit herstelpunt (EN gelijktrekken met NL) is gehaald. Het eerder gestelde getal
+van 160 px wordt op dit moment door geen van beide gehaald: de melding-zin zelf is in de
+tekstcorrectieronde hierboven langer geworden ("elk document is één keer door het model gehaald,
+op {datum}, met {model}", was "een keer gedraaid") en wrapt sindsdien in beide talen naar twee
+regels in plaats van één, ook ná deze verplaatsing - dat gold dus al voor NL vóór dit herstelpunt,
+los van de taalnotitie. Verdere verdichting (een kortere melding-zin, of een kleinere lettergrootte
+voor het hele blok) raakt de inhoud resp. de opmaak van een stuk tekst dat niet van dit herstelpunt
+is, en is niet zonder apart akkoord uitgevoerd. Voorgesteld, niet gedaan: de melding-zin verkorten
+(bijvoorbeeld "{model}" en de datum op een eigen regel, los van de hoofdzin) of CSS-verdichting
+zoals in de herstelronde na Fase 3.
+
+Build en de documentherkenning-tests (87/87) zijn groen; de volledige test- en checkrun staat
+hieronder, samen met de rest van deze fase.
+
+### Tracking: vijf events in het component, één op de paginabestanden
+
+Naamgeving en parameters volgens `planning/analytics-events.md` (nieuwe sectie "AI
+documentherkenning demo" daarin, zelfde opzet als de bestaande `fd_*`-sectie voor de finance
+dashboard demo). Alle zes events gebruiken uitsluitend `language` plus, waar van toepassing,
+`document` (het stabiele `document.id` uit de dataset, bijv. `factuur-01-digitaal`) en `field`
+(een vast veldlabel zoals `leverancier` of `regel-0-omschrijving`, de sleutel die ook al
+`data-veld` vult) - nooit een gelezen waarde, een modeluitvoerveld of een andere waarde uit de
+dataset.
+
+| Event | Bron | Wanneer |
+| --- | --- | --- |
+| `dh_viewed` | `DocumentHerkenning.astro` | Werkscherm komt in beeld (IntersectionObserver, drempel 25%), 1x per paginabezoek - zelfde patroon als `fd_viewed`. |
+| `dh_document_selected` | `DocumentHerkenning.astro` | Klik op een ander voorbeelddocument dan het actieve. |
+| `dh_field_selected` | `DocumentHerkenning.astro` | Een klik of Enter/Spatie op een veld in de tabel, of op de bijbehorende markering in het document, die de selectie echt verandert. Een herhaalde klik op hetzelfde veld, of op een document zonder rechthoek, vuurt niets opnieuw (`huidigVeld`-variabele, gereset bij elke documentwissel). |
+| `dh_raw_output_opened` | `DocumentHerkenning.astro` | Het `<details>`-element "ruwe uitvoer" wordt geopend (`toggle`-event, alleen bij `details.open`). |
+| `dh_zoom_used` | `DocumentHerkenning.astro` | Klik op de zoomknop, vóór `dialoog.showModal()`. |
+| `dh_tool_click` | de twee paginabestanden | Klik op de link naar de AI finance dashboard demo of de AI ROI calculator in "Meer lezen"/"Further reading" (`data-dh-tool-link`, alleen op die twee `item.id`'s, niet op de drie inzicht-links) - zelfde precedent als `fd_roi_calculator_click`. |
+
+`dh_viewed` gebruikt dezelfde `pushEvent`-helperfunctie en dezelfde opzet als `FinanceDashboard.astro`
+(`window.dataLayer = window.dataLayer || []`, altijd gepusht, los van consent - Consent Mode in GTM
+bepaalt of er cookies bij geplaatst worden). De klik op de derde kaart van de overzichtspagina
+(`/tools`, `/nl/tools`) loopt al via het bestaande `tools_overview_card_click`-event
+(`routeId: 'tool-documentherkenning-demo'`), geen wijziging nodig.
+
+### Eindcontrole: nieuwe test op documentwaarde, modeluitvoer en URL-status
+
+Nieuw bestand `scripts/documentherkenning-tracking.test.mjs`, zelfde opzet als
+`scripts/finance-dashboard-tracking.test.mjs`: scant de daadwerkelijke bron van
+`DocumentHerkenning.astro` en de twee paginabestanden (geen herimplementatie van de trackinglogica).
+Zeven tests:
+
+1. Alle vijf componentevents staan erin.
+2. Elk `dataLayer.push(...)`-blok gebruikt alleen `event`/`language`/`document`/`field`.
+3. Elke `pushEvent(...)`-aanroep gebruikt alleen die sleutels in het extra-argument.
+4. Geen van die blokken/aanroepen bevat een van de verboden fragmenten (`waarde`, `weergave`,
+   `gelezen`, `aiWaarde`, `aiUitvoer`, `ruweUitvoer`, `modelDoc`, `leverancier`, `klant`, `adres`,
+   `iban`, `kvk`, `telefoon`, `omschrijving`, `rechthoek`, `img.src`, `img.alt`, `location.`,
+   `page_location`, `url:`, `href`) - de ruwe dataset-/modeluitvoervelden van deze tool.
+5. Geen van `location.search`, `location.hash`, `pushState`, `replaceState`, `URLSearchParams`,
+   `history.` komt voor in `DocumentHerkenning.astro`.
+6. Elke toolpagina bevat precies 1 `dh_tool_click`-blok, met alleen `language`.
+7. `data-dh-tool-link` staat letterlijk alleen op de twee toolverwijzingen.
+
+`node --test scripts/documentherkenning-tracking.test.mjs`: 7/7 groen. Deze test draait automatisch
+mee in `npm test` (de bestaande glob `scripts/*.test.mjs` in `package.json`), geen wijziging aan
+`package.json` of `npm run check` nodig voor deze controle.
+
+### Privacytekst gecontroleerd tegen de events
+
+De FAQ-vraag "Wat wordt er gemeten als ik deze demo gebruik?" / "What gets measured if I use this
+demo?" (toegevoegd in de tekstcorrectieronde hierboven) zegt: "Geef je toestemming voor
+statistieken, dan meet de site welk voorbeelddocument en welk veld je bekijkt, nooit de inhoud van
+een document." Dat dekt precies de twee content-dragende parameters (`document`, `field`) van de
+vijf componentevents, in dezelfde generieke stijl als de bestaande zin bij de finance dashboard demo
+("...meet de site hoe de demo wordt gebruikt, bijvoorbeeld welke kaart, periode of welk scenario je
+bekijkt, nooit de cijfers zelf.") - die noemt ook niet elk `fd_*`-event met naam, alleen de
+parameters die iets over de inhoud zouden kunnen verraden. `dh_viewed` en `dh_tool_click` voegen
+geen nieuwe privacygevoelige parameter toe (alleen `language`, al overal op de site impliciet via
+de standaard paginaweergave), dus geen aparte vermelding nodig. Geen wijziging aan deze tekst.
+
+### API-sleutel: geen treffer
+
+Gezocht op het voorvoegsel van een Anthropic API-sleutel (`sk-ant-`) in: de werkmap (uitgezonderd
+`node_modules`, `.git`, `dist`), de gebouwde `dist/`-map, en de git-geschiedenis van deze branch
+die niet in `main` zit (`git log main.. --all -p`, 42 commits). Resultaat: 0 treffers in alle drie.
+`scripts/run-documentherkenning-model.mjs` leest de sleutel uitsluitend uit
+`process.env.ANTHROPIC_API_KEY`, nooit gelogd (zie het commentaarblok bovenaan dat script, al
+vastgelegd in Fase 2).
+
+### Build, tests, checks (Fase 5)
+
+`npm run build`: 184 pagina's, 0 fouten, RAG-bron 136 blokken. `npm test`: 395/395 groen (388/388
+plus de 7 nieuwe tests hierboven). `npm run check`: alle onderdelen groen, inclusief
+`check-overflow.mjs` (184 pagina's x 3 breedtes, 0 overflow) en `check-tool-content.mjs` (0
+verboden patronen). Schermafbeeldingen van de EN-pagina opnieuw gemaakt (zelfde vier documenten x
+vier breedtes als voorheen) omdat het herstelpunt de EN-pagina visueel verandert; visueel
+gecontroleerd op 1440 px (factuur-05-fout): de taalnotitie staat nu zichtbaar direct onder de
+documentafbeelding, vóór de zoomknop, geen overlap of afgekapte tekst. Bijvangst, niet van dit
+component: de "Further reading"/"Meer lezen"-lijst toont de laatste twee links (governance,
+ai-agents) in een smalle kolom met het ankerwoord-voor-woord onder elkaar - dat is de bestaande,
+sitebrede `.checks li`-grid-opmaak (al eerder vergeleken met de finance dashboard demo in de
+herstelronde na Fase 3, geen regressie van deze sessie), niet aangepast zonder apart akkoord.
+
+### git diff --stat (deze branch t.o.v. `tool-ai-finance-dashboard-demo`, exclusief
+`planning/screenshots/`)
+
+45 bestanden gewijzigd. Bestanden die al in `tool-ai-finance-dashboard-demo` bestonden en in deze
+sessie (Fase 5) zijn gewijzigd, met de reden per bestand:
+
+| Bestand | Reden |
+| --- | --- |
+| `planning/analytics-events.md` | Nieuwe sectie "AI documentherkenning demo" toegevoegd: naam, bron en parameters van de zes nieuwe events, zodat Dave ze in GTM kan inrichten zonder de broncode te lezen. |
+| `src/components/DocumentHerkenning.astro` | Herstelpunt (taalnotitie als onderschrift) plus de vijf nieuwe dataLayer-events en hun `pushEvent`-helper. |
+| `src/pages/nl/tools/factuurherkenning-met-ai.astro` | `dh_tool_click` op de twee links naar een andere tool in "Meer lezen", met `language: 'nl'`. |
+| `src/pages/tools/ai-invoice-data-extraction.astro` | `dh_tool_click` op dezelfde twee links, met `language: 'en'`. |
+
+Alle overige gewijzigde/nieuwe bestanden (o.a. de contentbestanden, de RAG-blokken, `routes.ts`,
+`tools-overview.*.js`, `document-compare.js`, de generator-/modelrun-/vergelijkingsscripts) zijn in
+déze sessie niet aangeraakt - zie de eerdere Fase-secties hierboven voor wat daarin veranderde.
+
+### Wat is getest en wat niet
+
+Getest: build, alle 395 tests (inclusief de 7 nieuwe), alle `npm run check`-onderdelen, de
+API-sleutelzoektocht, de privacytekst tegen de events, de hoogtemeting van het herstelpunt,
+visuele controle van de nieuwe schermafbeeldingen. Niet getest (Dave's controle hieronder): GTM-
+preview en GA4 DebugView/realtime (geen toegang tot de container of het property), een
+daadwerkelijke schermlezer, en het gedrag van `dh_viewed` op een echt, klein beeldscherm (de
+25%-drempel is alleen logisch gelezen, niet op een telefoon gescrold).
+
+### Voor Dave: wat in GTM in te richten
+
+Voor elk van de zes events (zie `planning/analytics-events.md` voor de volledige tabel met
+parameters per event):
+
+1. **Zes Custom Event-triggers**, event name = de letterlijke eventnaam: `dh_viewed`,
+   `dh_document_selected`, `dh_field_selected`, `dh_raw_output_opened`, `dh_zoom_used`,
+   `dh_tool_click`.
+2. **Data Layer Variables** voor `language` (bestaat al), `document` en `field` (nieuw voor deze
+   tool).
+3. **Zes GA4-eventtags**, elk met dezelfde eventnaam als de trigger en alleen de parameters die
+   voor dat event gelden: `dh_viewed` en `dh_tool_click` krijgen alleen `language`;
+   `dh_document_selected`, `dh_raw_output_opened` en `dh_zoom_used` krijgen `language`+`document`;
+   `dh_field_selected` krijgt `language`+`document`+`field`.
+4. **Geen van deze zes als key event markeren** - dat blijft `generate_lead`.
+5. **Consent-instelling per tag**: dezelfde "Consent Settings" (analytics_storage required) als op
+   de bestaande GA4-eventtags, zodat deze zes pas echt richting GA4 vuren als een bezoeker
+   toestemming heeft gegeven. De belofte "alleen met toestemming" in de privacytekst hangt dus af
+   van deze instelling in GTM, niet van de code: de dataLayer-push zelf gebeurt altijd, ook zonder
+   toestemming - Consent Mode/de GA4-tag mag daar pas iets mee doen ná toestemming.
+
+**Teststappen in GTM-preview:**
+- Open `/tools/ai-invoice-data-extraction` (of de NL-variant) met GTM-preview aan, scroll het
+  werkscherm in beeld: `dh_viewed` moet precies 1x verschijnen, met alleen `language`.
+- Klik een ander voorbeelddocument: `dh_document_selected` met `document` gelijk aan het
+  document-id (bijv. `factuur-05-fout`, niet de knoplabeltekst). Klik het al actieve document:
+  geen event.
+- Klik een veld in de tabel (of de markering erbij in het document): `dh_field_selected` met
+  `document` en `field` gelijk aan het veldlabel (bijv. `leverancier`, `regel-0-omschrijving`).
+  Klik hetzelfde veld nogmaals: geen nieuw event.
+- Open "ruwe uitvoer": `dh_raw_output_opened` met het huidige `document`. Sluit het weer: geen
+  nieuw event.
+- Klik "Zoom in"/"inzoomen": `dh_zoom_used` met het huidige `document`.
+- Klik de link naar de AI finance dashboard demo of de AI ROI calculator onder "Meer
+  lezen"/"Further reading": `dh_tool_click` met alleen `language`. Klik een van de drie
+  inzicht-links: geen event.
+- Open `/tools` of `/nl/tools` en klik op de derde kaart: `tools_overview_card_click` met `card:
+  'tool-documentherkenning-demo'` (bestaand event, geen nieuwe inrichting nodig, alleen ter
+  controle).
+- Controleer in elk van de bovenstaande payloads dat er geen gelezen waarde, modeluitvoer of ander
+  dataset-veld in de parameters staat (alleen `language`, `document`, `field`).
+
+### Livegang-checklist (beide branches)
+
+**Mergevolgorde:** eerst `tool-ai-finance-dashboard-demo` naar `main`, daarna deze branch
+(`tool-ai-documentherkenning-demo`) naar `main` - deze branch is vanaf de finance-dashboard-branch
+getakt en bevat die commits al, dus een merge van deze branch zonder de finance-dashboard-branch
+eerst te mergen zou die tool in dezelfde PR meenemen. Dat besluit blijft aan Dave (de briefing
+noemt ook "beide in één keer" als optie, als Dave dat liever heeft); onderstaande lijst gaat uit
+van de eerste optie (twee aparte merges, in die volgorde).
+
+**Nieuwe URL's die erbij komen (bovenop wat de finance-dashboard-merge al toevoegt):**
+`/tools/ai-invoice-data-extraction`, `/nl/tools/factuurherkenning-met-ai` (beide `live.en: true` in
+`src/data/routes.ts`, gebouwd en gecontroleerd door `planning/check-sitemap.mjs`/`check-dist.mjs`,
+komen dus automatisch in de sitemap terecht).
+
+**Wat er verandert in navigatie en overzichtspagina:** geen wijziging aan het menu zelf (het
+"Tools"-menu-item bestaat al sinds de finance-dashboard-branch). De toolsoverzichtspagina's
+(`/tools`, `/nl/tools`) krijgen hun derde kaart (al sinds Fase 3 van déze branch), die na de merge
+dus voor het eerst live zichtbaar wordt.
+
+**Wat te controleren na elke deploy:**
+1. GTM-preview op de live omgeving: alle teststappen hierboven (zowel de zes `dh_*`-events als de
+   acht `fd_*`-events uit de finance-dashboard-livegang, als die nog niet eerder gecontroleerd is),
+   met de echte productie-GTM-container.
+2. GA4 DebugView of realtime: de eventnamen komen aan met de verwachte parameters, pas na
+   toestemming (en test de weigering: dan niets in GA4, ook al staat de push wel in de dataLayer).
+3. De derde kaart op `/tools` en `/nl/tools` staat zichtbaar en linkt naar de juiste URL in beide
+   talen.
+4. De demo-melding (NL en EN) toont de juiste datum en modelnaam, ook met geweigerde
+   cookietoestemming.
+5. Sitemap en canonical/hreflang van de twee nieuwe URL's op de live domeinnaam.
+6. De linkvoorstellen in `planning/voorstel-interne-links-documentherkenning-demo.md` zijn nog niet
+   doorgevoerd - dat blijft een aparte beslissing per link, net als bij de finance dashboard demo.
+7. RAG-blok van beide nieuwe pagina's: `{{afzender}}` lost op naar de echte naam, geen letterlijke
+   sjabloontekst zichtbaar.
+
+### Handmatige testlijst: toetsenbord en schermlezer (niet automatisch getest)
+
+Per onderdeel, met de toetsen die iets moeten doen. Uit te voeren door Dave, op zowel de NL- als de
+EN-pagina, minstens één keer met een schermlezer aan (NVDA of VoiceOver) en los daarvan met alleen
+het toetsenbord (schermlezer uit) om te zien of de focus zelf ook logisch loopt.
+
+| Onderdeel | Toets | Verwacht gedrag |
+| --- | --- | --- |
+| Documentkeuze | Tab | Focus loopt door de pil-knoppen in volgorde; de knoppengroep heeft een `aria-label` en is via `aria-describedby` gekoppeld aan de "wat maakt dit lastig"-regel eronder. |
+| Documentkeuze | Enter of Spatie | Selecteert dat document; `aria-pressed="true"` verschuift; schermlezer meldt "ingedrukt"/"niet ingedrukt" plus de documentnaam; beeld, tabel en rekencontrole verversen. |
+| Veldentabel | Tab | Focus loopt alleen door rijen mét een plek in het document (`tabindex="0"`); een rij zonder rechthoek (`aria-disabled="true"`) wordt overgeslagen. |
+| Veldentabel | Enter of Spatie op een rij | Markeert de plek in het document (rechthoek krijgt `dh-rect--actief`); schermlezer meldt `aria-pressed="true"` op de rij. Een andere rij selecteren schakelt de vorige weer uit. |
+| Markering in het document | Muis alleen (de rechthoeken zelf zijn niet met Tab te bereiken) | Een klik op een rechthoek selecteert hetzelfde veld in de tabel - bewuste keuze, de tabelrij is het toetsenbordequivalent (zie `src/lib/documentherkenning-view.js`, `bouwRechthoekenHtml`). |
+| Ruwe uitvoer | Tab naar "Bekijk de ruwe uitvoer van het model" (summary), Enter/Spatie | Open/sluit de JSON-weergave; schermlezer meldt "uitgevouwen"/"samengevouwen" via het native `<details>`-element. |
+| Inzoomen | Tab naar de zoomknop, Enter/Spatie | Opent de dialoog (`<dialog>`, `showModal()`) met het document op groot formaat; focus verplaatst naar de dialoog; Escape of de sluitknop sluit hem weer. |
+| Samenvatting per document | Schermlezer, niet interactief | Een gewone tabel (geen ARIA nodig); de schermlezer leest kop- en rijlabels voor bij het navigeren. |
+| Toolsoverzicht (`/tools`, `/nl/tools`) | Tab naar de derde kaart, Enter | Navigeert naar de documentherkenning-demo; de hele kaart is één link. |
+| "Meer lezen"/"Further reading" | Tab naar elke link, Enter | Navigeert naar de bijbehorende tool- of inzichtpagina (zelfde taal). |
+
+### Wat er nodig is om de modelrun later te herhalen
+
+`node scripts/run-documentherkenning-model.mjs` (alle zes documenten opnieuw) of
+`node scripts/run-documentherkenning-model.mjs --document <id>` (één document, de overige blijven
+byte-voor-byte ongewijzigd - zie het commentaarblok bovenaan dat script). Vereist
+`ANTHROPIC_API_KEY` als omgevingsvariabele op de machine die het script draait, nooit in de repo.
+Draait nooit automatisch (geen npm-script, geen CI).
+
+**Wat er dan op de pagina verandert**, allemaal via bestaande sjablonen, zonder codewijziging:
+
+- `documentherkenning-model-output.json` wordt overschreven: nieuwe `runDatum` en `model`, dus de
+  melding bovenaan ("elk document is één keer door het model gehaald, op {datum}, met {model}")
+  toont automatisch de nieuwe datum en modelnaam.
+- Elke status per veld (goed/fout/onzeker/gemist) wordt opnieuw berekend door
+  `vergelijkDocument`/`telStatussen` tegen de nieuwe ruwe uitvoer, dus de tabel, de
+  rekencontrole-tekst, de "Samenvatting per document"-tabel én de eerste uitlegalinea
+  (`{totaalGoed}` etc.) tonen automatisch de nieuwe tellingen - geen van die plekken heeft een vast
+  getal in de brontekst staan (bewaakt door de test "geen tekst in content.nl.js of content.en.js
+  noemt een vast aantal documenten of velden").
+- Als de nieuwe run toevallig weer alle velden goed oplevert (0 fout/onzeker/gemist), blijft de
+  test "geen tekst belooft een fout/onzeker veld zolang de vastgelegde run er geen heeft" slagen
+  (de tekst belooft dan ook niets meer dan dat); andersom, als er wél fouten/onzekere velden in
+  komen, hoeft er niets aangepast te worden - de huidige teksten beloven toch al niet meer dan wat
+  de data op dat moment laat zien.
+- De ruwe-uitvoerweergave (`<details>`) toont de nieuwe, ongewijzigde modeltekst.
+- Niets van dit alles vraagt een nieuwe build-stap buiten de normale `npm run build`.
+
+### Open punten die na livegang blijven liggen
+
+1. **GTM/GA4-inrichting zelf** - code pusht de events, maar zonder de triggers/tags/variabelen
+   hierboven komt er niets in GA4 terecht.
+2. **De linkvoorstellen** (`planning/voorstel-interne-links-documentherkenning-demo.md`, 3
+   voorstellen) zijn nog niet doorgevoerd; elk vraagt een apart akkoord omdat het een bestaand
+   bestand raakt.
+3. **Handmatige toetsenbord- en schermlezertest** hierboven: nog niet uitgevoerd, alleen de
+   onderliggende ARIA-structuur is gelezen en akkoord bevonden met de logica van het script.
+4. **`dh_viewed`-drempel (25% zichtbaar)** is overgenomen van `fd_viewed`, niet apart met Dave
+   afgestemd voor deze tool; als GTM-preview op een telefoon laat zien dat dit te vroeg of te laat
+   vuurt, is dat een kleine configuratiewaarde in `DocumentHerkenning.astro` om aan te passen.
+5. **Consent-instelling per nieuwe GA4-tag** (punt 5 van de GTM-lijst hierboven) is een handeling
+   in GTM zelf, niet in deze code.
+6. **De "Further reading"/"Meer lezen"-kolombreedte** bij de laatste twee links (zie "Build, tests,
+   checks" hierboven) is een bestaand, sitebreed opmaakpatroon, niet van deze sessie - een
+   mogelijke verbetering ligt buiten de scope van Fase 5.
+7. Geen push naar `main` of `cms`: deze fase blijft lokaal op de branch. Dave reviewt en merget
+   zelf.
+
+### Status
+
+Fase 5 afgerond, geen push. `main` is in deze sessie niet gewijzigd, dus `cms` hoeft niet
+bijgewerkt te worden. Alle zes fasen van de briefing zijn nu afgerond; wat open blijft staat in de
+lijst hierboven.

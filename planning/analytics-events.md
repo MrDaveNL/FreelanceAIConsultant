@@ -8,8 +8,9 @@ Bron: `src/components/AnalyticsEvents.astro` (cta_click, contact_click), `src/co
 en `src/components/ContactFormEn.astro` (generate_lead), `src/components/CookieConsent.astro`
 (consent_update), `src/components/SavingsCalculator.astro` (tool_started, tool_result_shown,
 tool_scenario_changed, tool_process_added, tool_print_view_opened), `src/components/FinanceDashboard.astro`
-plus de twee toolpagina's en de twee toolsoverzichtspagina's (fd_*, tools_overview_card_click - zie
-onderaan dit bestand).
+plus de twee toolpagina's en de twee toolsoverzichtspagina's (fd_*, tools_overview_card_click),
+`src/components/DocumentHerkenning.astro` plus de twee toolpagina's (dh_* - zie onderaan dit
+bestand).
 
 ## cta_click
 
@@ -170,6 +171,36 @@ fragment (buiten scope van de briefing, zie `planning/check-tool-content.mjs` en
 - Geen key events nodig voor deze acht (dat blijft `generate_lead`).
 
 Klikken op de CTA naar de AI Strategy Sprint en op de contactlink op deze pagina's lopen via de
+bestaande `cta_click`/`contact_click`-events hierboven, niet via een nieuw event.
+
+## AI documentherkenning demo (dh_viewed, dh_document_selected, dh_field_selected, dh_raw_output_opened, dh_zoom_used, dh_tool_click)
+
+Vuurt vanuit `src/components/DocumentHerkenning.astro` (`/tools/ai-invoice-data-extraction` en
+`/nl/tools/factuurherkenning-met-ai`) en, voor het laatste event, vanuit de twee paginabestanden
+zelf. Parameters bevatten nooit een waarde uit een document of modeluitvoer - alleen taal
+(`language`), de sleutel van het gekozen voorbeelddocument (`document`, het stabiele `document.id`
+uit de dataset, bijv. `factuur-01-digitaal`) en de naam van het veld (`field`, een vast veldlabel
+zoals `leverancier` of `regel-0-omschrijving`, nooit wat er op het document staat). Geen status in
+de querystring of het fragment: de documentkeuze staat alleen in het geheugen van de pagina (zie
+`scripts/documentherkenning-tracking.test.mjs` voor de geautomatiseerde controle).
+
+| Event | Wanneer | Parameters |
+|---|---|---|
+| `dh_viewed` | Het werkscherm komt voor het eerst in beeld (IntersectionObserver, drempel 25%), 1x per paginabezoek. | `language` |
+| `dh_document_selected` | Klik op een ander voorbeelddocument dan het actieve (een klik op het al actieve document vuurt niets). | `language`, `document` |
+| `dh_field_selected` | Klik of Enter/Spatie op een veld in de tabel, of een klik op de bijbehorende markering in het document, als dat de selectie echt verandert (een herhaalde klik op hetzelfde veld vuurt niets). | `language`, `document`, `field` |
+| `dh_raw_output_opened` | Het `<details>`-element "ruwe uitvoer" wordt geopend (sluiten vuurt niets). | `language`, `document` |
+| `dh_zoom_used` | Klik op de zoomknop, vóór `dialoog.showModal()`. | `language`, `document` |
+| `dh_tool_click` | Klik op een link naar de AI finance dashboard demo of de AI ROI calculator in "Meer lezen" / "Further reading". Niet op de links naar een inzicht-artikel. | `language` |
+
+**GTM-opzet:**
+- Trigger per event: Custom Event, event name = de naam uit de tabel.
+- Variabelen: Data Layer Variable voor `language`, `document` en `field` (per event alleen de
+  kolommen die van toepassing zijn).
+- GA4-eventtag per event: zelfde eventnaam, de bijbehorende parameters meegeven.
+- Geen key events nodig voor deze zes (dat blijft `generate_lead`).
+
+Klikken op de CTA naar de Fractional AI Lead en op de contactlink op deze pagina's lopen via de
 bestaande `cta_click`/`contact_click`-events hierboven, niet via een nieuw event.
 
 ## Toolsoverzicht (tools_overview_card_click)

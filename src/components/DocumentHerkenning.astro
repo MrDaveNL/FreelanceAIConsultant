@@ -10,8 +10,12 @@
 // en geen status in de URL: de gekozen documentkeuze staat alleen in het geheugen van de pagina
 // (briefing, harde regel 9 en de "Gedrag"-paragraaf).
 //
-// Geen tracking in deze fase (Fase 5 van de briefing) en geen definitieve content, structured data
-// of RAG-blok (Fase 4) - zie het beslislog voor die afbakening.
+// Tracking (Fase 5, naamgeving en parameters volgens planning/analytics-events.md): dh_viewed,
+// dh_document_selected, dh_field_selected, dh_raw_output_opened, dh_zoom_used. Nooit een waarde
+// uit een document of modeluitvoer, alleen taal, de sleutel van het document en de naam van het
+// veld (een vast veldlabel zoals "leverancier", nooit wat erin staat). dh_tool_click (doorklik
+// naar een andere tool) staat in de twee paginabestanden, niet hier, zelfde precedent als
+// fd_roi_calculator_click in FinanceDashboard.astro.
 import dataset from '../data/tools/documentherkenning-demo-data.json';
 import modelOutput from '../data/tools/documentherkenning-model-output.json';
 import {
@@ -120,7 +124,7 @@ const payload = {
         </div>
         <p class="dh-tabel-hint">{content.tabelScrollHint}</p>
 
-        <details class="dh-ruwe-uitvoer">
+        <details class="dh-ruwe-uitvoer" data-dh-ruwe-uitvoer>
           <summary>{content.ruweUitvoer.schakelLabel}</summary>
           <pre data-dh-ruwe-json>{eersteModelDoc.ruweUitvoerTekst}</pre>
         </details>
@@ -193,7 +197,7 @@ const payload = {
   } from '../lib/documentherkenning-view.js';
 
   document.querySelectorAll('[data-dh-root]').forEach((root) => {
-    const { dataset: dhDataset, modelOutputPerId, content } = JSON.parse(root.getAttribute('data-payload'));
+    const { dataset: dhDataset, modelOutputPerId, content, locale } = JSON.parse(root.getAttribute('data-payload'));
 
     const keuzeKnoppen = [...root.querySelectorAll('[data-dh-doc-knop]')];
     const keuzeLastigEl = root.querySelector('[data-dh-keuze-lastig]');
@@ -203,6 +207,7 @@ const payload = {
     const rekencontroleWrap = root.querySelector('[data-dh-rekencontrole]');
     const tabelBody = root.querySelector('[data-dh-tabel-body]');
     const ruweJsonEl = root.querySelector('[data-dh-ruwe-json]');
+    const ruweUitvoerDetails = root.querySelector('[data-dh-ruwe-uitvoer]');
 
     const dialoog = root.querySelector('[data-dh-dialoog]');
     const dialoogImg = root.querySelector('[data-dh-dialoog-img]');
@@ -210,7 +215,31 @@ const payload = {
     const dialoogSluitKnop = root.querySelector('[data-dh-dialoog-sluiten]');
     const zoomKnop = root.querySelector('[data-dh-zoom-knop]');
 
+    // Tracking (planning/briefing-03-ai-documentherkenning-demo.md, Fase 5; naamgeving en
+    // parameters volgens planning/analytics-events.md). Nooit een waarde uit een document of
+    // modeluitvoer: alleen taal, de sleutel van het document (document.id, bijv.
+    // 'factuur-01-digitaal') en de naam van het veld (een vast veldlabel, bijv. 'leverancier' of
+    // 'regel-0-omschrijving' - nooit wat er op het document staat). Altijd gepusht, los van
+    // consent - zie AnalyticsEvents.astro en planning/analytics-events.md voor die afspraak.
+    function pushEvent(event, extra = {}) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event, language: locale, ...extra });
+    }
+
     let huidigeIndex = 0;
+    let huidigVeld = null;
+
+    // "demo bekeken": 1x per paginabezoek, zodra het werkscherm in beeld komt.
+    let dhBekekenGemeld = false;
+    if ('IntersectionObserver' in window) {
+      const dhZichtbaarheid = new IntersectionObserver((entries) => {
+        if (dhBekekenGemeld || !entries.some((entry) => entry.isIntersecting)) return;
+        dhBekekenGemeld = true;
+        pushEvent('dh_viewed');
+        dhZichtbaarheid.disconnect();
+      }, { threshold: 0.25 });
+      dhZichtbaarheid.observe(root);
+    }
 
     function zetActieveRij(sleutel) {
       tabelBody.querySelectorAll('[data-dh-rij]').forEach((rij) => {
@@ -224,6 +253,12 @@ const payload = {
           rect.classList.toggle('dh-rect--actief', rect.getAttribute('data-veld') === sleutel);
         });
       });
+      // "veld geselecteerd": alleen melden als de selectie echt verandert, niet bij een herhaalde
+      // klik op hetzelfde veld.
+      if (sleutel !== huidigVeld) {
+        huidigVeld = sleutel;
+        pushEvent('dh_field_selected', { document: dhDataset.documenten[huidigeIndex].id, field: sleutel });
+      }
     }
 
     function render(index) {
@@ -282,6 +317,8 @@ const payload = {
         const index = dhDataset.documenten.findIndex((d) => d.id === knop.getAttribute('data-doc-id'));
         if (index === -1 || index === huidigeIndex) return;
         render(index);
+        huidigVeld = null;
+        pushEvent('dh_document_selected', { document: dhDataset.documenten[index].id });
       });
     });
 
@@ -300,8 +337,17 @@ const payload = {
       zetActieveRij(rij.getAttribute('data-veld'));
     });
 
+    // "ruwe uitvoer geopend": het 'toggle'-event vuurt bij openen én sluiten, alleen openen telt.
+    ruweUitvoerDetails?.addEventListener('toggle', () => {
+      if (!ruweUitvoerDetails.open) return;
+      pushEvent('dh_raw_output_opened', { document: dhDataset.documenten[huidigeIndex].id });
+    });
+
     if (zoomKnop && dialoog && typeof dialoog.showModal === 'function') {
-      zoomKnop.addEventListener('click', () => dialoog.showModal());
+      zoomKnop.addEventListener('click', () => {
+        dialoog.showModal();
+        pushEvent('dh_zoom_used', { document: dhDataset.documenten[huidigeIndex].id });
+      });
       dialoogSluitKnop?.addEventListener('click', () => dialoog.close());
       dialoog.addEventListener('click', (e) => { if (e.target === dialoog) dialoog.close(); });
     } else if (zoomKnop) {

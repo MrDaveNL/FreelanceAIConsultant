@@ -4,9 +4,11 @@
 // src/pages/tools/ai-finance-dashboard.astro: BaseLayout + PageHero + toolcomponent + CTA +
 // uitlegsectie + Accordion-FAQ + meerLezen + RagBlok. Definitieve teksten (meta, FAQ, RAG-blok,
 // structured data, interne links) staan nu in src/data/tools/documentherkenning-demo.en.js en
-// hieronder - zie planning/decisions-documentherkenning-demo.md. Tracking volgt in Fase 5: geen
-// dataLayer-script op deze pagina, in tegenstelling tot het precedent (ai-finance-dashboard.astro),
-// dat al door Fase 5 heen is.
+// hieronder - zie planning/decisions-documentherkenning-demo.md. Tracking (Fase 5): dh_tool_click
+// op de twee links naar een andere tool in "Further reading", zelfde precedent als
+// fd_roi_calculator_click in ai-finance-dashboard.astro. De overige events (dh_viewed,
+// dh_document_selected, dh_field_selected, dh_raw_output_opened, dh_zoom_used) staan in
+// DocumentHerkenning.astro zelf.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import DocumentHerkenning from '../../components/DocumentHerkenning.astro';
@@ -98,7 +100,9 @@ const schema = { '@context': 'https://schema.org', '@graph': graph };
       <ul class="checks">
         {content.meerLezen.items.map((item) => (
           <li>
-            {meerLezenHrefs[item.id] && <a href={meerLezenHrefs[item.id]}>{item.anchor}</a>} {item.zin}
+            {meerLezenHrefs[item.id] && (
+              <a href={meerLezenHrefs[item.id]} data-dh-tool-link={item.id === 'finance-dashboard-demo' || item.id === 'roi-calculator' ? '' : undefined}>{item.anchor}</a>
+            )} {item.zin}
           </li>
         ))}
       </ul>
@@ -107,6 +111,17 @@ const schema = { '@context': 'https://schema.org', '@graph': graph };
 
   <RagBlok pagina={PAGE_PATH} />
 </BaseLayout>
+<script>
+  // "click-through to another tool" (planning/briefing-03-ai-documentherkenning-demo.md, Fase 5;
+  // planning/analytics-events.md). Language only, no dataset field - always pushed, independent of
+  // consent (see AnalyticsEvents.astro).
+  document.querySelectorAll('[data-dh-tool-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'dh_tool_click', language: 'en' });
+    });
+  });
+</script>
 <style is:global>
 @media print {
   .site-header, .footer, .skip-link { display: none !important; }
