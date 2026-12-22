@@ -219,6 +219,9 @@ export const routes: RouteEntry[] = [
   // bestaande cluster C3-05 (/ai-automatisering/ai-tools, /ai-automation/ai-tools) al doet.
   r('tool-ai-roi-calculator', 'tool', '/tools/ai-roi-calculator', '/tools/ai-roi-calculator', { liveEn: true }),
   r('tool-finance-dashboard-demo', 'tool', '/tools/financieel-dashboard-met-ai', '/tools/ai-finance-dashboard', { liveEn: true }),
+  // AI documentherkenning demo (planning/briefing-03-ai-documentherkenning-demo.md, Fase 3;
+  // planning/decisions-documentherkenning-demo.md, besluit 3: URL en H1 zoals in de briefing).
+  r('tool-documentherkenning-demo', 'tool', '/tools/factuurherkenning-met-ai', '/tools/ai-invoice-data-extraction', { liveEn: true }),
   r('tools-overview', 'static', '/tools', '/tools', { liveEn: true }),
 
   // Diensten (leaf-slug blijft gelijk, alleen het segment 'diensten' -> 'services')

@@ -1,0 +1,128 @@
+---
+// Factuurherkenning met AI demo (NL, onder /nl). planning/briefing-03-ai-documentherkenning-demo.md,
+// Fase 4. Eigen .astro-pagina buiten de 'pages'-contentcollectie, zelfde opzet als
+// src/pages/nl/tools/financieel-dashboard-met-ai.astro: BaseLayout + PageHero + toolcomponent + CTA
+// + uitlegsectie + Accordion-FAQ + meerLezen + RagBlok. Definitieve teksten (meta, FAQ, RAG-blok,
+// structured data, interne links) staan nu in src/data/tools/documentherkenning-demo.nl.js en
+// hieronder - zie planning/decisions-documentherkenning-demo.md. Tracking (Fase 5): dh_tool_click
+// op de twee links naar een andere tool in "Meer lezen", zelfde precedent als
+// fd_roi_calculator_click in financieel-dashboard-met-ai.astro. De overige events
+// (dh_viewed, dh_document_selected, dh_field_selected, dh_raw_output_opened, dh_zoom_used) staan
+// in DocumentHerkenning.astro zelf.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import DocumentHerkenning from '@/components/DocumentHerkenning.astro';
+import Accordion from '@/components/Accordion.astro';
+import CTA from '@/components/CTA.astro';
+import RagBlok from '@/components/RagBlok.astro';
+import { site } from '@/data/site.js';
+import { routeById } from '@/data/routes';
+import { buildFaqPageSchema, buildBreadcrumbList } from '@/lib/schema.js';
+import { content } from '@/data/tools/documentherkenning-demo.nl.js';
+import dataset from '@/data/tools/documentherkenning-demo-data.json';
+import modelOutput from '@/data/tools/documentherkenning-model-output.json';
+import { bouwSamenvattingPerDocument } from '@/lib/documentherkenning-view.js';
+
+const PAGE_PATH = '/nl/tools/factuurherkenning-met-ai';
+
+// Eerste uitlegalinea noemt de tellingen van de vastgelegde run (goed/fout/onzeker/gemist), nooit
+// een vast getal - zelfde sjabloonaanpak als content.melding.tekstSjabloon in DocumentHerkenning.astro.
+const { totaal } = bouwSamenvattingPerDocument(dataset, modelOutput, content);
+const uitlegParagrafen = content.uitleg.paragrafen.map((paragraaf) => paragraaf
+  .replace('{totaalGoed}', String(totaal.goed))
+  .replace('{totaalFout}', String(totaal.fout))
+  .replace('{totaalOnzeker}', String(totaal.onzeker))
+  .replace('{totaalGemist}', String(totaal.gemist)));
+
+const contactEntry = routeById('contact');
+const contactHref = contactEntry?.paths.nl ?? '/nl/contact';
+const fractionalAiLeadEntry = routeById('svc-fractional-ai-lead');
+const fractionalAiLeadHref = fractionalAiLeadEntry?.paths.nl ?? contactHref;
+
+// Interne links naar de twee andere tools en relevante inzichten (zie
+// planning/decisions-documentherkenning-demo.md, Fase 4, voor de onderbouwing per link).
+// routeById voorkomt een getypte, dode link.
+const meerLezenHrefs = {
+  'finance-dashboard-demo': routeById('tool-finance-dashboard-demo')?.paths.nl,
+  'roi-calculator': routeById('tool-ai-roi-calculator')?.paths.nl,
+  datafundament: routeById('art-het-datafundament-onder-ai')?.paths.nl,
+  governance: routeById('art-ai-governance-zonder-bureaucratie')?.paths.nl,
+  'ai-agents': routeById('art-ai-agents-wat-ze-wel-en-niet-kunnen')?.paths.nl,
+};
+
+// Structured data: breadcrumb, dezelfde WebApplication-node als de andere twee tools (geen
+// offers/prijs/rating, zie beslislog) en de FAQ van de pagina.
+const graph = [
+  buildBreadcrumbList([{ href: '/nl', label: 'Home' }, { href: PAGE_PATH, label: 'Factuurherkenning met AI' }], site.url),
+  {
+    '@type': 'WebApplication',
+    name: content.hero.title,
+    url: `${site.url}${PAGE_PATH}`,
+    description: content.meta.description,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (web browser)',
+  },
+];
+const faqSchema = buildFaqPageSchema(content.faq.items.map(([q, a]) => ({ q, a })));
+if (faqSchema) graph.push(faqSchema);
+const schema = { '@context': 'https://schema.org', '@graph': graph };
+---
+<BaseLayout title={content.meta.title} description={content.meta.description} schema={schema}>
+  <PageHero compact eyebrow={content.hero.eyebrow} title={content.hero.title} body={content.hero.intro} />
+  <DocumentHerkenning locale="nl" content={content} />
+
+  <CTA eyebrow={content.cta.eyebrow} title={content.cta.title} body={content.cta.body} ctaLabel={content.cta.label} ctaHref={fractionalAiLeadHref} note={content.cta.note} />
+  <section class="section-sm">
+    <div class="container center">
+      <p>{content.cta.contactPrompt} <a class="btn btn--ghost" href={contactHref}>{content.cta.contactLabel} →</a></p>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container legal-prose">
+      <h2 class="h2">{content.uitleg.titel}</h2>
+      {uitlegParagrafen.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container">
+      <h2 class="h2">{content.faq.titel}</h2>
+      <Accordion items={content.faq.items} name="documentherkenning-faq" />
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container legal-prose">
+      <h2 class="h2">{content.meerLezen.titel}</h2>
+      <p>{content.meerLezen.intro}</p>
+      <ul class="checks">
+        {content.meerLezen.items.map((item) => (
+          <li>
+            {meerLezenHrefs[item.id] && (
+              <a href={meerLezenHrefs[item.id]} data-dh-tool-link={item.id === 'finance-dashboard-demo' || item.id === 'roi-calculator' ? '' : undefined}>{item.anchor}</a>
+            )} {item.zin}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <RagBlok pagina={PAGE_PATH} />
+</BaseLayout>
+<script>
+  // "doorklik naar een andere tool" (planning/briefing-03-ai-documentherkenning-demo.md, Fase 5;
+  // planning/analytics-events.md). Alleen taal, geen dataset-veld - altijd gepusht, los van
+  // consent (zie AnalyticsEvents.astro).
+  document.querySelectorAll('[data-dh-tool-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'dh_tool_click', language: 'nl' });
+    });
+  });
+</script>
+<style is:global>
+@media print {
+  .site-header, .footer, .skip-link { display: none !important; }
+}
+</style>

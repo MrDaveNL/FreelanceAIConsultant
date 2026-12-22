@@ -24,6 +24,9 @@ const GEBOUWDE_TOOLPAGINAS = [
   // AI finance dashboard demo (planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2).
   path.resolve('dist/tools/ai-finance-dashboard/index.html'),
   path.resolve('dist/nl/tools/financieel-dashboard-met-ai/index.html'),
+  // AI documentherkenning demo (planning/briefing-03-ai-documentherkenning-demo.md, Fase 3).
+  path.resolve('dist/tools/ai-invoice-data-extraction/index.html'),
+  path.resolve('dist/nl/tools/factuurherkenning-met-ai/index.html'),
 ];
 
 // Harde regels 4 en 6 van de briefing: nooit een em dash of en dash als scheidingsteken, nooit
