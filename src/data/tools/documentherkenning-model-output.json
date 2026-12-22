@@ -1,0 +1,395 @@
+{
+  "aanbieder": "Anthropic",
+  "model": "claude-sonnet-5-5",
+  "apiVersion": "2026-10-21",
+  "instellingen": {
+    "effort": "high",
+    "maxTokens": 8192
+  },
+  "instructie": "Je krijgt een foto of scan van een Nederlands zakelijk document (bijvoorbeeld een factuur, kassabon of pakbon). Lees de velden die op het document staan en geef ze letterlijk terug, in de taal en notatie waarin ze op het document staan. Pas niets aan, reken niets om en verzin niets.\n\nGeef uitsluitend de volgende velden terug, als een plat JSON-object:\n- leverancier: de naam van de verkopende partij/leverancier, zoals op het document gedrukt.\n- nummer: het factuur-, bon- of pakbonnummer, zoals op het document gedrukt.\n- datum: de factuur-, bon- of afleverdatum, zoals op het document gedrukt.\n- vervaldatum: de vervaldatum of betalingstermijn, zoals op het document gedrukt.\n- bedragExclBtw: het bedrag exclusief btw (subtotaal), zoals op het document gedrukt.\n- btwBedrag: het btw-bedrag, zoals op het document gedrukt.\n- totaal: het totaalbedrag, zoals op het document gedrukt.\n- regels: een lijst met een item per product- of artikelregel op het document, van boven naar beneden in de volgorde waarin ze op het document staan. Geef per regel alleen de velden terug die daadwerkelijk op die regel staan: omschrijving (de productomschrijving), en ofwel aantal en bedrag (bij een document met prijzen), ofwel besteldAantal en geleverdAantal (bij een document zonder prijzen, met een besteld en een geleverd aantal).\n\nRegels voor elk veld:\n- Staat een veld niet op het document (het komt op dit documenttype gewoon niet voor), laat de sleutel dan helemaal weg uit je antwoord.\n- Staat een veld wel op het document, maar kun je het niet met voldoende zekerheid lezen (onleesbaar, te wazig, te klein, bedekt), geef dan precies de tekst \"ONLEESBAAR\" terug voor dat veld, in plaats van te gokken.\n- Is een veld wel leesbaar, geef dan de letterlijke tekst terug zoals die op het document staat (inclusief valutateken, leestekens en originele notatie). Reken niets om, normaliseer niets, en vul nooit zelf een waarde aan die niet letterlijk op het document staat.\n- Bij een handgeschreven correctie over een gedrukte waarde: geef de uiteindelijk geldende (gecorrigeerde) waarde terug, niet de doorgestreepte gedrukte waarde.",
+  "uitvoerSchema": {
+    "type": "object",
+    "properties": {
+      "leverancier": {
+        "type": "string"
+      },
+      "nummer": {
+        "type": "string"
+      },
+      "datum": {
+        "type": "string"
+      },
+      "vervaldatum": {
+        "type": "string"
+      },
+      "bedragExclBtw": {
+        "type": "string"
+      },
+      "btwBedrag": {
+        "type": "string"
+      },
+      "totaal": {
+        "type": "string"
+      },
+      "regels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "omschrijving": {
+              "type": "string"
+            },
+            "aantal": {
+              "type": "string"
+            },
+            "bedrag": {
+              "type": "string"
+            },
+            "besteldAantal": {
+              "type": "string"
+            },
+            "geleverdAantal": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "regels"
+    ],
+    "additionalProperties": false
+  },
+  "runDatum": "2026-12-17T22:01:00.429Z",
+  "documenten": [
+    {
+      "documentId": "factuur-01-digitaal",
+      "afbeeldingControlegetal": "c32821f4bc79cb63e4258dce6e495b6482dc2b41e7f12210db3100855317fbb4",
+      "timestamp": "2026-12-17T21:18:01.612Z",
+      "pogingen": 1,
+      "technischeFout": null,
+      "httpStatus": 200,
+      "httpFoutLichaam": null,
+      "usage": {
+        "input_tokens": 2899,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 297,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "stopReason": "end_turn",
+      "ruweUitvoerTekst": "{\"leverancier\":\"Hoekstede Kantoorsystemen B.V.\",\"nummer\":\"F-2026-00116\",\"datum\":\"16-11-2026\",\"vervaldatum\":\"16-12-2026\",\"bedragExclBtw\":\"€ 454,90\",\"btwBedrag\":\"€ 95,53\",\"totaal\":\"€ 550,43\",\"regels\":[{\"omschrijving\":\"Printpapier A4, doos 5 pak\",\"aantal\":\"1\",\"bedrag\":\"€ 34,95\"},{\"omschrijving\":\"Bureaulamp met klem\",\"aantal\":\"6\",\"bedrag\":\"€ 167,70\"},{\"omschrijving\":\"Whiteboard stiften, set van 4\",\"aantal\":\"1\",\"bedrag\":\"€ 9,75\"},{\"omschrijving\":\"Inktcartridge zwart, set van 2\",\"aantal\":\"5\",\"bedrag\":\"€ 242,50\"}]}",
+      "ruweUitvoerJson": {
+        "leverancier": "Hoekstede Kantoorsystemen B.V.",
+        "nummer": "F-2026-00116",
+        "datum": "16-11-2026",
+        "vervaldatum": "16-12-2026",
+        "bedragExclBtw": "€ 454,90",
+        "btwBedrag": "€ 95,53",
+        "totaal": "€ 550,43",
+        "regels": [
+          {
+            "omschrijving": "Printpapier A4, doos 5 pak",
+            "aantal": "1",
+            "bedrag": "€ 34,95"
+          },
+          {
+            "omschrijving": "Bureaulamp met klem",
+            "aantal": "6",
+            "bedrag": "€ 167,70"
+          },
+          {
+            "omschrijving": "Whiteboard stiften, set van 4",
+            "aantal": "1",
+            "bedrag": "€ 9,75"
+          },
+          {
+            "omschrijving": "Inktcartridge zwart, set van 2",
+            "aantal": "5",
+            "bedrag": "€ 242,50"
+          }
+        ]
+      }
+    },
+    {
+      "documentId": "factuur-02-gescand",
+      "afbeeldingControlegetal": "65332231912358821c266f70d8555b1b8f38e8030fb5e8049a71a6e5b2287d5e",
+      "timestamp": "2026-12-17T21:18:03.908Z",
+      "pogingen": 1,
+      "technischeFout": null,
+      "httpStatus": 200,
+      "httpFoutLichaam": null,
+      "usage": {
+        "input_tokens": 2899,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 263,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "stopReason": "end_turn",
+      "ruweUitvoerTekst": "{\"leverancier\":\"Rivierzicht Technische Groothandel B.V.\",\"nummer\":\"F-2026-00071\",\"datum\":\"09-11-2026\",\"vervaldatum\":\"09-12-2026\",\"bedragExclBtw\":\"€ 283,20\",\"btwBedrag\":\"€ 59,47\",\"totaal\":\"€ 342,67\",\"regels\":[{\"omschrijving\":\"Bevestigingsset bouten M8, 100 stuks\",\"aantal\":\"8\",\"bedrag\":\"€ 122,40\"},{\"omschrijving\":\"Kabelgoot 2 meter, aluminium\",\"aantal\":\"4\",\"bedrag\":\"€ 72,80\"},{\"omschrijving\":\"Montageplaat staal 40x40cm\",\"aantal\":\"2\",\"bedrag\":\"€ 88,00\"}]}",
+      "ruweUitvoerJson": {
+        "leverancier": "Rivierzicht Technische Groothandel B.V.",
+        "nummer": "F-2026-00071",
+        "datum": "09-11-2026",
+        "vervaldatum": "09-12-2026",
+        "bedragExclBtw": "€ 283,20",
+        "btwBedrag": "€ 59,47",
+        "totaal": "€ 342,67",
+        "regels": [
+          {
+            "omschrijving": "Bevestigingsset bouten M8, 100 stuks",
+            "aantal": "8",
+            "bedrag": "€ 122,40"
+          },
+          {
+            "omschrijving": "Kabelgoot 2 meter, aluminium",
+            "aantal": "4",
+            "bedrag": "€ 72,80"
+          },
+          {
+            "omschrijving": "Montageplaat staal 40x40cm",
+            "aantal": "2",
+            "bedrag": "€ 88,00"
+          }
+        ]
+      }
+    },
+    {
+      "documentId": "bon-03-kassabon",
+      "afbeeldingControlegetal": "1003cc72d524ccc1e31fa54841b32b87523258dcfd0096b864c1e3b8e080a7bd",
+      "timestamp": "2026-12-17T21:18:06.039Z",
+      "pogingen": 1,
+      "technischeFout": null,
+      "httpStatus": 200,
+      "httpFoutLichaam": null,
+      "usage": {
+        "input_tokens": 2899,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 258,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "stopReason": "end_turn",
+      "ruweUitvoerTekst": "{\"leverancier\":\"Dorpswinkel De Maalderij\",\"datum\":\"17-11-2026\",\"bedragExclBtw\":\"€ 52,35\",\"btwBedrag\":\"€ 10,99\",\"totaal\":\"€ 63,34\",\"regels\":[{\"omschrijving\":\"Afwasmiddel 1L\",\"aantal\":\"1\",\"bedrag\":\"€ 3,10\"},{\"omschrijving\":\"Koffiefilters 1x4\",\"aantal\":\"1\",\"bedrag\":\"€ 2,00\"},{\"omschrijving\":\"Koffie bonen 1kg\",\"aantal\":\"3\",\"bedrag\":\"€ 34,50\"},{\"omschrijving\":\"Schoonmaakdoekjes navulling\",\"aantal\":\"3\",\"bedrag\":\"€ 12,75\"}]}",
+      "ruweUitvoerJson": {
+        "leverancier": "Dorpswinkel De Maalderij",
+        "datum": "17-11-2026",
+        "bedragExclBtw": "€ 52,35",
+        "btwBedrag": "€ 10,99",
+        "totaal": "€ 63,34",
+        "regels": [
+          {
+            "omschrijving": "Afwasmiddel 1L",
+            "aantal": "1",
+            "bedrag": "€ 3,10"
+          },
+          {
+            "omschrijving": "Koffiefilters 1x4",
+            "aantal": "1",
+            "bedrag": "€ 2,00"
+          },
+          {
+            "omschrijving": "Koffie bonen 1kg",
+            "aantal": "3",
+            "bedrag": "€ 34,50"
+          },
+          {
+            "omschrijving": "Schoonmaakdoekjes navulling",
+            "aantal": "3",
+            "bedrag": "€ 12,75"
+          }
+        ]
+      }
+    },
+    {
+      "documentId": "pakbon-04-handschrift",
+      "afbeeldingControlegetal": "5480c8d80f9b461e0394eeced0473e501295cf87c307c4515f376cbbbab9c484",
+      "timestamp": "2026-12-17T21:18:09.897Z",
+      "pogingen": 1,
+      "technischeFout": null,
+      "httpStatus": 200,
+      "httpFoutLichaam": null,
+      "usage": {
+        "input_tokens": 2899,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 435,
+        "output_tokens_details": {
+          "thinking_tokens": 242
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "stopReason": "end_turn",
+      "ruweUitvoerTekst": "{\"leverancier\":\"Veldhoek Bouwmaterialen B.V.\",\"nummer\":\"PB-2026-0076\",\"datum\":\"13-11-2026\",\"regels\":[{\"omschrijving\":\"Houten pallet, standaard\",\"besteldAantal\":\"6\",\"geleverdAantal\":\"3\"},{\"omschrijving\":\"Betonblokken 29x19x14cm\",\"besteldAantal\":\"4\",\"geleverdAantal\":\"4\"},{\"omschrijving\":\"Bouwfolie 4x25m\",\"besteldAantal\":\"7\",\"geleverdAantal\":\"7\"}]}",
+      "ruweUitvoerJson": {
+        "leverancier": "Veldhoek Bouwmaterialen B.V.",
+        "nummer": "PB-2026-0076",
+        "datum": "13-11-2026",
+        "regels": [
+          {
+            "omschrijving": "Houten pallet, standaard",
+            "besteldAantal": "6",
+            "geleverdAantal": "3"
+          },
+          {
+            "omschrijving": "Betonblokken 29x19x14cm",
+            "besteldAantal": "4",
+            "geleverdAantal": "4"
+          },
+          {
+            "omschrijving": "Bouwfolie 4x25m",
+            "besteldAantal": "7",
+            "geleverdAantal": "7"
+          }
+        ]
+      }
+    },
+    {
+      "documentId": "factuur-05-fout",
+      "afbeeldingControlegetal": "2ae4421a4fd13d7e939675f3b9fec3c93ebd35b5122169ecf2a2f6fc8ed84a93",
+      "timestamp": "2026-12-17T21:18:12.213Z",
+      "pogingen": 1,
+      "technischeFout": null,
+      "httpStatus": 200,
+      "httpFoutLichaam": null,
+      "usage": {
+        "input_tokens": 2899,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 301,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "stopReason": "end_turn",
+      "ruweUitvoerTekst": "{\"leverancier\":\"Hooglanden Logistiek B.V.\",\"nummer\":\"F-2026-00227\",\"datum\":\"04-11-2026\",\"vervaldatum\":\"04-12-2026\",\"bedragExclBtw\":\"€ 159,60\",\"btwBedrag\":\"€ 33,52\",\"totaal\":\"€ 206,62\",\"regels\":[{\"omschrijving\":\"Laadborden kunststof, per 5\",\"aantal\":\"1\",\"bedrag\":\"€ 38,00\"},{\"omschrijving\":\"Hoekbeschermers karton, 200 stuks\",\"aantal\":\"2\",\"bedrag\":\"€ 17,80\"},{\"omschrijving\":\"Stretchfolie machinaal, rol\",\"aantal\":\"4\",\"bedrag\":\"€ 59,00\"},{\"omschrijving\":\"Pallet transportverpakking, 20 stuks\",\"aantal\":\"7\",\"bedrag\":\"€ 44,80\"}]}",
+      "ruweUitvoerJson": {
+        "leverancier": "Hooglanden Logistiek B.V.",
+        "nummer": "F-2026-00227",
+        "datum": "04-11-2026",
+        "vervaldatum": "04-12-2026",
+        "bedragExclBtw": "€ 159,60",
+        "btwBedrag": "€ 33,52",
+        "totaal": "€ 206,62",
+        "regels": [
+          {
+            "omschrijving": "Laadborden kunststof, per 5",
+            "aantal": "1",
+            "bedrag": "€ 38,00"
+          },
+          {
+            "omschrijving": "Hoekbeschermers karton, 200 stuks",
+            "aantal": "2",
+            "bedrag": "€ 17,80"
+          },
+          {
+            "omschrijving": "Stretchfolie machinaal, rol",
+            "aantal": "4",
+            "bedrag": "€ 59,00"
+          },
+          {
+            "omschrijving": "Pallet transportverpakking, 20 stuks",
+            "aantal": "7",
+            "bedrag": "€ 44,80"
+          }
+        ]
+      }
+    },
+    {
+      "documentId": "factuur-06-onleesbaar",
+      "afbeeldingControlegetal": "0a3b6f3637fdb58905c3c6ff259bf7840ad75cacbaf3e953ab2d10d5c416efde",
+      "timestamp": "2026-12-17T22:01:00.429Z",
+      "pogingen": 1,
+      "technischeFout": null,
+      "httpStatus": 200,
+      "httpFoutLichaam": null,
+      "usage": {
+        "input_tokens": 2899,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 247,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "stopReason": "end_turn",
+      "ruweUitvoerTekst": "{\"leverancier\":\"Beukendaal IT-Diensten B.V.\",\"nummer\":\"ONLEESBAAR\",\"datum\":\"15-11-2026\",\"vervaldatum\":\"15-12-2026\",\"bedragExclBtw\":\"ONLEESBAAR\",\"btwBedrag\":\"€ 83,62\",\"totaal\":\"€ 481,82\",\"regels\":[{\"omschrijving\":\"USB-C dockingstation\",\"aantal\":\"1\",\"bedrag\":\"€ 22,90\"},{\"omschrijving\":\"Monitorarm, enkel\",\"aantal\":\"2\",\"bedrag\":\"€ 32,80\"},{\"omschrijving\":\"Laptop standaard, 15 inch\",\"aantal\":\"5\",\"bedrag\":\"€ 342,50\"}]}",
+      "ruweUitvoerJson": {
+        "leverancier": "Beukendaal IT-Diensten B.V.",
+        "nummer": "ONLEESBAAR",
+        "datum": "15-11-2026",
+        "vervaldatum": "15-12-2026",
+        "bedragExclBtw": "ONLEESBAAR",
+        "btwBedrag": "€ 83,62",
+        "totaal": "€ 481,82",
+        "regels": [
+          {
+            "omschrijving": "USB-C dockingstation",
+            "aantal": "1",
+            "bedrag": "€ 22,90"
+          },
+          {
+            "omschrijving": "Monitorarm, enkel",
+            "aantal": "2",
+            "bedrag": "€ 32,80"
+          },
+          {
+            "omschrijving": "Laptop standaard, 15 inch",
+            "aantal": "5",
+            "bedrag": "€ 342,50"
+          }
+        ]
+      }
+    }
+  ]
+}
