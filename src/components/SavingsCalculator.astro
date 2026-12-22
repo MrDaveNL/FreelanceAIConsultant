@@ -1,0 +1,531 @@
+---
+// De AI ROI calculator: invoer, live uitkomst, scenario's, grafiek en het "Zo is dit berekend"
+// -blok (planning/Claude Code briefing 01 - AI-besparingsdashboard.md, "Pagina en UX" punt 2-5).
+// Alle rekenlogica komt uit src/lib/savings-calculator.js (Fase 1, pure functies, ook los
+// getest); dit component bevat alleen markup, DOM-koppeling en weergave. Vanilla JS in een
+// script-blok, geen framework (zelfde patroon als FilterBar.astro), geen externe verzoeken.
+import SavingsCalculatorProcessRow from './SavingsCalculatorProcessRow.astro';
+import { LIMIETEN, WERKWEKEN_PER_JAAR_DEFAULT, VOORBEELD_PROCES } from '../lib/savings-calculator-config.js';
+
+const { locale = 'nl', content } = Astro.props;
+const { labels, veldLabels, fouten, scenarios, resultaten, grafiek, berekend, print, processen } = content;
+
+// Alleen wat het script nodig heeft om tekst te genereren die vooraf niet vaststaat (foutmeldingen
+// met een veldnaam/grens erin, de terugverdientijd-status, het tekstalternatief van de grafiek).
+// Al het overige staat al statisch op de pagina en hoeft niet naar de client.
+const strings = {
+  veldLabels,
+  fouten,
+  maandenEenheid: resultaten.maandenEenheid,
+  verdientZichNietTerug: resultaten.verdientZichNietTerug,
+  langerDanMax: resultaten.langerDanMax,
+  grafiekSjabloon: grafiek.tekstalternatiefSjabloon,
+  omslagpuntLabel: grafiek.omslagpuntLabel,
+  printTitel: print.titel,
+  datumLabel: print.datumLabel,
+  aantalProcessenLimiet: LIMIETEN.aantalProcessen,
+  werkwekenDefault: WERKWEKEN_PER_JAAR_DEFAULT,
+  // Voor het terugvallen op het eerste bekende proces als een gedeelde link een onbekend of
+  // gemanipuleerd naamId bevat (src/lib/savings-calculator-share.js). Alleen id's, geen tekst
+  // die nog vertaald moet worden - de zichtbare labels staan al op de pagina.
+  processenIds: processen.map((p) => p.id),
+  deelGekopieerd: labels.deelGekopieerd,
+  deelMislukt: labels.deelMislukt,
+};
+---
+<section class="calc" id="tool">
+  <div class="container calc-grid" data-calc-root data-locale={locale} data-strings={JSON.stringify(strings)}>
+    <form class="calc-form card" data-calc-form novalidate>
+      <div class="voorbeeld-balk">
+        <span class="sticker sticker--yellow">{labels.voorbeeldBadge}</span>
+        <button type="button" class="text-link" data-clear-example>{labels.voorbeeldWissenLabel}</button>
+      </div>
+
+      <div data-process-list>
+        <SavingsCalculatorProcessRow content={content} values={{ naamId: content.processen[0]?.id, ...VOORBEELD_PROCES }} />
+      </div>
+      <p class="field-error" data-aantal-processen-fout hidden></p>
+
+      <div class="calc-form-actions">
+        <button type="button" class="btn btn--ghost" data-add-process>{labels.procesToevoegenLabel}</button>
+        <p class="muted max-notice" data-max-processen hidden>{labels.maxProcessenMelding}</p>
+      </div>
+
+      <template data-process-template>
+        <SavingsCalculatorProcessRow content={content} />
+      </template>
+
+      <fieldset class="calc-global">
+        <legend>{labels.globaleInvoerTitel}</legend>
+        <div class="field">
+          <label><span>{labels.werkwekenLabel}</span>
+            <input type="number" data-field="werkwekenPerJaar" value={WERKWEKEN_PER_JAAR_DEFAULT} min={LIMIETEN.werkwekenPerJaar.min} max={LIMIETEN.werkwekenPerJaar.max} step="1" inputmode="numeric" />
+          </label>
+          <p class="field-error" data-error-for="werkwekenPerJaar" hidden></p>
+        </div>
+        <div class="field">
+          <label><span>{labels.eenmaligeKostenLabel}</span>
+            <input type="number" data-field="eenmaligeKosten" value="" placeholder={labels.optioneelPlaceholder} min={LIMIETEN.eenmaligeKosten.min} inputmode="decimal" />
+          </label>
+          <p class="field-error" data-error-for="eenmaligeKosten" hidden></p>
+        </div>
+        <div class="field">
+          <label><span>{labels.doorlopendeKostenLabel}</span>
+            <input type="number" data-field="doorlopendeKostenPerMaand" value="" placeholder={labels.optioneelPlaceholder} min={LIMIETEN.doorlopendeKostenPerMaand.min} inputmode="decimal" />
+          </label>
+          <p class="field-error" data-error-for="doorlopendeKostenPerMaand" hidden></p>
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="calc-output" data-calc-output hidden>
+      <p class="print-only" data-print-stamp></p>
+      <div class="scenario-tabs" role="group" aria-label={scenarios.groepLabel}>
+        <button type="button" data-scenario="voorzichtig" aria-pressed="false">{scenarios.voorzichtig}</button>
+        <button type="button" data-scenario="realistisch" aria-pressed="true">{scenarios.realistisch}</button>
+        <button type="button" data-scenario="ambitieus" aria-pressed="false">{scenarios.ambitieus}</button>
+      </div>
+
+      <div aria-live="polite">
+        <dl class="calc-results">
+          <div class="resultaat-item"><dt>{resultaten.bespaardeUren}</dt><dd data-output="bespaardeUren">-</dd></div>
+          <div class="resultaat-item"><dt>{resultaten.brutoBesparing}</dt><dd data-output="brutoBesparing">-</dd></div>
+          <div class="resultaat-item" data-costs-only><dt>{resultaten.nettoJaar1}</dt><dd data-output="nettoJaar1">-</dd></div>
+          <div class="resultaat-item" data-costs-only><dt>{resultaten.terugverdientijd}</dt><dd data-output="terugverdientijd">-</dd></div>
+          <div class="resultaat-item" data-costs-only><dt>{resultaten.netto3Jaar}</dt><dd data-output="netto3Jaar">-</dd></div>
+        </dl>
+        <p class="muted" data-no-costs-note hidden>{resultaten.geenKostenNotitie}</p>
+
+        <div class="calc-chart" data-chart-wrap>
+          <h3 class="h3">{grafiek.titel}</h3>
+          <svg data-chart viewBox="0 0 600 240" role="img" aria-describedby="chart-alt-tekst"></svg>
+          <p class="sr-text" id="chart-alt-tekst" data-chart-alt></p>
+          <p class="muted" data-chart-hidden-note hidden>{grafiek.verbergenNotitie}</p>
+        </div>
+      </div>
+
+      <div class="deel-balk">
+        <button type="button" class="btn btn--ghost" data-share>{labels.deelKnopLabel}</button>
+        <p class="muted deel-status" data-share-status aria-live="polite"></p>
+      </div>
+      <button type="button" class="btn btn--ghost print-knop" data-print>{print.knopLabel}</button>
+    </div>
+  </div>
+
+  <div class="container calc-berekend">
+    <h2 class="h2">{berekend.titel}</h2>
+    <p class="lede">{berekend.inleiding}</p>
+    <ol class="calc-stappen">{berekend.stappen.map((stap) => <li>{stap}</li>)}</ol>
+    <ul class="checks calc-aannames">{berekend.aannames.map((aanname) => <li>{aanname}</li>)}</ul>
+  </div>
+</section>
+
+<script>
+  import { berekenAlleScenarios, berekenCumulatieveReeks, valideerInvoer, formatUren, formatEuro, formatMaanden } from '../lib/savings-calculator.js';
+  import { LIMIETEN } from '../lib/savings-calculator-config.js';
+  import { serialiseerNaarFragment, parseerFragment } from '../lib/savings-calculator-share.js';
+
+  const SCENARIO_NAMEN = ['voorzichtig', 'realistisch', 'ambitieus'];
+
+  document.querySelectorAll('[data-calc-root]').forEach((root) => {
+    const locale = root.getAttribute('data-locale') || 'nl';
+    const strings = JSON.parse(root.getAttribute('data-strings'));
+
+    const form = root.querySelector('[data-calc-form]');
+    const processList = root.querySelector('[data-process-list]');
+    const template = root.querySelector('[data-process-template]');
+    const addBtn = root.querySelector('[data-add-process]');
+    const maxNotice = root.querySelector('[data-max-processen]');
+    const aantalFout = root.querySelector('[data-aantal-processen-fout]');
+    const clearBtn = root.querySelector('[data-clear-example]');
+    const output = root.querySelector('[data-calc-output]');
+    const scenarioButtons = [...root.querySelectorAll('[data-scenario]')];
+    const chartSvg = root.querySelector('[data-chart]');
+    const chartAlt = root.querySelector('[data-chart-alt]');
+    const chartHiddenNote = root.querySelector('[data-chart-hidden-note]');
+    const noCostsNote = root.querySelector('[data-no-costs-note]');
+    const costsOnlyEls = [...root.querySelectorAll('[data-costs-only]')];
+    const printBtn = root.querySelector('[data-print]');
+    const printStamp = root.querySelector('[data-print-stamp]');
+    const shareBtn = root.querySelector('[data-share]');
+    const shareStatus = root.querySelector('[data-share-status]');
+
+    let huidigScenario = 'realistisch';
+    let rijTeller = 0;
+    // Tracking-events: naamgeving en parameters volgen planning/analytics-events.md. Altijd
+    // pushen, nooit invoerwaarden of de URL - Consent Mode in GTM bepaalt of ze GA4 bereiken.
+    let toolGestartGemeld = false;
+    let uitkomstGetoondGemeld = false;
+
+    const getVeld = (scope, field) => scope.querySelector(`[data-field="${field}"]`);
+    const setVeld = (scope, field, waarde) => {
+      if (waarde === null || waarde === undefined) return;
+      const el = getVeld(scope, field);
+      if (el) el.value = waarde;
+    };
+    const leesGetal = (scope, field) => {
+      const raw = getVeld(scope, field)?.value ?? '';
+      return raw === '' ? undefined : Number(raw);
+    };
+
+    function maakRij() {
+      const fragment = template.content.cloneNode(true);
+      return fragment.querySelector('[data-proces-rij]');
+    }
+
+    function initRij(rij) {
+      rijTeller += 1;
+      const rijId = `rij-${rijTeller}`;
+      rij.querySelectorAll('[data-error-for]').forEach((errEl) => {
+        const veld = errEl.getAttribute('data-error-for');
+        errEl.id = `${rijId}-fout-${veld}`;
+        const input = getVeld(rij, veld);
+        if (input) input.setAttribute('aria-describedby', errEl.id);
+      });
+      const naamSelect = getVeld(rij, 'naamId');
+      const eigenWrap = rij.querySelector('[data-eigen-naam-wrap]');
+      naamSelect.addEventListener('change', () => {
+        eigenWrap.hidden = naamSelect.value !== 'eigen-proces';
+      });
+      rij.querySelector('[data-remove-proces]').addEventListener('click', () => {
+        rij.remove();
+        herrangschikRijen();
+        herbereken();
+      });
+    }
+
+    function herrangschikRijen() {
+      const rijen = [...processList.querySelectorAll('[data-proces-rij]')];
+      rijen.forEach((rij, i) => {
+        rij.querySelector('[data-proces-nummer]').textContent = String(i + 1);
+        rij.querySelector('[data-remove-proces]').hidden = rijen.length <= strings.aantalProcessenLimiet.min;
+      });
+      const bijMax = rijen.length >= strings.aantalProcessenLimiet.max;
+      addBtn.hidden = bijMax;
+      maxNotice.hidden = !bijMax;
+    }
+
+    addBtn.addEventListener('click', () => {
+      if (processList.querySelectorAll('[data-proces-rij]').length >= strings.aantalProcessenLimiet.max) return;
+      const rij = maakRij();
+      processList.appendChild(rij);
+      initRij(rij);
+      herrangschikRijen();
+      herbereken();
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'tool_process_added',
+        language: locale,
+        process_count: processList.querySelectorAll('[data-proces-rij]').length,
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      processList.innerHTML = '';
+      const rij = maakRij();
+      processList.appendChild(rij);
+      initRij(rij);
+      herrangschikRijen();
+      setVeld(form, 'werkwekenPerJaar', strings.werkwekenDefault);
+      setVeld(form, 'eenmaligeKosten', '');
+      setVeld(form, 'doorlopendeKostenPerMaand', '');
+      herbereken();
+    });
+
+    scenarioButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nieuwScenario = btn.getAttribute('data-scenario');
+        if (nieuwScenario === huidigScenario) return;
+        huidigScenario = nieuwScenario;
+        scenarioButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        herbereken();
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'tool_scenario_changed', language: locale, scenario: huidigScenario });
+      });
+    });
+
+    printBtn.addEventListener('click', () => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'tool_print_view_opened',
+        language: locale,
+        process_count: processList.querySelectorAll('[data-proces-rij]').length,
+        scenario: huidigScenario,
+      });
+      window.print();
+    });
+
+    // Herstelpunt Fase 4: de deelbare link wordt pas bij deze klik gebouwd, met het scenario en
+    // de invoer in het URL-fragment (na '#'), nooit in de querystring - zie
+    // src/lib/savings-calculator-share.js. De adresbalk zelf blijft schoon tijdens het invullen.
+    shareBtn.addEventListener('click', async () => {
+      const invoer = leesInvoer();
+      const fragment = serialiseerNaarFragment(huidigScenario, invoer);
+      const deelUrl = `${location.origin}${location.pathname}#${fragment}`;
+      try {
+        await navigator.clipboard.writeText(deelUrl);
+        shareStatus.textContent = strings.deelGekopieerd;
+      } catch {
+        shareStatus.textContent = `${strings.deelMislukt}${deelUrl}`;
+      }
+    });
+
+    form.addEventListener('input', herbereken);
+    form.addEventListener('change', herbereken);
+
+    function leesInvoer() {
+      const rijen = [...processList.querySelectorAll('[data-proces-rij]')];
+      const processenRuw = rijen.map((rij) => ({
+        naamId: getVeld(rij, 'naamId')?.value ?? '',
+        eigenNaam: getVeld(rij, 'eigenNaam')?.value.trim() ?? '',
+        medewerkers: leesGetal(rij, 'medewerkers'),
+        urenPerWeek: leesGetal(rij, 'urenPerWeek'),
+        kostenPerUur: leesGetal(rij, 'kostenPerUur'),
+        deelAi: leesGetal(rij, 'deelAi'),
+      }));
+      return {
+        processenRuw,
+        processen: processenRuw.map(({ medewerkers, urenPerWeek, kostenPerUur, deelAi }) => ({ medewerkers, urenPerWeek, kostenPerUur, deelAi })),
+        werkwekenPerJaar: leesGetal(form, 'werkwekenPerJaar'),
+        eenmaligeKosten: leesGetal(form, 'eenmaligeKosten'),
+        doorlopendeKostenPerMaand: leesGetal(form, 'doorlopendeKostenPerMaand'),
+      };
+    }
+
+    function veldTekst(veld) {
+      return strings.veldLabels[veld] ?? veld;
+    }
+
+    function foutTekst(fout) {
+      const sjabloon = strings.fouten[fout.code] ?? '';
+      const ingevuld = sjabloon.replace('{min}', fout.min).replace('{max}', fout.max);
+      return `${veldTekst(fout.veld)} ${ingevuld}`;
+    }
+
+    function wisFouten() {
+      root.querySelectorAll('.field-error').forEach((el) => {
+        el.hidden = true;
+        el.textContent = '';
+      });
+      root.querySelectorAll('[data-field]').forEach((el) => el.removeAttribute('aria-invalid'));
+    }
+
+    function toonFouten(fouten) {
+      wisFouten();
+      const rijen = [...processList.querySelectorAll('[data-proces-rij]')];
+      for (const fout of fouten) {
+        if (fout.veld === 'aantalProcessen') {
+          aantalFout.textContent = foutTekst(fout);
+          aantalFout.hidden = false;
+          continue;
+        }
+        const scope = fout.index !== undefined ? rijen[fout.index] : form;
+        if (!scope) continue;
+        const errorEl = scope.querySelector(`[data-error-for="${fout.veld}"]`);
+        const inputEl = getVeld(scope, fout.veld);
+        if (errorEl) {
+          errorEl.textContent = foutTekst(fout);
+          errorEl.hidden = false;
+        }
+        if (inputEl) inputEl.setAttribute('aria-invalid', 'true');
+      }
+    }
+
+    function terugverdientijdTekst(tv) {
+      if (tv.status === 'ok') return `${formatMaanden(tv.maanden, locale)} ${strings.maandenEenheid}`;
+      if (tv.status === 'verdient-zich-niet-terug') return strings.verdientZichNietTerug;
+      return strings.langerDanMax;
+    }
+
+    function setOutput(key, text) {
+      const el = root.querySelector(`[data-output="${key}"]`);
+      if (el) el.textContent = text;
+    }
+
+    function toonResultaat(resultaat) {
+      setOutput('bespaardeUren', formatUren(resultaat.bespaardeUrenTotaal, locale));
+      setOutput('brutoBesparing', formatEuro(resultaat.besparingBrutoTotaal, locale));
+      costsOnlyEls.forEach((el) => {
+        el.hidden = !resultaat.heeftKosten;
+      });
+      noCostsNote.hidden = resultaat.heeftKosten;
+      if (resultaat.heeftKosten) {
+        setOutput('nettoJaar1', formatEuro(resultaat.nettoJaar1, locale));
+        setOutput('netto3Jaar', formatEuro(resultaat.netto3Jaar, locale));
+        setOutput('terugverdientijd', terugverdientijdTekst(resultaat.terugverdientijd));
+      }
+    }
+
+    function tekenGrafiek(reeks) {
+      const breedte = 600;
+      const hoogte = 240;
+      const padding = 30;
+      const waarden = reeks.map((p) => p.cumulatief);
+      const minY = Math.min(0, ...waarden);
+      const maxY = Math.max(0, ...waarden);
+      const schaalX = (maand) => padding + (maand / (reeks.length - 1)) * (breedte - 2 * padding);
+      const schaalY = (waarde) => (maxY === minY ? hoogte / 2 : hoogte - padding - ((waarde - minY) / (maxY - minY)) * (hoogte - 2 * padding));
+
+      const lijn = reeks.map((p, i) => `${i === 0 ? 'M' : 'L'}${schaalX(p.maand).toFixed(1)},${schaalY(p.cumulatief).toFixed(1)}`).join(' ');
+      const nullijnY = schaalY(0).toFixed(1);
+
+      let omslagpunt = null;
+      for (const p of reeks) {
+        if (p.cumulatief >= 0) {
+          omslagpunt = p;
+          break;
+        }
+      }
+
+      chartSvg.setAttribute('viewBox', `0 0 ${breedte} ${hoogte}`);
+      chartSvg.innerHTML = `
+        <line x1="${padding}" y1="${nullijnY}" x2="${breedte - padding}" y2="${nullijnY}" style="stroke:var(--line);stroke-width:1" />
+        <path d="${lijn}" style="fill:none;stroke:var(--burgundy);stroke-width:3" />
+        ${
+          omslagpunt
+            ? `<circle cx="${schaalX(omslagpunt.maand).toFixed(1)}" cy="${schaalY(omslagpunt.cumulatief).toFixed(1)}" r="6" style="fill:var(--salmon)" />
+               <text x="${(schaalX(omslagpunt.maand) + 10).toFixed(1)}" y="${(schaalY(omslagpunt.cumulatief) - 10).toFixed(1)}" style="font-size:11px;font-weight:700;fill:var(--burgundy)">${strings.omslagpuntLabel}</text>`
+            : ''
+        }
+      `;
+    }
+
+    function bijwerkenGrafiek(resultaat) {
+      const reeks = berekenCumulatieveReeks(resultaat);
+      if (!reeks) {
+        chartSvg.hidden = true;
+        chartHiddenNote.hidden = false;
+        chartAlt.textContent = '';
+        return;
+      }
+      chartSvg.hidden = false;
+      chartHiddenNote.hidden = true;
+      tekenGrafiek(reeks);
+      const start = formatEuro(reeks[0].cumulatief, locale);
+      const eind = formatEuro(reeks.at(-1).cumulatief, locale);
+      chartAlt.textContent = strings.grafiekSjabloon.replace('{start}', start).replace('{eind}', eind);
+    }
+
+    function herbereken() {
+      const invoer = leesInvoer();
+      const fouten = valideerInvoer(invoer);
+      toonFouten(fouten);
+
+      if (fouten.length) {
+        output.hidden = true;
+        return;
+      }
+      output.hidden = false;
+
+      if (!toolGestartGemeld) {
+        toolGestartGemeld = true;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'tool_started', language: locale });
+      }
+      if (!uitkomstGetoondGemeld) {
+        uitkomstGetoondGemeld = true;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'tool_result_shown', language: locale, process_count: invoer.processenRuw.length });
+      }
+
+      const scenariosBerekend = berekenAlleScenarios(invoer);
+      const resultaat = scenariosBerekend[huidigScenario];
+      toonResultaat(resultaat);
+      bijwerkenGrafiek(resultaat);
+    }
+
+    // Herstelpunt Fase 4: leest alleen location.hash, nooit location.search - een link met de
+    // oude querystring-vorm wordt dus genegeerd (geen fout, gewoon het voorbeeld). Het fragment
+    // wordt meteen verwijderd, bruikbaar of niet: de status leeft verder in het geheugen, niet
+    // in de URL.
+    function laadVanFragment() {
+      const fragment = location.hash.startsWith('#') ? location.hash.slice(1) : location.hash;
+      if (location.hash) history.replaceState(null, '', location.pathname);
+
+      const gegevens = parseerFragment(fragment, strings.processenIds, SCENARIO_NAMEN);
+      if (!gegevens) return false;
+
+      if (gegevens.scenario) {
+        huidigScenario = gegevens.scenario;
+        scenarioButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-scenario') === gegevens.scenario)));
+      }
+      setVeld(form, 'werkwekenPerJaar', gegevens.werkwekenPerJaar);
+      setVeld(form, 'eenmaligeKosten', gegevens.eenmaligeKosten);
+      setVeld(form, 'doorlopendeKostenPerMaand', gegevens.doorlopendeKostenPerMaand);
+
+      processList.innerHTML = '';
+      gegevens.processen.forEach((p) => {
+        const rij = maakRij();
+        setVeld(rij, 'naamId', p.naamId);
+        setVeld(rij, 'eigenNaam', p.eigenNaam);
+        setVeld(rij, 'medewerkers', p.medewerkers);
+        setVeld(rij, 'urenPerWeek', p.urenPerWeek);
+        setVeld(rij, 'kostenPerUur', p.kostenPerUur);
+        setVeld(rij, 'deelAi', p.deelAi);
+        processList.appendChild(rij);
+        initRij(rij);
+        const eigenWrap = rij.querySelector('[data-eigen-naam-wrap]');
+        eigenWrap.hidden = getVeld(rij, 'naamId').value !== 'eigen-proces';
+      });
+      return true;
+    }
+
+    const kwamUitFragment = laadVanFragment();
+    if (!kwamUitFragment) {
+      [...processList.querySelectorAll('[data-proces-rij]')].forEach(initRij);
+    }
+    herrangschikRijen();
+    herbereken();
+
+    if (printStamp) {
+      const datum = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+      printStamp.textContent = `${strings.printTitel} – ${strings.datumLabel}: ${datum}`;
+    }
+  });
+</script>
+
+<style>
+.calc{padding:40px 0 0}
+.calc-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:start}
+.calc-form{padding:28px}
+.voorbeeld-balk{display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.calc-form-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 20px}
+.max-notice{font-size:.82rem}
+.calc-global{border:0;padding:0;margin:0}
+.calc-global legend{padding:0 0 10px;font-weight:750;color:var(--burgundy);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+.calc-global .field{margin-bottom:12px}
+.calc-global label{display:block;font-size:.84rem;color:var(--muted)}
+.calc-global label span{display:block;margin-bottom:5px;font-weight:650;color:var(--ink)}
+.calc-global input{width:100%;max-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--white);font-size:.95rem}
+.calc-global .field-error{margin:5px 0 0;color:var(--salmon);font-size:.8rem;font-weight:650}
+[data-aantal-processen-fout]{color:var(--salmon);font-weight:650;margin:0 0 14px}
+
+.calc-output{padding:28px;background:rgba(255,250,241,.75);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.scenario-tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.scenario-tabs button{border:1px solid var(--burgundy);border-radius:999px;padding:8px 16px;background:transparent;color:var(--burgundy);font-weight:700;font-size:.86rem;cursor:pointer;transition:background .18s ease,color .18s ease}
+.scenario-tabs button[aria-pressed="true"]{background:var(--burgundy);color:var(--white)}
+.calc-results{display:grid;gap:14px;margin:0 0 10px}
+.resultaat-item dt{font-size:.8rem;color:var(--muted);margin:0}
+.resultaat-item dd{margin:2px 0 0;font-size:1.5rem;font-weight:800;color:var(--burgundy);letter-spacing:-.02em}
+[data-no-costs-note]{font-size:.84rem;margin:0 0 10px}
+.calc-chart{margin-top:18px}
+.calc-chart svg{width:100%;height:auto;display:block}
+.sr-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.deel-balk{margin-top:20px}
+.deel-status{margin:8px 0 0;font-size:.84rem;word-break:break-all}
+.print-knop{margin-top:20px}
+.print-only{display:none}
+
+.calc-berekend{max-width:760px;margin-top:50px}
+.calc-stappen{padding-left:20px}
+.calc-stappen li{margin:8px 0;font-size:.92rem}
+.calc-aannames{margin-top:22px}
+
+@media(max-width:900px){.calc-grid{grid-template-columns:1fr}}
+
+@media print {
+  .voorbeeld-balk, .scenario-tabs, .deel-balk, .print-knop, [data-add-process], .max-notice, [data-remove-proces] { display: none !important; }
+  .print-only { display: block; font-weight: 700; margin-bottom: 14px; }
+  .calc-output { box-shadow: none; border: 0; padding: 0; }
+}
+</style>

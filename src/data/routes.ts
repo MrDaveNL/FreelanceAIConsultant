@@ -12,7 +12,12 @@ import { isValidHref as _isValidHref } from '../../scripts/href-validation.mjs';
 import { site } from './site.js';
 export type { Locale };
 
-export type RouteKind = 'static' | 'content' | 'service' | 'case' | 'article';
+// 'tool': interactieve, client-side rekentools (planning/Claude Code briefing 01 -
+// AI-besparingsdashboard.md), buiten de 'pages'-contentcollectie en buiten Sveltia CMS. Eigen
+// kind i.p.v. 'static' hergebruiken, zodat latere tools (finance-demo, cv-demo) herkenbaar
+// gegroepeerd blijven; verandert niets aan bestaand gedrag (src/lib/sitemap.ts behandelt elk
+// niet-'content'/'article'/'service'/'case'-kind al gelijk, via dezelfde generieke lastmod-fallback).
+export type RouteKind = 'static' | 'content' | 'service' | 'case' | 'article' | 'tool';
 
 export interface RouteEntry {
   id: string;
@@ -208,6 +213,11 @@ export const routes: RouteEntry[] = [
   r('algemene-voorwaarden', 'static', '/algemene-voorwaarden', '/terms', { liveEn: true }),
   // 404 is infrastructuur, geen content: bestaat in elke taal vanaf fase 1.
   r('404', 'static', '/404', '/404', { liveEn: true }),
+
+  // Tools (nieuwe sectie, interactieve demo's - planning/Claude Code briefing 01 -
+  // AI-besparingsdashboard.md). 'tools' is bewust hetzelfde segment in beide talen, net als het
+  // bestaande cluster C3-05 (/ai-automatisering/ai-tools, /ai-automation/ai-tools) al doet.
+  r('tool-ai-roi-calculator', 'tool', '/tools/ai-roi-calculator', '/tools/ai-roi-calculator', { liveEn: true }),
 
   // Diensten (leaf-slug blijft gelijk, alleen het segment 'diensten' -> 'services')
   r('svc-ai-readiness-assessment', 'service', '/diensten/ai-readiness-assessment', '/services/ai-readiness-assessment', { liveEn: true }),
