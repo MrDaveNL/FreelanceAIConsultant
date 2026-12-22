@@ -1,6 +1,14 @@
 // Controleert dat geen enkele pagina, in geen van beide talen, horizontaal scrolt op 360, 390
 // en 768px breedte (document.documentElement.scrollWidth <= clientWidth, 1px tolerantie voor
 // subpixel-afronding). Serveert dist/ zelf (geen astro preview nodig) en sluit af als alles past.
+//
+// Grens van deze check (Herstelronde AI finance dashboard demo, punt b): dit meet alleen de hele
+// pagina. Een element dat buiten zijn EIGEN, lokaal scrollbare container valt (bijv. een
+// grafieklabel dat buiten zijn <svg> binnen `.fd-chart-scroll{overflow-x:auto}` komt) vergroot
+// `document.documentElement.scrollWidth` niet, dus dit script ziet zo'n overloop nooit - precies
+// de reden dat een eerdere afwijkingen-grafiekbug hier niet in doorkwam. Voor dat soort
+// element-tegen-zijn-eigen-container-overloop in de grafieken van het finance dashboard, zie
+// scripts/check-finance-dashboard-chart-overflow.mjs (nu ook onderdeel van `npm run check`).
 // Gebruik: npx astro build && node planning/check-overflow.mjs
 import http from 'node:http';
 import fs from 'node:fs';

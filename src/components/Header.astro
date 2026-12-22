@@ -6,7 +6,7 @@ const { currentPath = '/' } = Astro.props;
 const locale = localeFromPath(currentPath);
 const dict = t(locale);
 const homeHref = routeById('home')?.paths[locale] ?? '/';
-const navIds = ['diensten', 'cases', 'werkwijze', 'inzichten', 'over'] as const;
+const navIds = ['diensten', 'cases', 'werkwijze', 'inzichten', 'over', 'tools-overview'] as const;
 const navItems = navIds
   .map((id) => {
     const entry = routeById(id);

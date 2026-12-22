@@ -9,6 +9,7 @@ export const en = {
     werkwijze: 'Approach',
     inzichten: 'Insights',
     over: 'About',
+    'tools-overview': 'Tools',
   },
   header: {
     navAria: 'Main navigation',

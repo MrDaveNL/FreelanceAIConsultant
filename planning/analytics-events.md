@@ -7,7 +7,9 @@ cookies bij geplaatst worden, niet dit script. Geen van de parameters bevat pers
 Bron: `src/components/AnalyticsEvents.astro` (cta_click, contact_click), `src/components/ContactForm.astro`
 en `src/components/ContactFormEn.astro` (generate_lead), `src/components/CookieConsent.astro`
 (consent_update), `src/components/SavingsCalculator.astro` (tool_started, tool_result_shown,
-tool_scenario_changed, tool_process_added, tool_print_view_opened - zie onderaan dit bestand).
+tool_scenario_changed, tool_process_added, tool_print_view_opened), `src/components/FinanceDashboard.astro`
+plus de twee toolpagina's en de twee toolsoverzichtspagina's (fd_*, tools_overview_card_click - zie
+onderaan dit bestand).
 
 ## cta_click
 
@@ -134,6 +136,58 @@ event (de adresbalk zelf is op dat moment, ná het laden, alweer schoon - verver
 niet pas na het laden, maar kijk naar de payload van het `page_view`-event zelf). Na het inrichten
 van de override hierboven hoort `page_location` nooit meer een `#` of een van de
 fragment-parameters te tonen.
+
+## AI finance dashboard demo (fd_viewed, fd_period_changed, fd_scenario_changed, fd_detail_opened, fd_list_expanded, fd_table_view_opened, fd_print_view_opened, fd_roi_calculator_click)
+
+Vuurt vanuit `src/components/FinanceDashboard.astro` (`/tools/ai-finance-dashboard` en
+`/nl/tools/financieel-dashboard-met-ai`) en, voor het laatste event, vanuit de twee paginabestanden
+zelf (`src/pages/tools/ai-finance-dashboard.astro`, `src/pages/nl/tools/financieel-dashboard-met-ai.astro`).
+Parameters bevatten nooit een bedrag, een klant- of leveranciersnummer of een andere waarde uit de
+dataset - alleen taal, kaartnaam (`card`, de vaste waarde van `data-fd-paneel`: `facturen`,
+`debiteuren`, `cashflow`, `afwijkingen` of `maandafsluiting`) en de gekozen periode (`period`, het
+maand-id uit de dataset, bijv. `2026-11` - een stabiele periode-aanduiding, geen bedrag) of het
+gekozen cashflowscenario (`scenario`, de vaste sleutel `verwacht`/`vertraagd`, geen omschrijving uit
+de dataset). Deze demo heeft geen deelbare link en zet nooit status in de querystring of het
+fragment (buiten scope van de briefing, zie `planning/check-tool-content.mjs` en
+`scripts/finance-dashboard-tracking.test.mjs` voor de geautomatiseerde controle).
+
+| Event | Wanneer | Parameters |
+|---|---|---|
+| `fd_viewed` | Het dashboard komt voor het eerst in beeld (IntersectionObserver, drempel 25%), 1x per paginabezoek. | `language` |
+| `fd_period_changed` | Klik op een andere periodeknop dan de actieve (een klik op de al actieve knop vuurt niets). | `language`, `period` |
+| `fd_scenario_changed` | Klik op een ander cashflowscenario dan het actieve (een klik op het al actieve tabblad vuurt niets). | `language`, `card` (altijd `cashflow`), `scenario` |
+| `fd_detail_opened` | Klik of Enter/Spatie op een rij van de facturen-, debiteuren- of afwijkingenlijst die het detail opent (sluiten vuurt niets). | `language`, `card` |
+| `fd_list_expanded` | Klik op "Toon alle N" onder een lijst. | `language`, `card` |
+| `fd_table_view_opened` | Het `<details>`-element "Bekijk als tabel" bij cashflow of maandafsluiting wordt geopend (sluiten vuurt niets). | `language`, `card` (`cashflow` of `maandafsluiting`) |
+| `fd_print_view_opened` | Klik op de printknop, vóór `window.print()`. | `language`, `period`, `scenario` |
+| `fd_roi_calculator_click` | Klik op de link naar de AI ROI calculator in de sectie "Meer lezen en verder kijken". | `language` |
+
+**GTM-opzet:**
+- Trigger per event: Custom Event, event name = de naam uit de tabel.
+- Variabelen: Data Layer Variable voor `language`, `card`, `period` en `scenario` (per event alleen
+  de kolommen die van toepassing zijn).
+- GA4-eventtag per event: zelfde eventnaam, de bijbehorende parameters meegeven.
+- Geen key events nodig voor deze acht (dat blijft `generate_lead`).
+
+Klikken op de CTA naar de AI Strategy Sprint en op de contactlink op deze pagina's lopen via de
+bestaande `cta_click`/`contact_click`-events hierboven, niet via een nieuw event.
+
+## Toolsoverzicht (tools_overview_card_click)
+
+Vuurt vanuit `src/pages/tools/index.astro` en `src/pages/nl/tools/index.astro` bij een klik op een
+van de toolkaarten (AI ROI calculator, AI finance dashboard demo). `card` is het stabiele `routeId`
+uit `src/data/tools/tools-overview.nl.js`/`.en.js` (bijv. `tool-ai-roi-calculator`,
+`tool-finance-dashboard-demo`), niet de vertaalde kaarttitel.
+
+| Parameter | Waarde |
+|---|---|
+| `language` | `nl` of `en` |
+| `card` | het `routeId` van de geklikte kaart |
+
+**GTM-opzet:**
+- Trigger: Custom Event, event name = `tools_overview_card_click`.
+- Variabelen: Data Layer Variable `language` en `card`.
+- GA4-eventtag: event name `tools_overview_card_click`, parameters `language` en `card` meegeven.
 
 ## Niet geïmplementeerd: virtual_page_view
 
