@@ -1,0 +1,49 @@
+---
+// Overview page /tools (planning/briefing-02-ai-finance-dashboard-demo.md, Fase 2).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { routeById } from '../../data/routes.ts';
+import { content } from '../../data/tools/tools-overview.en.js';
+
+const kaarten = content.kaarten.map((kaart) => ({ ...kaart, href: routeById(kaart.routeId)!.paths.en }));
+---
+<BaseLayout title={content.meta.title} description={content.meta.description}>
+  <PageHero locale="en" compact eyebrow={content.hero.eyebrow} title={content.hero.title} body={content.hero.intro} />
+  <section class="section-sm">
+    <div class="container">
+      <div class="tools-grid">
+        {kaarten.map((kaart) => (
+          <a class="tools-card card" href={kaart.href} data-tools-card={kaart.routeId}>
+            <span class={`tools-label tools-label--${kaart.label}`}>
+              {kaart.label === 'demo' ? content.labelDemo : content.labelTool}
+            </span>
+            <h2 class="h3">{kaart.naam}</h2>
+            <p>{kaart.zin}</p>
+            <span class="tools-card-link" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  // "klik op een toolkaart" (planning/briefing-02-ai-finance-dashboard-demo.md, Fase 4;
+  // planning/analytics-events.md). kaartnaam = het stabiele routeId uit src/data/routes.ts, geen
+  // vertaalde tekst - altijd gepusht, los van consent (zie AnalyticsEvents.astro).
+  document.querySelectorAll('[data-tools-card]').forEach((kaart) => {
+    kaart.addEventListener('click', () => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'tools_overview_card_click', language: 'en', card: kaart.getAttribute('data-tools-card') });
+    });
+  });
+</script>
+<style>
+.tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.tools-card{position:relative;display:block;padding:28px;text-decoration:none;color:inherit}
+.tools-card h2{margin:10px 0 8px}
+.tools-card p{margin:0;color:var(--muted)}
+.tools-card-link{position:absolute;right:24px;bottom:24px;font-size:1.2rem;color:var(--burgundy)}
+.tools-label{display:inline-block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:var(--sand);color:var(--burgundy)}
+.tools-label--demo{background:var(--mustard)}
+@media(max-width:720px){.tools-grid{grid-template-columns:1fr}}
+</style>
